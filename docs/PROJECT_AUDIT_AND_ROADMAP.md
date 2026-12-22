@@ -8,7 +8,7 @@ The recursive Git tree contains 760 entries: 34 directories and 726 files.
 
 | Content | Inventory | Current integration |
 |---|---:|---|
-| Godot project | 1 `project.godot` | Godot 4 project settings and two autoloads after this audit pass |
+| Godot project | 1 `project.godot` | Godot 4 Forward+ renderer target, mobile GL Compatibility fallback and two autoloads |
 | Godot scenes | 2 `.tscn` | Main menu and forest prologue; most world nodes are created by scripts |
 | GDScript | 8 before this pass | Player, dog, flower, forest, menu, save manager, storm and story triggers; one audio director added in this pass |
 | Blender | 14 `.blend` plus 1 backup `.blend1` | Four root assets are referenced by scripts: dog, tree, flower and world |
@@ -59,6 +59,7 @@ These are implementation observations from source inspection, **not claims of su
 
 ## 4. Changes made during this audit pass
 
+- Set the desktop renderer target to Godot Forward+ (retaining GL Compatibility as the mobile fallback) to align the project baseline with the requested high-fidelity visual target.
 - Added `scripts/audio_director.gd` and registered it as the `AudioDirector` autoload.
 - Connected forest ambience and river ambience on forest entry; switches to rain and tornado audio at the storm-front trigger.
 - Added a checkpoint-to-spawn mapping in `scripts/game_manager.gd`.
