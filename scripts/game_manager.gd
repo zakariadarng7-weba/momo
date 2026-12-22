@@ -39,13 +39,13 @@ func start_new_game() -> void:
 func checkpoint_spawn_position() -> Vector3:
 	match last_checkpoint:
 		"forest_memory":
-			return Vector3(0.0, 1.1, -17.0)
+			return Vector3(0.0, 1.1, -18.5)
 		"flooded_crossing":
 			return Vector3(0.0, 1.1, -26.0)
 		"cave_entrance":
-			return Vector3(0.0, 1.1, -61.0)
+			return Vector3(0.0, 1.1, -57.0)
 		"storm_front":
-			return Vector3(15.0, 1.1, -88.0)
+			return Vector3(15.0, 1.1, -83.0)
 		_:
 			return Vector3(0.0, 1.1, 7.0)
 

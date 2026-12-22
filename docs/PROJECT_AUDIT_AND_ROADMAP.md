@@ -63,7 +63,8 @@ These are implementation observations from source inspection, **not claims of su
 - Connected forest ambience and river ambience on forest entry; switches to rain and tornado audio at the storm-front trigger.
 - Added a checkpoint-to-spawn mapping in `scripts/game_manager.gd`.
 - New Game now resets story flags and checkpoint consistently; Continue now restores the saved checkpoint spawn instead of silently resetting it.
-- Removed the unconditional checkpoint reset from forest startup.
+- Removed the unconditional checkpoint reset from forest startup; checkpoint spawns now avoid immediately re-triggering the checkpoint volumes and display the correct chapter context.
+- Persisted flower visibility across reloads so a collected flower does not reappear as uncollected.
 - Kept Escape input available while paused so it can resume the game.
 - Updated the README with the new integrations and added this audit/roadmap document.
 

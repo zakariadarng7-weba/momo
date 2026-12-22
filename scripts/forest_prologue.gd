@@ -22,7 +22,20 @@ func _ready() -> void:
 	_spawn_flower()
 	_spawn_story_triggers()
 	_setup_hud()
-	GameManager.set_message("THE LAST PETAL — The forest is quiet. Find the path, and stay close to your companion.")
+	_set_checkpoint_intro()
+
+func _set_checkpoint_intro() -> void:
+	match GameManager.last_checkpoint:
+		"forest_memory":
+			GameManager.set_message("The family memory stays behind you. Follow the tracks deeper into the forest.")
+		"flooded_crossing":
+			GameManager.set_message("The river has swallowed the old crossing. Find a safe way over.")
+		"cave_entrance":
+			GameManager.set_message("The tracks lead toward the cave. Something is waiting in the dark.")
+		"storm_front":
+			GameManager.set_message("The storm is closing in. Keep moving and stay with your companion.")
+		_:
+			GameManager.set_message("THE LAST PETAL — The forest is quiet. Find the path, and stay close to your companion.")
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -287,12 +300,16 @@ func _spawn_flower() -> void:
 	bloom.material_override = petals
 	bloom.position.y = 0.76
 	flower.add_child(bloom)
+	var already_collected := bool(GameManager.story_flags.get("flower_found", false))
+	bloom.visible = not already_collected
+	flower.set("collected", already_collected)
 	add_child(flower)
-	var flower_asset := _instantiate_asset("res://flower/Untitled.blend")
-	if flower_asset:
-		flower_asset.position = Vector3(2.6, 0, -5)
-		flower_asset.scale = Vector3.ONE * 0.3
-		add_child(flower_asset)
+	if not already_collected:
+		var flower_asset := _instantiate_asset("res://flower/Untitled.blend")
+		if flower_asset:
+			flower_asset.position = Vector3(2.6, 0, -5)
+			flower_asset.scale = Vector3.ONE * 0.3
+			add_child(flower_asset)
 
 func _spawn_story_triggers() -> void:
 	_add_story_trigger(Vector3(0, 1.0, -15), Vector3(18, 3, 5), "A family once lived beyond this forest. One morning, the father never returned. The mother and four little ones are waiting.", "forest_memory")
