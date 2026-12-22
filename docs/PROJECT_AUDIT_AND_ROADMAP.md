@@ -109,3 +109,12 @@ These are implementation observations from source inspection, **not claims of su
 - Binary Blender, GLB, MP3, VDB and ZIP payloads were inventoried by path and size, but their internal contents were not independently verified.
 - The code changes in this audit pass have not been run in Godot because the Godot executable is unavailable in the current environment.
 - This pass improves persistence and adds audio wiring; it does not claim to deliver the requested final-quality game.
+
+
+## 7. Expanded world blockout update (2026-12-23)
+
+- Added `scripts/world_expansion_builder.gd` and attached it to the forest prologue scene.
+- Added connected region foundations for Pinewood Expanse, Floodplain Valley, Old Quarry, Overgrown Farmland, Riverside Ruins and Storm Ridge, plus connecting trail segments.
+- Added a larger shared ground footprint to cover the extended route. Region entry triggers record visited flags and show short location messages.
+- This remains one large scene and a procedural blockout. It is not yet region streaming, sculpted terrain, production environment art, or story-gated progression.
+- Godot import, parser, collision and runtime tests remain outstanding because the Godot executable is unavailable in this environment.
