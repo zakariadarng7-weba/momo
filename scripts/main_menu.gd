@@ -86,9 +86,7 @@ func _button_style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _start_game() -> void:
-	GameManager.story_flags["prologue_started"] = true
-	GameManager.last_checkpoint = "forest_prologue"
-	GameManager.save_game()
+	GameManager.start_new_game()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 func _continue_game() -> void:

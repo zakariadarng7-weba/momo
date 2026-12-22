@@ -4,6 +4,7 @@ signal story_message_changed(message: String)
 signal flower_collected
 
 const SAVE_PATH := "user://the_last_petal_save.cfg"
+const SAVE_VERSION := 1
 var story_flags: Dictionary = {"prologue_started": false, "flower_found": false}
 var last_checkpoint := "forest_prologue"
 var current_message := "Somewhere beyond the trees, a small light is waiting."
@@ -30,6 +31,24 @@ func _add_key_action(action: String, keys: Array) -> void:
 		if not InputMap.action_has_event(action, event):
 			InputMap.action_add_event(action, event)
 
+func start_new_game() -> void:
+	story_flags = {"prologue_started": true, "flower_found": false}
+	last_checkpoint = "forest_prologue"
+	save_game()
+
+func checkpoint_spawn_position() -> Vector3:
+	match last_checkpoint:
+		"forest_memory":
+			return Vector3(0.0, 1.1, -17.0)
+		"flooded_crossing":
+			return Vector3(0.0, 1.1, -26.0)
+		"cave_entrance":
+			return Vector3(0.0, 1.1, -61.0)
+		"storm_front":
+			return Vector3(15.0, 1.1, -88.0)
+		_:
+			return Vector3(0.0, 1.1, 7.0)
+
 func set_message(message: String) -> void:
 	current_message = message
 	story_message_changed.emit(message)
@@ -44,6 +63,7 @@ func collect_first_flower() -> void:
 
 func save_game() -> void:
 	var config := ConfigFile.new()
+	config.set_value("save", "version", SAVE_VERSION)
 	config.set_value("story", "flags", story_flags)
 	config.set_value("story", "checkpoint", last_checkpoint)
 	var error := config.save(SAVE_PATH)
@@ -54,5 +74,9 @@ func load_game() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return
-	story_flags = config.get_value("story", "flags", story_flags)
-	last_checkpoint = config.get_value("story", "checkpoint", last_checkpoint)
+	var loaded_flags: Variant = config.get_value("story", "flags", story_flags)
+	if loaded_flags is Dictionary:
+		story_flags = loaded_flags
+	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
+	if loaded_checkpoint is String:
+		last_checkpoint = loaded_checkpoint

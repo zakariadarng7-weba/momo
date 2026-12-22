@@ -8,6 +8,9 @@ var message_label: Label
 func _ready() -> void:
 	rng.randomize()
 	_setup_environment()
+	AudioDirector.start_forest()
+	if GameManager.last_checkpoint == "storm_front":
+		AudioDirector.enter_storm()
 	_setup_ground()
 	_try_spawn_blend("res://world/Untitled.blend", Vector3.ZERO, Vector3.ZERO, Vector3.ONE, "WorldModel")
 	_spawn_forest()
@@ -20,7 +23,6 @@ func _ready() -> void:
 	_spawn_story_triggers()
 	_setup_hud()
 	GameManager.set_message("THE LAST PETAL — The forest is quiet. Find the path, and stay close to your companion.")
-	GameManager.last_checkpoint = "forest_prologue"
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -195,7 +197,7 @@ func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.add_to_group("player")
-	player.position = Vector3(0, 1.1, 7)
+	player.position = GameManager.checkpoint_spawn_position()
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
@@ -218,7 +220,7 @@ func _spawn_player() -> void:
 func _spawn_companion() -> void:
 	var dog := CharacterBody3D.new()
 	dog.name = "PuppyCompanion"
-	dog.position = Vector3(1.8, 0.65, 9)
+	dog.position = GameManager.checkpoint_spawn_position() + Vector3(1.8, -0.45, 2.0)
 	dog.add_to_group("companion")
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()

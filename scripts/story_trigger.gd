@@ -15,6 +15,8 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	activated = true
 	GameManager.set_message(message)
+	if checkpoint == "storm_front":
+		AudioDirector.enter_storm()
 	if not checkpoint.is_empty():
 		GameManager.last_checkpoint = checkpoint
 		GameManager.save_game()

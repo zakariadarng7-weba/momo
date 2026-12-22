@@ -1,0 +1,109 @@
+# THE LAST PETAL — Repository Audit & Development Roadmap
+
+Audit target: `ai/the-last-petal-foundation` at commit `beffb012a520c24ec06870362aa89d1eb9c2f1cb`.
+
+## 1. Repository inventory
+
+The recursive Git tree contains 760 entries: 34 directories and 726 files.
+
+| Content | Inventory | Current integration |
+|---|---:|---|
+| Godot project | 1 `project.godot` | Godot 4 project settings and two autoloads after this audit pass |
+| Godot scenes | 2 `.tscn` | Main menu and forest prologue; most world nodes are created by scripts |
+| GDScript | 8 before this pass | Player, dog, flower, forest, menu, save manager, storm and story triggers; one audio director added in this pass |
+| Blender | 14 `.blend` plus 1 backup `.blend1` | Four root assets are referenced by scripts: dog, tree, flower and world |
+| GLB | 1 | `other model/tornado_2.glb` is referenced by the storm controller |
+| ZIP archives | 38 | Four under `human/`, 34 under `other model/`; not extracted or integrated as Godot scenes |
+| Audio | 41 MP3 files | Audio inventory existed but had no in-game playback integration before this pass |
+| Simulation caches | 617 VDB files plus one Ember cache | Concentrated in the explosion asset package; not wired into the gameplay scene |
+| Loose image textures | 0 in the repository tree | Materials may be embedded in Blender/GLB/ZIP content; not verified |
+
+The inventory establishes filenames, extensions and sizes. It does **not** establish that a Blender model has a usable rig, correct scale, clean topology, PBR textures, or working animation clips. Binary asset contents and their licenses still require inspection in Blender and the original asset documentation.
+
+## 2. What is implemented in code
+
+- Main menu with Begin Journey, Continue and Quit.
+- Script-generated forest prologue, basic sky/fog/sun, a flat ground collider, procedural fallback trees, river plane, plank bridge, cave silhouette and distant storm landmark.
+- Third-person CharacterBody3D movement, mouse camera, sprint, raycast interaction and pause menu.
+- One dog companion that follows the player using direct vector steering.
+- Interactable flower and story-message triggers.
+- ConfigFile save data for story flags and a checkpoint name.
+- Tornado asset load attempt, procedural funnel layers and lightning flash.
+
+These are implementation observations from source inspection, **not claims of successful runtime behavior**. No Godot executable or project test result was available during this audit pass.
+
+## 3. Critical gaps and risks
+
+### Visual world
+- The forest is currently a small procedural blockout: 42 repeated instances/fallbacks, no authored terrain, no proper biome variation, no village, no detailed paths, no LOD strategy and no verified vegetation wind animation.
+- River is a transparent tinted PlaneMesh without animated flow, depth, foam, shoreline geometry or reflections. The bridge is assembled from box meshes.
+- Cave is a dark sphere and two rock forms, not an explorable cave environment.
+- Flood is not a gameplay event: there is no water-level controller, current force, dynamic debris or navigation change.
+- Storm funnel uses rotating translucent cylinders and a lightning light. There are no verified debris, wind forces, rain particles, tree reactions or storm damage.
+
+### Characters and gameplay
+- Player and dog collision bodies currently have primitive fallback geometry. No player character mesh, mother dog, father dog, four puppy characters, gang NPCs, rigs or animation state machines are connected.
+- Dog follow is direct steering, not NavigationAgent3D pathfinding; there is no stamina, fatigue, obstacle avoidance, commands or animation blending.
+- No village, interiors, combat/stealth, scripted cinematic sequence, dialogue system, facial animation or full ending exists.
+
+### Persistence and audio
+- The original forest startup overwrote the saved checkpoint, and Continue always restarted at the default spawn. Fixed in this pass with checkpoint-aware spawning.
+- Escape could not reliably resume while the tree was paused because the player node stopped processing input. Fixed by allowing the player node to process input while paused; physics movement still exits early during pause.
+- The repository had 41 MP3s but no in-game audio player integration. Added an audio director for forest birds/river ambience and rain/tornado audio at the storm trigger. Audio content, loudness, looping quality and licensing have not been auditioned or verified.
+
+### Asset provenance and technical verification
+- ZIP archives remain unopened; rig/animation/texture contents are unknown.
+- Blender files are binary and were not opened in Blender in this environment. Godot import results, scale, orientation, material conversion and animation clips remain unverified.
+- No loose texture image files or audio metadata manifests were found in the repository tree. Asset license/attribution evidence was not established.
+- Godot was not available for headless import, parse checks, scene execution or physics testing in this environment.
+
+## 4. Changes made during this audit pass
+
+- Added `scripts/audio_director.gd` and registered it as the `AudioDirector` autoload.
+- Connected forest ambience and river ambience on forest entry; switches to rain and tornado audio at the storm-front trigger.
+- Added a checkpoint-to-spawn mapping in `scripts/game_manager.gd`.
+- New Game now resets story flags and checkpoint consistently; Continue now restores the saved checkpoint spawn instead of silently resetting it.
+- Removed the unconditional checkpoint reset from forest startup.
+- Kept Escape input available while paused so it can resume the game.
+- Updated the README with the new integrations and added this audit/roadmap document.
+
+## 5. Prioritized development roadmap
+
+### Phase A — Asset forensics and import pipeline
+1. Download and open each Blender/GLB/ZIP package; record model dimensions, origins, polygon counts, materials, texture dependencies, skeletons, animation clips and license/attribution.
+2. Select the best compatible forest, cave, bridge, rock, grass, human and dog assets. Reject low-poly/PSX assets that conflict with the semi-realistic target.
+3. Convert selected assets to tested GLB files, establish consistent scale/orientation, and create reusable Godot scenes with collision and LOD variants.
+4. Create an asset manifest with provenance and a clean project folder structure. Keep original archives untouched.
+
+### Phase B — Vertical-slice world rebuild
+1. Replace the flat forest blockout with sculpted terrain, authored paths, varied vegetation, rocks, roots, fallen trees, decals and natural clutter.
+2. Build a believable village with interiors and environmental storytelling.
+3. Build a real river/bridge set piece with animated water material, depth cues, banks, collision and traversal.
+4. Build an explorable cave with entrance/exit, layered lighting, rock formations, water/mud details and navigation.
+5. Implement a flood sequence with animated water level, current, buoyant/affected props and route changes.
+6. Replace the tornado placeholder with a layered particle/mesh/VFX system, wind forces, debris, rain, lightning, thunder and reactive foliage.
+
+### Phase C — Character pipeline
+1. Inspect and select a properly rigged German Shepherd model; build a dog animation library and AnimationTree state machine.
+2. Create mother dog and four distinct puppies with follow/formation behavior, individual reactions and separation/reunion logic.
+3. Add stamina/fatigue, navigation, obstacle avoidance, recovery, interaction and contextual animation.
+4. Inspect human packages and integrate only suitable licensed rigged characters; add gang NPC behavior and animation.
+
+### Phase D — Gameplay, narrative and presentation
+1. Add interaction prompts, objective tracking, dialogue/cinematic sequencing and persistent story progression.
+2. Add dog/player animation-driven movement, footsteps, dog vocalizations and reactive environmental audio.
+3. Add camera blocking, controlled transitions, pacing and emotional story beats while preserving the original story.
+4. Implement remaining chapters, gang/cave events, storm/flood climax and the symbolic flower ending.
+
+### Phase E — Production and verification
+1. Add automated import/validation checks and a reproducible Godot project setup.
+2. Test scene startup, save/load, checkpoints, collision, navigation, animation transitions, audio triggers and performance.
+3. Profile rendering and memory; add LODs, occlusion, instancing and streaming without downgrading the intended visual target.
+4. Resolve all import/runtime errors and document known limitations before calling any milestone complete.
+
+## 6. Verification status
+
+- Repository tree and all text-based Godot source files in the current branch were inspected.
+- Binary Blender, GLB, MP3, VDB and ZIP payloads were inventoried by path and size, but their internal contents were not independently verified.
+- The code changes in this audit pass have not been run in Godot because the Godot executable is unavailable in the current environment.
+- This pass improves persistence and adds audio wiring; it does not claim to deliver the requested final-quality game.

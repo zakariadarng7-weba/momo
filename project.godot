@@ -9,6 +9,7 @@ config/description="A cinematic narrative survival adventure about family, loss,
 
 [autoload]
 GameManager="*res://scripts/game_manager.gd"
+AudioDirector="*res://scripts/audio_director.gd"
 
 [display]
 window/size/viewport_width=1920

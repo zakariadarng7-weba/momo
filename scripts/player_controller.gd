@@ -12,6 +12,7 @@ var look_pitch := -0.12
 var pause_layer: CanvasLayer
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
 
