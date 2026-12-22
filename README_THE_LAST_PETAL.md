@@ -1,39 +1,30 @@
-# THE LAST PETAL — playable foundation
+# THE LAST PETAL — Godot 4 prototype
 
-This repository currently contains original Blender assets and downloaded asset archives. This branch adds a Godot 4 project foundation around those existing assets without deleting or overwriting them.
+This branch adds the first playable Godot foundation while preserving all original Blender files and ZIP archives.
 
-## Open the game
-
-1. Install Godot 4.3 or newer.
-2. Install Blender 3.6+ and make sure Godot can find the Blender executable (Editor Settings → Filesystem → Import → Blender).
-3. Clone/download this repository.
-4. Open the repository folder in Godot and import the project.
-5. Press F6/F5 and choose **Begin Journey**.
+## Open
+1. Install Godot 4.3+ and Blender 3.6+.
+2. Open this repository folder in Godot and let the importer finish.
+3. Configure the Blender executable in Editor Settings if Blender assets do not import.
+4. Run the project.
 
 ## Controls
-
 - WASD / arrows: move
-- Mouse: look around
+- Mouse: camera
 - Shift: run
 - E: interact with the flower
 - Esc: pause
 
-## Existing assets used
+## Current playable slice
+- Forest exploration with procedural fallback trees and atmosphere.
+- Puppy companion follows the player.
+- Interactable symbolic flower and persistent story flags.
+- Flooded river with a walkable wooden bridge.
+- Cave landmark and distant animated tornado with lightning flashes.
+- Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
 
-- `dogs/Untitled.blend` — companion dog model (if imported successfully by Godot)
-- `tree/Untitled.blend` — forest tree model (if imported successfully)
-- `world/Untitled.blend` — world/environment model (if imported successfully)
-- `flower/Untitled.blend` — flower asset (optional scene asset)
+## Asset integration status
+The dog, tree, world and flower Blender files are referenced by the scene loader when Godot can import them as PackedScenes. Fallback geometry keeps the prototype usable if import is not configured. ZIP archives are preserved untouched and still need selective extraction, optimization, rigging/animation review, and export to GLB.
 
-The scene includes procedural fallbacks so the prototype remains playable if Blender import is not configured. Large ZIP archives in `human/` and `other model/` are preserved as source assets; they are not automatically extracted or instantiated by Godot. Extract and optimize only the assets needed for a level.
-
-## Important production notes
-
-This is a first playable vertical-slice foundation, not a finished AAA game. The repository does not yet contain a complete Godot story project, animation controller, authored levels, dialogue/cutscene system, or optimized game-ready exports for every ZIP archive. The imported Blender files must be checked for scale, orientation, materials, rigging, and performance in Godot. Use GL Compatibility for widest hardware support; switch to Forward+ only after testing the target PC.
-
-## Next development pass
-
-- Inspect and clean the dog and environment Blender scenes; export optimized GLB files.
-- Retarget and integrate the human character assets.
-- Build the cave, broken bridge, storm, tornado, gang encounter, and ending as authored chapters.
-- Add dog animations, audio, cinematic camera work, and checkpoint transitions.
+## Honest status
+This is an expanding prototype, not a finished AAA game. The new story route and set pieces are implemented as a blockout; authored character animations, cinematic cutscenes, full combat/stealth, voice acting, sound design, and a complete ending remain future work. Test the project in Godot on the target PC and adjust asset scale/orientation before calling it production-ready.

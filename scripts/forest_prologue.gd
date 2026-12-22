@@ -11,11 +11,15 @@ func _ready() -> void:
 	_setup_ground()
 	_try_spawn_blend("res://world/Untitled.blend", Vector3.ZERO, Vector3.ZERO, Vector3.ONE, "WorldModel")
 	_spawn_forest()
+	_spawn_river_and_bridge()
+	_spawn_cave()
+	_spawn_distant_storm()
 	_spawn_player()
 	_spawn_companion()
 	_spawn_flower()
+	_spawn_story_triggers()
 	_setup_hud()
-	GameManager.set_message("The forest is quiet. Stay close, and keep moving.")
+	GameManager.set_message("THE LAST PETAL — The forest is quiet. Find the path, and stay close to your companion.")
 	GameManager.last_checkpoint = "forest_prologue"
 
 func _setup_environment() -> void:
@@ -51,7 +55,7 @@ func _setup_ground() -> void:
 	ground.name = "ForestGround"
 	var mesh_instance := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(120, 120)
+	plane.size = Vector2(120, 180)
 	mesh_instance.mesh = plane
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.105, 0.145, 0.105)
@@ -60,7 +64,7 @@ func _setup_ground() -> void:
 	ground.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(120, 0.5, 120)
+	shape.size = Vector3(120, 0.5, 180)
 	collision.shape = shape
 	collision.position.y = -0.25
 	ground.add_child(collision)
@@ -70,7 +74,7 @@ func _spawn_forest() -> void:
 	for i in range(tree_count):
 		var angle := rng.randf_range(0.0, TAU)
 		var radius := rng.randf_range(10.0, forest_radius)
-		var pos := Vector3(cos(angle) * radius, 0, sin(angle) * radius)
+		var pos := Vector3(cos(angle) * radius, 0, sin(angle) * radius - 16.0)
 		if Vector2(pos.x, pos.z).length() < 7.5:
 			continue
 		var scale_factor := rng.randf_range(0.75, 1.45)
@@ -131,6 +135,62 @@ func _spawn_fallback_tree(pos: Vector3, scale_factor: float, index: int) -> void
 	crown.position.y = 4.5
 	root.add_child(crown)
 	add_child(root)
+
+func _spawn_river_and_bridge() -> void:
+	var river := MeshInstance3D.new()
+	river.name = "FloodedRiver"
+	var water := PlaneMesh.new()
+	water.size = Vector2(110, 10)
+	river.mesh = water
+	river.position = Vector3(0, 0.08, -33)
+	var water_material := StandardMaterial3D.new()
+	water_material.albedo_color = Color(0.055, 0.18, 0.21, 0.82)
+	water_material.metallic = 0.12
+	water_material.roughness = 0.22
+	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	river.material_override = water_material
+	add_child(river)
+	for i in range(12):
+		_add_box(Vector3(0, 0.52, -38.0 + i * 0.9), Vector3(3.8, 0.32, 0.82), Color(0.22, 0.16, 0.105), "BridgePlank_%02d" % i, true)
+	for side in [-1.0, 1.0]:
+		_add_box(Vector3(side * 2.05, 1.05, -33), Vector3(0.18, 1.1, 10.8), Color(0.14, 0.12, 0.09), "BridgeRail", true)
+		for i in range(5):
+			_add_box(Vector3(side * 2.05, 0.4, -38 + i * 2.1), Vector3(0.22, 1.2, 0.22), Color(0.13, 0.105, 0.08), "BridgePost", true)
+
+func _spawn_cave() -> void:
+	var rock_material := StandardMaterial3D.new()
+	rock_material.albedo_color = Color(0.19, 0.20, 0.18)
+	rock_material.roughness = 1.0
+	for side in [-1.0, 1.0]:
+		var rock := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 5.0
+		sphere.height = 8.0
+		rock.mesh = sphere
+		rock.material_override = rock_material
+		rock.position = Vector3(side * 4.0, 3.0, -72)
+		rock.scale = Vector3(1.4, 1.0, 1.0)
+		add_child(rock)
+	var darkness := MeshInstance3D.new()
+	var cave := SphereMesh.new()
+	cave.radius = 3.1
+	cave.height = 5.5
+	darkness.mesh = cave
+	var dark_material := StandardMaterial3D.new()
+	dark_material.albedo_color = Color(0.008, 0.012, 0.014)
+	dark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	darkness.material_override = dark_material
+	darkness.position = Vector3(0, 2.2, -73)
+	darkness.scale = Vector3(1.2, 0.8, 0.45)
+	add_child(darkness)
+	_try_spawn_blend("res://other model/cave/cave.glb", Vector3(0, 0, -72), Vector3.ZERO, Vector3.ONE, "CaveAsset")
+
+func _spawn_distant_storm() -> void:
+	var storm_node := Node3D.new()
+	storm_node.name = "DistantTornado"
+	storm_node.position = Vector3(25, 0, -100)
+	storm_node.set_script(load("res://scripts/storm_controller.gd"))
+	add_child(storm_node)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
@@ -232,6 +292,52 @@ func _spawn_flower() -> void:
 		flower_asset.position = Vector3(2.6, 0, -5)
 		flower_asset.scale = Vector3.ONE * 0.3
 		add_child(flower_asset)
+
+func _spawn_story_triggers() -> void:
+	_add_story_trigger(Vector3(0, 1.0, -15), Vector3(18, 3, 5), "A family once lived beyond this forest. One morning, the father never returned. The mother and four little ones are waiting.", "forest_memory")
+	_add_story_trigger(Vector3(0, 1.0, -29), Vector3(6, 4, 5), "The river has swallowed the old crossing. Find the narrow bridge. The storm is getting closer.", "flooded_crossing")
+	_add_story_trigger(Vector3(0, 1.0, -63), Vector3(12, 4, 8), "A cave. The tracks disappear inside. Something has been here before you.", "cave_entrance")
+	_add_story_trigger(Vector3(15, 1.0, -91), Vector3(14, 5, 12), "The sky tears open with lightning. Keep moving — the tornado is pulling the trees apart.", "storm_front")
+
+func _add_story_trigger(pos: Vector3, size: Vector3, line: String, checkpoint: String) -> void:
+	var trigger := Area3D.new()
+	trigger.position = pos
+	trigger.set_script(load("res://scripts/story_trigger.gd"))
+	trigger.message = line
+	trigger.checkpoint = checkpoint
+	trigger.collision_layer = 0
+	trigger.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	shape_node.shape = shape
+	trigger.add_child(shape_node)
+	add_child(trigger)
+
+func _add_box(pos: Vector3, size: Vector3, tint: Color, node_name: String, solid: bool) -> void:
+	var root: Node3D
+	if solid:
+		root = StaticBody3D.new()
+	else:
+		root = Node3D.new()
+	root.name = node_name
+	root.position = pos
+	var mesh_node := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_node.mesh = box
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.92
+	mesh_node.material_override = material
+	root.add_child(mesh_node)
+	if solid:
+		var collision := CollisionShape3D.new()
+		var collision_shape := BoxShape3D.new()
+		collision_shape.size = size
+		collision.shape = collision_shape
+		root.add_child(collision)
+	add_child(root)
 
 func _setup_hud() -> void:
 	var layer := CanvasLayer.new()
