@@ -9,19 +9,23 @@ extends CharacterBody3D
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var look_pitch := -0.12
-var can_look := true
+var pause_layer: CanvasLayer
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and can_look and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and get_tree().paused == false and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		look_pitch = clampf(look_pitch - event.relative.y * mouse_sensitivity, -1.05, 0.65)
 		pivot.rotation.x = look_pitch
 	if event.is_action_pressed("pause"):
-		_toggle_pause()
+		if get_tree().paused:
+			_resume_game()
+		else:
+			_pause_game()
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("interact") and not get_tree().paused:
 		_interact()
 
@@ -47,6 +51,57 @@ func _interact() -> void:
 	if hit and hit.collider.has_method("interact"):
 		hit.collider.interact(self)
 
-func _toggle_pause() -> void:
-	get_tree().paused = not get_tree().paused
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
+func _pause_game() -> void:
+	if pause_layer != null:
+		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pause_layer = CanvasLayer.new()
+	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_layer.layer = 20
+	get_tree().root.add_child(pause_layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.015, 0.02, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_layer.add_child(shade)
+	var panel := VBoxContainer.new()
+	panel.anchor_left = 0.35
+	panel.anchor_right = 0.65
+	panel.anchor_top = 0.32
+	panel.anchor_bottom = 0.72
+	panel.add_theme_constant_override("separation", 14)
+	shade.add_child(panel)
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	panel.add_child(title)
+	var resume_button := Button.new()
+	resume_button.text = "RESUME"
+	resume_button.custom_minimum_size.y = 48
+	resume_button.pressed.connect(_resume_game)
+	panel.add_child(resume_button)
+	var save_button := Button.new()
+	save_button.text = "SAVE PROGRESS"
+	save_button.custom_minimum_size.y = 48
+	save_button.pressed.connect(func():
+		GameManager.save_game()
+		GameManager.set_message("Progress saved.")
+	)
+	panel.add_child(save_button)
+	var menu_button := Button.new()
+	menu_button.text = "MAIN MENU"
+	menu_button.custom_minimum_size.y = 48
+	menu_button.pressed.connect(func():
+		get_tree().paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	)
+	panel.add_child(menu_button)
+
+func _resume_game() -> void:
+	if pause_layer != null:
+		pause_layer.queue_free()
+		pause_layer = null
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

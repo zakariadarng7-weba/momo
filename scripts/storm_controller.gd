@@ -8,6 +8,13 @@ var flash_light: OmniLight3D
 var funnel: Node3D
 
 func _ready() -> void:
+	var imported_tornado := load("res://other model/tornado_2.glb") as PackedScene
+	if imported_tornado:
+		var model := imported_tornado.instantiate()
+		model.name = "OriginalTornadoAsset"
+		model.scale = Vector3.ONE * 0.8
+		model.position.y = 1.0
+		add_child(model)
 	flash_light = OmniLight3D.new()
 	flash_light.light_color = Color(0.72, 0.82, 1.0)
 	flash_light.light_energy = 0.0
@@ -15,7 +22,7 @@ func _ready() -> void:
 	flash_light.position = Vector3(0, 20, 0)
 	add_child(flash_light)
 	funnel = Node3D.new()
-	funnel.name = "TornadoFunnel"
+	funnel.name = "TornadoAtmosphere"
 	add_child(funnel)
 	for i in range(9):
 		var layer := MeshInstance3D.new()
@@ -26,7 +33,7 @@ func _ready() -> void:
 		cone.height = 3.2
 		layer.mesh = cone
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.19, 0.21, 0.22, 0.68)
+		material.albedo_color = Color(0.19, 0.21, 0.22, 0.45)
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		layer.material_override = material
