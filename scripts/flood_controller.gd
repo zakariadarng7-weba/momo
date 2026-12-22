@@ -32,13 +32,15 @@ void fragment() {
 func _process(delta: float) -> void:
 	elapsed += delta
 	for debris in get_tree().get_nodes_in_group("flood_debris"):
-		if not is_instance_valid(debris) or debris.get_parent() != self:
+		var debris_node := debris as Node3D
+		if debris_node == null or debris_node.get_parent() != self:
 			continue
-		var drift_speed_for_log := drift_speed * (1.0 + float(debris.get_meta("drift_phase", 0.0)) * 0.035)
-		var local_position := debris.position
+		var drift_phase := float(debris_node.get_meta("drift_phase", 0.0))
+		var drift_speed_for_log := drift_speed * (1.0 + drift_phase * 0.035)
+		var local_position := debris_node.position
 		local_position.x += drift_speed_for_log * delta
 		if local_position.x > 55.0:
 			local_position.x = -55.0
-		local_position.y = 0.16 + sin(elapsed * 1.7 + float(debris.get_meta("drift_phase", 0.0))) * 0.045
-		debris.position = local_position
-		debris.rotation.y += delta * 0.12
+		local_position.y = 0.16 + sin(elapsed * 1.7 + drift_phase) * 0.045
+		debris_node.position = local_position
+		debris_node.rotation.y += delta * 0.12
