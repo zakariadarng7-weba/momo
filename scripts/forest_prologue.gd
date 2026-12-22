@@ -70,18 +70,19 @@ func _setup_ground() -> void:
 	ground.name = "ForestGround"
 	var mesh_instance := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(120, 220)
+	plane.size = Vector2(520, 800)
 	mesh_instance.mesh = plane
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.105, 0.145, 0.105)
 	material.roughness = 1.0
 	mesh_instance.material_override = material
+	mesh_instance.position.z = -320.0
 	ground.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(120, 0.5, 220)
+	shape.size = Vector3(520, 0.5, 800)
 	collision.shape = shape
-	collision.position.y = -0.25
+	collision.position = Vector3(0, -0.25, -320.0)
 	ground.add_child(collision)
 	add_child(ground)
 

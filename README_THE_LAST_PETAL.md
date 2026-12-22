@@ -27,6 +27,13 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Cave landmark and distant animated tornado with lightning flashes.
 - Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
 
+## Expanded world layout (new blockout pass)
+- The walkable ground footprint is extended to cover a much larger north-south route instead of ending around the first forest set piece.
+- Added connected regional foundations: Pinewood Expanse, Floodplain Valley, Old Quarry, Overgrown Farmland, Riverside Ruins and Storm Ridge.
+- Added long connecting trails, quarry rock faces and abandoned conveyor supports, crop rows and farmhouse, ruined settlement shells, and ridge landmarks.
+- Entering a region records a visit flag in the save and displays its short environmental-story introduction.
+- These regions currently use procedural placeholder geometry and a shared ground footprint. They are not final sculpted terrain, streamed world chunks, finished interiors, or AAA art. Runtime performance and collision still require Godot testing.
+
 ## Pack behavior status\nThe prologue now spawns a mother dog and four puppy followers. They reuse the repository dog asset when Godot imports it successfully and use simple colored capsule fallbacks otherwise. Puppy movement has formation offsets and basic crowd separation; it is not yet full navigation, animation blending, or individual personality AI.\n\n## Asset integration status
 The dog, tree, world and flower Blender files are referenced by the scene loader when Godot can import them as PackedScenes. Fallback geometry keeps the prototype usable if import is not configured. ZIP archives are preserved untouched and still need selective extraction, optimization, rigging/animation review, and export to GLB.
 
