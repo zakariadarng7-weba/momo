@@ -118,3 +118,12 @@ These are implementation observations from source inspection, **not claims of su
 - Added a larger shared ground footprint to cover the extended route. Region entry triggers record visited flags and show short location messages.
 - This remains one large scene and a procedural blockout. It is not yet region streaming, sculpted terrain, production environment art, or story-gated progression.
 - Godot import, parser, collision and runtime tests remain outstanding because the Godot executable is unavailable in this environment.
+
+
+## 8. Proximity-based region streaming pass (2026-12-23)
+
+- Refactored `scripts/world_expansion_builder.gd` so the six expanded procedural region roots are created only when the player approaches them.
+- Region roots unload with `queue_free()` after the player moves beyond a wider distance threshold. The 220 m load / 285 m unload hysteresis reduces repeated load/unload churn near a boundary.
+- Connecting trails and the shared ground remain resident; this is a first streaming step, not independent authored region scenes, terrain chunk streaming, or full-world streaming.
+- Region discovery now checks the saved `visited_<region_id>` flag, so the introduction message is not replayed after loading a save.
+- Source-level checks confirmed the distance thresholds, lazy region factory, unload path and saved visit guard are present. Godot is still unavailable in this environment, so parser/import/runtime, collision and performance tests remain unverified.
