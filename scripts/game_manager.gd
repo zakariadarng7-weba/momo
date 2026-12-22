@@ -9,7 +9,26 @@ var last_checkpoint := "forest_prologue"
 var current_message := "Somewhere beyond the trees, a small light is waiting."
 
 func _ready() -> void:
+	_setup_input()
 	load_game()
+
+func _setup_input() -> void:
+	_add_key_action("move_forward", [KEY_W, KEY_UP])
+	_add_key_action("move_back", [KEY_S, KEY_DOWN])
+	_add_key_action("move_left", [KEY_A, KEY_LEFT])
+	_add_key_action("move_right", [KEY_D, KEY_RIGHT])
+	_add_key_action("interact", [KEY_E])
+	_add_key_action("pause", [KEY_ESCAPE])
+	_add_key_action("sprint", [KEY_SHIFT])
+
+func _add_key_action(action: String, keys: Array) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for key in keys:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		if not InputMap.action_has_event(action, event):
+			InputMap.action_add_event(action, event)
 
 func set_message(message: String) -> void:
 	current_message = message

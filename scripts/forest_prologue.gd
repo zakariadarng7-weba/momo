@@ -4,13 +4,12 @@ extends Node3D
 @export var forest_radius := 48.0
 var rng := RandomNumberGenerator.new()
 var message_label: Label
-var pause_layer: CanvasLayer
 
 func _ready() -> void:
 	rng.randomize()
 	_setup_environment()
 	_setup_ground()
-	_spawn_world_asset()
+	_try_spawn_blend("res://world/Untitled.blend", Vector3.ZERO, Vector3.ZERO, Vector3.ONE, "WorldModel")
 	_spawn_forest()
 	_spawn_player()
 	_spawn_companion()
@@ -38,10 +37,8 @@ func _setup_environment() -> void:
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.42, 0.47, 0.43)
 	environment.fog_density = 0.012
-	environment.volumetric_fog_enabled = false
 	world.environment = environment
 	add_child(world)
-
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-34, -28, 0)
 	sun.light_color = Color(1.0, 0.84, 0.66)
@@ -59,7 +56,6 @@ func _setup_ground() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.105, 0.145, 0.105)
 	material.roughness = 1.0
-	material.vertex_color_use_as_albedo = false
 	mesh_instance.material_override = material
 	ground.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
@@ -70,9 +66,6 @@ func _setup_ground() -> void:
 	ground.add_child(collision)
 	add_child(ground)
 
-func _spawn_world_asset() -> void:
-	_try_spawn_blend("res://world/Untitled.blend", Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3.ONE, "WorldModel")
-
 func _spawn_forest() -> void:
 	for i in range(tree_count):
 		var angle := rng.randf_range(0.0, TAU)
@@ -81,18 +74,29 @@ func _spawn_forest() -> void:
 		if Vector2(pos.x, pos.z).length() < 7.5:
 			continue
 		var scale_factor := rng.randf_range(0.75, 1.45)
-		var tree := _try_spawn_blend("res://tree/Untitled.blend", pos, Vector3(0, rng.randf_range(0, TAU), 0), Vector3.ONE * scale_factor, "Tree_%02d" % i)
-		if tree == null:
+		var tree := _instantiate_asset("res://tree/Untitled.blend")
+		if tree:
+			tree.name = "Tree_%02d" % i
+			tree.position = pos
+			tree.rotation.y = rng.randf_range(0.0, TAU)
+			tree.scale = Vector3.ONE * scale_factor
+			add_child(tree)
+		else:
 			_spawn_fallback_tree(pos, scale_factor, i)
 
-func _try_spawn_blend(path: String, pos: Vector3, rot: Vector3, scale_value: Vector3, node_name: String) -> Node3D:
+func _instantiate_asset(path: String) -> Node3D:
 	if not ResourceLoader.exists(path):
 		return null
 	var packed := load(path) as PackedScene
 	if packed == null:
-		push_warning("Model exists but did not import as a scene: " + path + ". Check Blender import support.")
+		push_warning("Could not import Blender asset as a scene: " + path)
 		return null
-	var instance := packed.instantiate()
+	return packed.instantiate() as Node3D
+
+func _try_spawn_blend(path: String, pos: Vector3, rot: Vector3, scale_value: Vector3, node_name: String) -> Node3D:
+	var instance := _instantiate_asset(path)
+	if instance == null:
+		return null
 	instance.name = node_name
 	instance.position = pos
 	instance.rotation = rot
@@ -123,7 +127,6 @@ func _spawn_fallback_tree(pos: Vector3, scale_factor: float, index: int) -> void
 	crown.mesh = crown_mesh
 	var leaves := StandardMaterial3D.new()
 	leaves.albedo_color = Color(0.10, 0.19 + rng.randf_range(0, 0.06), 0.12)
-	leaves.roughness = 1.0
 	crown.material_override = leaves
 	crown.position.y = 4.5
 	root.add_child(crown)
@@ -157,15 +160,18 @@ func _spawn_companion() -> void:
 	var dog := CharacterBody3D.new()
 	dog.name = "PuppyCompanion"
 	dog.position = Vector3(1.8, 0.65, 9)
+	dog.add_to_group("companion")
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.34
 	capsule.height = 0.85
 	collision.shape = capsule
 	dog.add_child(collision)
-	var model := _try_spawn_blend("res://dogs/Untitled.blend", Vector3(1.8, 0.0, 9.0), Vector3.ZERO, Vector3.ONE * 0.55, "DogModel")
-	if model:
-		dog.add_child(model)
+	var dog_model := _instantiate_asset("res://dogs/Untitled.blend")
+	if dog_model:
+		dog_model.name = "DogModel"
+		dog_model.scale = Vector3.ONE * 0.55
+		dog.add_child(dog_model)
 	else:
 		_add_fallback_dog(dog)
 	dog.set_script(load("res://scripts/dog_companion.gd"))
@@ -221,7 +227,11 @@ func _spawn_flower() -> void:
 	bloom.position.y = 0.76
 	flower.add_child(bloom)
 	add_child(flower)
-	_try_spawn_blend("res://flower/Untitled.blend", Vector3(2.6, 0, -5), Vector3.ZERO, Vector3.ONE * 0.3, "FlowerAsset")
+	var flower_asset := _instantiate_asset("res://flower/Untitled.blend")
+	if flower_asset:
+		flower_asset.position = Vector3(2.6, 0, -5)
+		flower_asset.scale = Vector3.ONE * 0.3
+		add_child(flower_asset)
 
 func _setup_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -244,52 +254,3 @@ func _setup_hud() -> void:
 func _on_story_message_changed(message: String) -> void:
 	if is_instance_valid(message_label):
 		message_label.text = message
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		if get_tree().paused:
-			return
-		_show_pause_menu()
-
-func _show_pause_menu() -> void:
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var layer := CanvasLayer.new()
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(layer)
-	var panel := ColorRect.new()
-	panel.color = Color(0.015, 0.02, 0.025, 0.94)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(panel)
-	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 38)
-	title.anchor_left = 0.3
-	title.anchor_right = 0.7
-	title.anchor_top = 0.3
-	title.anchor_bottom = 0.42
-	panel.add_child(title)
-	var resume := Button.new()
-	resume.text = "RESUME"
-	resume.anchor_left = 0.4
-	resume.anchor_right = 0.6
-	resume.anchor_top = 0.52
-	resume.anchor_bottom = 0.60
-	panel.add_child(resume)
-	resume.pressed.connect(func():
-		get_tree().paused = false
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		layer.queue_free()
-	)
-	var save := Button.new()
-	save.text = "SAVE"
-	save.anchor_left = 0.4
-	save.anchor_right = 0.6
-	save.anchor_top = 0.63
-	save.anchor_bottom = 0.71
-	panel.add_child(save)
-	save.pressed.connect(func():
-		GameManager.save_game()
-		GameManager.set_message("Progress saved.")
-	)
