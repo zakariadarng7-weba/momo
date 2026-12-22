@@ -270,9 +270,9 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	else:
 		_add_fallback_puppy(puppy, puppy_number)
 	puppy.set_script(load("res://scripts/dog_pack_member.gd"))
-	puppy.follow_target = mother
-	puppy.formation_offset = formation_offset
-	puppy.move_speed = 2.65 + float(puppy_number % 2) * 0.2
+	puppy.set("follow_target", mother)
+	puppy.set("formation_offset", formation_offset)
+	puppy.set("move_speed", 2.65 + float(puppy_number % 2) * 0.2)
 	add_child(puppy)
 
 func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> void:

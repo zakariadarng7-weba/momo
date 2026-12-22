@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 func _apply_pack_separation(delta: float) -> void:
 	var push := Vector3.ZERO
 	for member in get_tree().get_nodes_in_group("dog_pack"):
-		if member == self or not member is Node3D:
+		if member == self or not (member is Node3D):
 			continue
 		var away := global_position - member.global_position
 		away.y = 0.0
