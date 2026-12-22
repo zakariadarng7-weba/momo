@@ -4,17 +4,69 @@ extends Node3D
 # These are navigable layout foundations, not final terrain or production art.
 
 var rng := RandomNumberGenerator.new()
-var _announced_regions: Dictionary = {}
+var _loaded_regions: Dictionary = {}
+var _stream_player: Node3D
+
+const REGION_LOAD_DISTANCE := 220.0
+const REGION_UNLOAD_DISTANCE := 285.0
+
+var region_specs: Array[Dictionary] = [
+	{"id": "pinewood_expanse", "center": Vector3(-18, 0, -158)},
+	{"id": "floodplain_valley", "center": Vector3(12, 0, -292)},
+	{"id": "old_quarry", "center": Vector3(-132, 0, -430)},
+	{"id": "overgrown_farmland", "center": Vector3(130, 0, -430)},
+	{"id": "riverside_ruins", "center": Vector3(0, 0, -555)},
+	{"id": "storm_ridge", "center": Vector3(0, 0, -690)}
+]
 
 func _ready() -> void:
 	rng.seed = 240619
-	_build_region("Pinewood Expanse", "pinewood_expanse", Vector3(-18, 0, -158), Vector2(190, 145), Color(0.12, 0.19, 0.13), 22, "Dense pine forest with alternate trails and hidden clearings.")
-	_build_region("Floodplain Valley", "floodplain_valley", Vector3(12, 0, -292), Vector2(220, 125), Color(0.16, 0.21, 0.15), 12, "A broad lowland shaped by the river, marshes and washed-out paths.")
-	_build_quarry_region()
-	_build_farmland_region()
-	_build_ruined_settlement()
-	_build_storm_ridge()
 	_build_long_trails()
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_stream_player):
+		_stream_player = get_tree().get_first_node_in_group("player") as Node3D
+	if is_instance_valid(_stream_player):
+		_update_region_streaming()
+
+func _update_region_streaming() -> void:
+	var player_xz := Vector2(_stream_player.global_position.x, _stream_player.global_position.z)
+	for spec in region_specs:
+		var region_id: String = spec["id"]
+		var center: Vector3 = spec["center"]
+		var distance := player_xz.distance_to(Vector2(center.x, center.z))
+		if _loaded_regions.has(region_id):
+			if distance > REGION_UNLOAD_DISTANCE:
+				var loaded_region := _loaded_regions[region_id] as Node3D
+				if is_instance_valid(loaded_region):
+					loaded_region.queue_free()
+				_loaded_regions.erase(region_id)
+		elif distance <= REGION_LOAD_DISTANCE:
+			var region := _create_region(region_id)
+			if is_instance_valid(region):
+				_loaded_regions[region_id] = region
+
+func _create_region(region_id: String) -> Node3D:
+	match region_id:
+		"pinewood_expanse":
+			_build_region("Pinewood Expanse", "pinewood_expanse", Vector3(-18, 0, -158), Vector2(190, 145), Color(0.12, 0.19, 0.13), 22, "Dense pine forest with alternate trails and hidden clearings.")
+			return get_node_or_null("pinewood_expanse") as Node3D
+		"floodplain_valley":
+			_build_region("Floodplain Valley", "floodplain_valley", Vector3(12, 0, -292), Vector2(220, 125), Color(0.16, 0.21, 0.15), 12, "A broad lowland shaped by the river, marshes and washed-out paths.")
+			return get_node_or_null("floodplain_valley") as Node3D
+		"old_quarry":
+			_build_quarry_region()
+			return get_node_or_null("OldQuarry") as Node3D
+		"overgrown_farmland":
+			_build_farmland_region()
+			return get_node_or_null("OvergrownFarmland") as Node3D
+		"riverside_ruins":
+			_build_ruined_settlement()
+			return get_node_or_null("AbandonedRiversideSettlement") as Node3D
+		"storm_ridge":
+			_build_storm_ridge()
+			return get_node_or_null("StormRidge") as Node3D
+	return null
 
 func _build_region(title: String, region_id: String, center: Vector3, dimensions: Vector2, ground_color: Color, prop_count: int, description: String) -> void:
 	var region := Node3D.new()
@@ -172,10 +224,12 @@ func _add_region_trigger(parent: Node3D, title: String, region_id: String, descr
 	parent.add_child(area)
 
 func _on_region_entered(body: Node3D, title: String, region_id: String, description: String) -> void:
-	if not body.is_in_group("player") or _announced_regions.has(region_id):
+	if not body.is_in_group("player"):
 		return
-	_announced_regions[region_id] = true
-	GameManager.story_flags["visited_" + region_id] = true
+	var visit_flag := "visited_" + region_id
+	if bool(GameManager.story_flags.get(visit_flag, false)):
+		return
+	GameManager.story_flags[visit_flag] = true
 	GameManager.set_message(title + " — " + description)
 	GameManager.save_game()
 
