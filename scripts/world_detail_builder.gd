@@ -93,13 +93,16 @@ func _build_cave_interior() -> void:
 	var amber := _material(Color(0.95, 0.47, 0.16), 0.0, true)
 
 	_box(cave, Vector3(0, -0.28, -15), Vector3(9.0, 0.55, 34.0), floor_mat, true)
-	# Repeated irregular rock arches create depth down the passage.
+	# Repeated side buttresses and overhead slabs frame a walkable tunnel.
 	for i in range(7):
 		var z := -float(i) * 4.6
-		var arch := _sphere(cave, Vector3(0, 3.0, z), Vector3(5.4, 4.8, 1.5), rock)
-		arch.name = "CaveRockArch_%02d" % i
-		var opening := _sphere(cave, Vector3(0, 2.25, z - 0.08), Vector3(3.45, 3.15, 1.7), dark_rock)
-		opening.name = "ArchShadow_%02d" % i
+		var crown := _sphere(cave, Vector3(0, 5.45, z), Vector3(5.0, 1.75, 1.8), rock)
+		crown.name = "CaveRockCrown_%02d" % i
+		for side in [-1.0, 1.0]:
+			var buttress := _sphere(cave, Vector3(side * 4.15, 2.0, z), Vector3(1.35, 2.5, 1.65), rock)
+			buttress.name = "CaveRockButtress_%02d_%s" % [i, str(side)]
+		var shadow := _sphere(cave, Vector3(0, 2.0, z - 0.2), Vector3(3.0, 2.7, 0.25), dark_rock)
+		shadow.name = "CaveDepthShadow_%02d" % i
 
 	# Broken ledges and boulders along both walls.
 	for i in range(18):
