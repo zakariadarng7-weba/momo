@@ -36,7 +36,7 @@ These are implementation observations from source inspection, **not claims of su
 
 ### Visual world
 - The forest is currently a small procedural blockout: 42 repeated instances/fallbacks, no authored terrain, no proper biome variation, no village, no detailed paths, no LOD strategy and no verified vegetation wind animation.
-- River is a transparent tinted PlaneMesh without animated flow, depth, foam, shoreline geometry or reflections. The bridge is assembled from box meshes.
+- River now has a procedural animated wave shader and drifting timber visuals. It still lacks a true water volume, buoyancy, player-swimming/current physics, shoreline geometry and physically based foam/reflections. The bridge is assembled from box meshes.
 - Cave is a dark sphere and two rock forms, not an explorable cave environment.
 - Flood is not a gameplay event: there is no water-level controller, current force, dynamic debris or navigation change.
 - Storm funnel uses rotating translucent cylinders and a lightning light. There are no verified debris, wind forces, rain particles, tree reactions or storm damage.
@@ -57,7 +57,7 @@ These are implementation observations from source inspection, **not claims of su
 - No loose texture image files or audio metadata manifests were found in the repository tree. Asset license/attribution evidence was not established.
 - Godot was not available for headless import, parse checks, scene execution or physics testing in this environment.
 
-## 4. Changes made during this audit pass\n\n- Added a mother dog and four puppy followers to the forest prologue, using the existing dog asset when imported and distinct fallback coat tones otherwise.\n- Added formation-follow movement and basic separation between puppies.\n
+## 4. Changes made during this audit pass\n\n- Added a mother dog and four puppy followers to the forest prologue, using the existing dog asset when imported and distinct fallback coat tones otherwise.\n- Added formation-follow movement and basic separation between puppies.\n- Replaced the flat tinted river material with a time-driven wave shader and four drifting timber pieces to give the flooded crossing visible motion.\n
 
 - Set the desktop renderer target to Godot Forward+ (retaining GL Compatibility as the mobile fallback) to align the project baseline with the requested high-fidelity visual target.
 - Added `scripts/audio_director.gd` and registered it as the `AudioDirector` autoload.

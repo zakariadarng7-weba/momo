@@ -21,7 +21,7 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Interactable symbolic flower and persistent story flags.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
-- Flooded river with a walkable wooden bridge.
+- Animated river shader with drifting timber debris and a walkable wooden bridge (visual current only; no buoyancy or player-swimming physics yet).
 - Cave landmark and distant animated tornado with lightning flashes.
 - Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
 

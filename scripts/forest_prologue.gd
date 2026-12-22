@@ -158,13 +158,25 @@ func _spawn_river_and_bridge() -> void:
 	water.size = Vector2(110, 10)
 	river.mesh = water
 	river.position = Vector3(0, 0.08, -33)
-	var water_material := StandardMaterial3D.new()
-	water_material.albedo_color = Color(0.055, 0.18, 0.21, 0.82)
-	water_material.metallic = 0.12
-	water_material.roughness = 0.22
-	water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	river.material_override = water_material
+	river.set_script(load("res://scripts/flood_controller.gd"))
 	add_child(river)
+	for i in range(4):
+		var log := MeshInstance3D.new()
+		log.name = "DriftingLog_%02d" % i
+		log.add_to_group("flood_debris")
+		var log_mesh := CylinderMesh.new()
+		log_mesh.top_radius = 0.16
+		log_mesh.bottom_radius = 0.19
+		log_mesh.height = 2.8 + float(i % 2) * 0.7
+		log.mesh = log_mesh
+		var bark := StandardMaterial3D.new()
+		bark.albedo_color = Color(0.19, 0.12, 0.075)
+		bark.roughness = 0.96
+		log.material_override = bark
+		log.rotation.z = PI * 0.5
+		log.position = Vector3(-38.0 + i * 23.0, 0.16, -2.5 + float(i % 2) * 4.5)
+		log.set_meta("drift_phase", float(i) * 1.7)
+		river.add_child(log)
 	for i in range(12):
 		_add_box(Vector3(0, 0.52, -38.0 + i * 0.9), Vector3(3.8, 0.32, 0.82), Color(0.22, 0.16, 0.105), "BridgePlank_%02d" % i, true)
 	for side in [-1.0, 1.0]:
