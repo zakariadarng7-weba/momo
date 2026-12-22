@@ -55,7 +55,7 @@ func _setup_ground() -> void:
 	ground.name = "ForestGround"
 	var mesh_instance := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(120, 180)
+	plane.size = Vector2(120, 220)
 	mesh_instance.mesh = plane
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.105, 0.145, 0.105)
@@ -64,7 +64,7 @@ func _setup_ground() -> void:
 	ground.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(120, 0.5, 180)
+	shape.size = Vector3(120, 0.5, 220)
 	collision.shape = shape
 	collision.position.y = -0.25
 	ground.add_child(collision)
@@ -183,7 +183,6 @@ func _spawn_cave() -> void:
 	darkness.position = Vector3(0, 2.2, -73)
 	darkness.scale = Vector3(1.2, 0.8, 0.45)
 	add_child(darkness)
-	_try_spawn_blend("res://other model/cave/cave.glb", Vector3(0, 0, -72), Vector3.ZERO, Vector3.ONE, "CaveAsset")
 
 func _spawn_distant_storm() -> void:
 	var storm_node := Node3D.new()
