@@ -17,7 +17,7 @@ This branch adds the first playable Godot foundation while preserving all origin
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
-- Puppy companion follows the player.
+- Mother dog follows the player while four puppies follow her in a loose formation with basic separation behavior.
 - Interactable symbolic flower and persistent story flags.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
@@ -25,7 +25,7 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Cave landmark and distant animated tornado with lightning flashes.
 - Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
 
-## Asset integration status
+## Pack behavior status\nThe prologue now spawns a mother dog and four puppy followers. They reuse the repository dog asset when Godot imports it successfully and use simple colored capsule fallbacks otherwise. Puppy movement has formation offsets and basic crowd separation; it is not yet full navigation, animation blending, or individual personality AI.\n\n## Asset integration status
 The dog, tree, world and flower Blender files are referenced by the scene loader when Godot can import them as PackedScenes. Fallback geometry keeps the prototype usable if import is not configured. ZIP archives are preserved untouched and still need selective extraction, optimization, rigging/animation review, and export to GLB.
 
 ## Honest status

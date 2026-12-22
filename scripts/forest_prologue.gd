@@ -231,25 +231,71 @@ func _spawn_player() -> void:
 	add_child(player)
 
 func _spawn_companion() -> void:
-	var dog := CharacterBody3D.new()
-	dog.name = "PuppyCompanion"
-	dog.position = GameManager.checkpoint_spawn_position() + Vector3(1.8, -0.45, 2.0)
-	dog.add_to_group("companion")
+	var mother := CharacterBody3D.new()
+	mother.name = "MotherDog"
+	mother.position = GameManager.checkpoint_spawn_position() + Vector3(1.8, -0.45, 2.0)
+	mother.add_to_group("companion")
+	mother.add_to_group("dog_pack_leader")
+	_add_dog_collision(mother, 0.36, 0.9)
+	var mother_model := _instantiate_asset("res://dogs/Untitled.blend")
+	if mother_model:
+		mother_model.name = "MotherDogModel"
+		mother_model.scale = Vector3.ONE * 0.58
+		mother.add_child(mother_model)
+	else:
+		_add_fallback_dog(mother)
+	mother.set_script(load("res://scripts/dog_companion.gd"))
+	add_child(mother)
+	var puppy_offsets := [
+		Vector3(-1.15, 0.0, 1.8),
+		Vector3(1.15, 0.0, 1.8),
+		Vector3(-1.15, 0.0, 3.5),
+		Vector3(1.15, 0.0, 3.5)
+	]
+	for i in range(puppy_offsets.size()):
+		_spawn_puppy(mother, i + 1, puppy_offsets[i])
+
+func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: Vector3) -> void:
+	var puppy := CharacterBody3D.new()
+	puppy.name = "Puppy_%02d" % puppy_number
+	puppy.position = mother.position + formation_offset
+	puppy.add_to_group("companion")
+	puppy.add_to_group("dog_pack")
+	_add_dog_collision(puppy, 0.22, 0.58)
+	var puppy_model := _instantiate_asset("res://dogs/Untitled.blend")
+	if puppy_model:
+		puppy_model.name = "PuppyModel"
+		puppy_model.scale = Vector3.ONE * 0.34
+		puppy.add_child(puppy_model)
+	else:
+		_add_fallback_puppy(puppy, puppy_number)
+	puppy.set_script(load("res://scripts/dog_pack_member.gd"))
+	puppy.follow_target = mother
+	puppy.formation_offset = formation_offset
+	puppy.move_speed = 2.65 + float(puppy_number % 2) * 0.2
+	add_child(puppy)
+
+func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> void:
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.34
-	capsule.height = 0.85
+	capsule.radius = radius
+	capsule.height = height
 	collision.shape = capsule
 	dog.add_child(collision)
-	var dog_model := _instantiate_asset("res://dogs/Untitled.blend")
-	if dog_model:
-		dog_model.name = "DogModel"
-		dog_model.scale = Vector3.ONE * 0.55
-		dog.add_child(dog_model)
-	else:
-		_add_fallback_dog(dog)
-	dog.set_script(load("res://scripts/dog_companion.gd"))
-	add_child(dog)
+
+func _add_fallback_puppy(puppy: Node3D, puppy_number: int) -> void:
+	var body := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.22
+	mesh.height = 0.62
+	body.mesh = mesh
+	var fur := StandardMaterial3D.new()
+	var tones := [Color(0.48, 0.34, 0.22), Color(0.62, 0.48, 0.32), Color(0.34, 0.25, 0.19), Color(0.70, 0.58, 0.42)]
+	fur.albedo_color = tones[(puppy_number - 1) % tones.size()]
+	body.material_override = fur
+	body.rotation_degrees.z = 90
+	body.position.y = 0.28
+	puppy.add_child(body)
 
 func _add_fallback_dog(dog: Node3D) -> void:
 	var body := MeshInstance3D.new()

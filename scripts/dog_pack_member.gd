@@ -1,0 +1,50 @@
+extends CharacterBody3D
+
+@export var follow_target: Node3D
+@export var formation_offset := Vector3(0.0, 0.0, 2.0)
+@export var move_speed := 2.8
+@export var catchup_speed := 4.2
+@export var stop_distance := 0.95
+@export var separation_radius := 0.85
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(follow_target):
+		velocity.x = move_toward(velocity.x, 0.0, 6.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 6.0 * delta)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		move_and_slide()
+		return
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	var desired_position := follow_target.global_position + follow_target.global_transform.basis * formation_offset
+	var offset := desired_position - global_position
+	offset.y = 0.0
+	var distance := offset.length()
+	if distance > stop_distance:
+		var direction := offset.normalized()
+		var speed := catchup_speed if distance > 6.0 else move_speed
+		velocity.x = move_toward(velocity.x, direction.x * speed, 9.0 * delta)
+		velocity.z = move_toward(velocity.z, direction.z * speed, 9.0 * delta)
+		if direction.length_squared() > 0.01:
+			look_at(global_position + direction, Vector3.UP)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, 9.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 9.0 * delta)
+	_apply_pack_separation(delta)
+	move_and_slide()
+
+func _apply_pack_separation(delta: float) -> void:
+	var push := Vector3.ZERO
+	for member in get_tree().get_nodes_in_group("dog_pack"):
+		if member == self or not member is Node3D:
+			continue
+		var away := global_position - member.global_position
+		away.y = 0.0
+		var distance := away.length()
+		if distance > 0.01 and distance < separation_radius:
+			push += away.normalized() * (separation_radius - distance)
+	if push.length_squared() > 0.001:
+		velocity.x += push.normalized().x * 1.4 * delta
+		velocity.z += push.normalized().z * 1.4 * delta

@@ -25,7 +25,7 @@ The inventory establishes filenames, extensions and sizes. It does **not** estab
 - Main menu with Begin Journey, Continue and Quit.
 - Script-generated forest prologue, basic sky/fog/sun, a flat ground collider, procedural fallback trees, river plane, plank bridge, cave silhouette and distant storm landmark.
 - Third-person CharacterBody3D movement, mouse camera, sprint, raycast interaction and pause menu.
-- One dog companion that follows the player using direct vector steering.
+- One mother dog that follows the player and four puppy followers using formation offsets and basic separation; all currently share the same imported dog asset when available.
 - Interactable flower and story-message triggers.
 - ConfigFile save data for story flags and a checkpoint name.
 - Tornado asset load attempt, procedural funnel layers and lightning flash.
@@ -43,7 +43,7 @@ These are implementation observations from source inspection, **not claims of su
 
 ### Characters and gameplay
 - Player and dog collision bodies currently have primitive fallback geometry. No player character mesh, mother dog, father dog, four puppy characters, gang NPCs, rigs or animation state machines are connected.
-- Dog follow is direct steering, not NavigationAgent3D pathfinding; there is no stamina, fatigue, obstacle avoidance, commands or animation blending.
+- Mother and puppy follow are direct steering, not NavigationAgent3D pathfinding; basic puppy-to-puppy separation is present, but there is no stamina, fatigue, robust obstacle avoidance, commands, individual personality AI or animation blending.
 - No village, interiors, combat/stealth, scripted cinematic sequence, dialogue system, facial animation or full ending exists.
 
 ### Persistence and audio
@@ -57,7 +57,7 @@ These are implementation observations from source inspection, **not claims of su
 - No loose texture image files or audio metadata manifests were found in the repository tree. Asset license/attribution evidence was not established.
 - Godot was not available for headless import, parse checks, scene execution or physics testing in this environment.
 
-## 4. Changes made during this audit pass
+## 4. Changes made during this audit pass\n\n- Added a mother dog and four puppy followers to the forest prologue, using the existing dog asset when imported and distinct fallback coat tones otherwise.\n- Added formation-follow movement and basic separation between puppies.\n
 
 - Set the desktop renderer target to Godot Forward+ (retaining GL Compatibility as the mobile fallback) to align the project baseline with the requested high-fidelity visual target.
 - Added `scripts/audio_director.gd` and registered it as the `AudioDirector` autoload.
