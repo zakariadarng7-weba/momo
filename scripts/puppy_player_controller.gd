@@ -8,6 +8,7 @@ extends Node
 @export var acceleration := 11.0
 @export var mouse_sensitivity := 0.0022
 @export var jump_impulse := 3.4
+@export var max_wind_drift_speed := 6.0
 
 var actor: CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -161,6 +162,12 @@ func _update_visual_facing(delta: float) -> void:
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
+	var horizontal := Vector2(_external_wind_velocity.x, _external_wind_velocity.z)
+	if horizontal.length() > max_wind_drift_speed:
+		horizontal = horizontal.normalized() * max_wind_drift_speed
+	_external_wind_velocity.x = horizontal.x
+	_external_wind_velocity.z = horizontal.y
+	_external_wind_velocity.y = clampf(_external_wind_velocity.y, -1.5, 1.5)
 
 func _pause_game() -> void:
 	if pause_layer != null:
