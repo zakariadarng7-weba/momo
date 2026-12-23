@@ -342,15 +342,29 @@ func begin_puppy_journey_after_capture(puppy_number: int) -> bool:
 	if GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
 		push_warning("THE LAST PETAL: capture handoff requires the mother-search chapter.")
 		return false
-	if _puppies.is_empty():
-		push_warning("THE LAST PETAL: capture handoff cannot start before the four puppies are spawned.")
+	if puppy_number < 1 or puppy_number > 4:
+		push_warning("THE LAST PETAL: witness puppy number must be between one and four.")
 		return false
-	var selected_index := clampi(puppy_number - 1, 0, _puppies.size() - 1)
+	if _puppies.size() != 4:
+		push_warning("THE LAST PETAL: capture handoff requires all four family puppies.")
+		return false
+
+	# Validate the complete family cast before changing the story phase. This
+	# prevents a partial spawn or a mismatched index from silently selecting a
+	# different puppy and breaking the authored witness handoff.
+	for index in range(_puppies.size()):
+		var family_puppy := _puppies[index]
+		var expected_name := "Puppy_%02d" % (index + 1)
+		if not is_instance_valid(family_puppy) or family_puppy.name != expected_name:
+			push_warning("THE LAST PETAL: family puppy roster is incomplete or out of order.")
+			return false
+
+	var selected_index := puppy_number - 1
 	var selected_puppy := _puppies[selected_index]
-	if not is_instance_valid(selected_puppy) or selected_puppy.has_node("PuppyPlayerController"):
-		push_warning("THE LAST PETAL: selected witness puppy is unavailable for the handoff.")
+	if selected_puppy.has_node("PuppyPlayerController"):
+		push_warning("THE LAST PETAL: selected witness puppy already has a player controller.")
 		return false
-	playable_puppy_number = selected_index + 1
+	playable_puppy_number = puppy_number
 	return GameManager.advance_story_phase(GameManager.StoryPhase.PUPPY_JOURNEY)
 
 var _puppy_handoff_in_progress := false
