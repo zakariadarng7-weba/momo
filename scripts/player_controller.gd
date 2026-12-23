@@ -4,6 +4,10 @@ extends CharacterBody3D
 @export var sprint_speed := 6.8
 @export var acceleration := 13.0
 @export var mouse_sensitivity := 0.0022
+@export var jump_impulse := 4.1
+@export var maximum_stamina := 100.0
+@export var stamina_drain_rate := 22.0
+@export var stamina_recovery_rate := 15.0
 @onready var pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 
@@ -13,6 +17,7 @@ var pause_layer: CanvasLayer
 var is_swimming := false
 var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
+var stamina := 100.0
 @onready var visual_root: Node3D = get_node_or_null("DogVisual")
 
 func _ready() -> void:
@@ -47,7 +52,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-	var target_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var sprinting := Input.is_action_pressed("sprint") and stamina > 0.1
+	if sprinting:
+		stamina = maxf(0.0, stamina - stamina_drain_rate * delta)
+	else:
+		stamina = minf(maximum_stamina, stamina + stamina_recovery_rate * delta)
+	var target_speed := sprint_speed if sprinting else walk_speed
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = jump_impulse
 	var target_velocity := direction * target_speed + _external_wind_velocity
 	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
@@ -86,6 +98,9 @@ func _process_swimming(delta: float) -> void:
 	velocity.y = move_toward(velocity.y, (target_depth - global_position.y) * 2.8, 5.0 * delta)
 	move_and_slide()
 	_update_visual_facing(delta)
+
+func get_stamina_ratio() -> float:
+	return stamina / maxf(maximum_stamina, 0.001)
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
