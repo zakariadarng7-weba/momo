@@ -123,7 +123,7 @@ Do not remove these distinctions from the PR or README. The PR must remain Draft
 
 ## Latest implementation increment — streamed prop collision
 
-- Procedural trees in streamed regions are now StaticBody3D obstacles with capsule collision around the trunk; the visual trunk/canopy remain attached to the same body.
+- Procedural trees in streamed regions and the forest fallback trees are now StaticBody3D obstacles with capsule collision around the trunk; the visual trunk/canopy remain attached to the same body.
 - Procedural rocks now use a StaticBody3D with a sphere collision shape, matching the visual rock's scaled placement.
 - Farmland crop rows now use StaticBody3D box collision so they are no longer purely decorative, non-physical meshes.
 - This improves physical consistency during dog traversal, but it does not add navigation/pathfinding, breakable vegetation, final art, or authored obstacle interactions.
