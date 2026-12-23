@@ -192,9 +192,9 @@ These are separate story elements and must not be merged into a generic NPC or g
 - **Audio:** Human activity and threat cues; exact dialogue **UNRECOVERED**.
 - **Gameplay consequence:** Suspense, discovery and danger; exact stealth/chase mechanics **UNRECOVERED**.
 
-### ACT III — Mother's dangerous journey (internal ordering not fully recovered)
+### ACT III — Mother's dangerous journey (partial chronology confirmed)
 
-The supplied prompt names dangerous human encounters, hostile dogs, difficult terrain, flood, tornado, cave and bridge as part of the mother's dangerous journey. It does **not** establish the exact order of the flood, tornado, cave, bridge, park, truck or each gang encounter. Do not lock a chronology or map route for these until the original scene outline is available.
+The dangerous journey includes hostile encounters, difficult terrain, flood, tornado, cave and the wooden bridge inside the cave. The broad order **flood → tornado** is confirmed: the flood carries the mother away from her puppies; she wakes elsewhere and continues trying to return; the tornado follows the flood. The cave/bridge's exact placement relative to the flood and tornado, and the order of other encounters, remain **UNRECOVERED**. Do not invent the missing transitions or lock a full route.
 
 #### TP-012 — Human encounters
 - **Story position:** During the mother's dangerous journey; exact order **UNRECOVERED**.
@@ -231,11 +231,11 @@ The supplied prompt names dangerous human encounters, hostile dogs, difficult te
 - **Gameplay consequence:** Movement/endurance changes over time.
 
 #### TP-015 — Flood sequence
-- **Story position:** During the mother's dangerous journey; exact position relative to tornado/cave/other encounters **UNRECOVERED**.
+- **Story position:** During the mother's dangerous journey, before the tornado. Exact placement relative to the cave/bridge and other encounters remains **UNRECOVERED**.
 - **Characters:** Mother; other characters **UNRECOVERED**.
 - **Location:** Flooded river/path area; exact geography **UNRECOVERED**.
-- **During:** Rising water, moving currents, floating branches/debris, splashes, foam, reflections, dynamic lighting and water sounds. Player controls the mother through obstacles and navigation challenges; she can swim when necessary.
-- **After:** Leads naturally into the next original journey segment; exact next scene **UNRECOVERED**.
+- **During:** Rising water, moving currents, floating branches/debris, splashes, foam, reflections, dynamic lighting and water sounds. Player controls the mother through obstacles and navigation challenges; she can swim when necessary. The flood current carries her away and separates her from the four puppies; the puppies do not travel with her.
+- **After:** The mother wakes in another place and continues trying to return to her puppies. The tornado follows the flood. Exact transition details and cave/bridge placement remain **UNRECOVERED**.
 - **Player control:** Mother; this is playable, not a static cinematic.
 - **Reveals/hidden:** No specific mystery reveal assigned by available sources.
 - **Animation/assets:** Swimming, water reactions, splashes and water-responsive environment.
@@ -243,7 +243,7 @@ The supplied prompt names dangerous human encounters, hostile dogs, difficult te
 - **Gameplay consequence:** Traversal and navigation challenge. Full fluid simulation is a production requirement, not a currently verified implementation.
 
 #### TP-016 — Tornado sequence
-- **Story position:** During the mother's dangerous journey; exact position relative to flood/cave **UNRECOVERED**.
+- **Story position:** During the mother's dangerous journey, after the flood. Exact position relative to the cave/bridge remains **UNRECOVERED**.
 - **Characters:** Mother; other participants **UNRECOVERED**.
 - **Location:** Storm-affected environment; exact geography **UNRECOVERED**.
 - **During:** Tornado affects the world: rotating atmospheric effects, dust, leaves/debris, strong wind, dark clouds, rain, lightning where appropriate, moving vegetation, falling branches and environmental destruction.
@@ -392,7 +392,7 @@ The supplied prompt names dangerous human encounters, hostile dogs, difficult te
 - Exact adjacency of farm, park, truck, gang locations, river crossing, storm area and cave.
 - Whether any locations are revisited.
 - Exact location of the final rose relative to the family area/capture site.
-- Exact ordering of flood, tornado, cave and bridge within the dangerous journey.
+- The flood-before-tornado order is confirmed. The exact placement of the cave and its bridge relative to those events remains **UNRECOVERED**.
 
 **Implementation rule:** A connected world is required, but the route must not be locked to the current procedural region names/layout until the original geography is recovered.
 
@@ -405,7 +405,7 @@ The supplied prompt names dangerous human encounters, hostile dogs, difficult te
 5. The peaceful family opening comes before disaster/search.
 6. Farmer/chicken chase remains a playable original scene.
 7. Park visitor, truck and gang remain distinct story elements; do not merge them.
-8. Flood and tornado are playable environmental events.
+8. Flood and tornado are playable environmental events; the flood separates the mother from her puppies, and the tornado follows the flood. The player survives the natural tornado and does not stop it.
 9. Wooden bridge is inside the cave.
 10. Mother is playable in the first major chapter.
 11. Gang captures mother after her return toward familiar surroundings.
@@ -428,7 +428,7 @@ The following must be recovered from the original story text, not guessed:
 - Truck appearance, location, occupants, function and connection to events.
 - Gang members' identities, actions, motive and the exact truth about the father.
 - Exact hostile human/dog encounters and their placement.
-- Exact order and transitions for flood, tornado, cave, falling rocks and bridge collapse.
+- Exact transitions and cave/bridge placement relative to the confirmed flood-before-tornado order; exact falling-rock and bridge-collapse choreography.
 - Exact cave entry/exit geography and bridge traversal/collapse choreography.
 - Exact return route and familiar landmarks.
 - Capture staging, exact witnessing puppy identity and immediate aftermath.
