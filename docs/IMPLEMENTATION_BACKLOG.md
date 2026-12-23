@@ -40,6 +40,13 @@
 | Dedicated CharacterSwitching module | Source-integrated | `scripts/character_switching.gd` now owns the mother-to-witness-puppy control-group transfer, puppy camera/controller creation, short fade, and post-handoff flower-countdown start. `scripts/forest_prologue.gd` retains story validation and delegates the handoff to this reusable module. The mother chapter still cannot start the countdown. Godot runtime verification remains outstanding. |
 
 
+## Reusable human perception module
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Shared HumanAI perception component | Source-integrated | `scripts/human_ai.gd` owns hostile-human player detection with configurable radius and target acquired/lost signals. `scripts/human_encounter_actor.gd` delegates hostile proximity detection to it; profile-specific chase and warning-stone response remain on the encounter actor. Farmer-specific story AI remains separate. Runtime collision and multi-resolution performance checks remain outstanding. |
+
+
 ## Reusable animal perception module
 
 | Requirement | Status | Evidence / remaining work |
