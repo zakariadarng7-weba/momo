@@ -35,6 +35,15 @@ func _ready() -> void:
 	camera.current = true
 	_create_stamina_hud()
 
+func set_control_enabled(enabled: bool) -> void:
+	set_process(enabled)
+	set_physics_process(enabled)
+	set_process_unhandled_input(enabled)
+	if is_instance_valid(camera) and not enabled:
+		camera.current = false
+	if enabled and is_instance_valid(camera):
+		camera.current = true
+
 func _process(_delta: float) -> void:
 	if is_instance_valid(stamina_bar):
 		stamina_bar.value = get_stamina_ratio() * 100.0
