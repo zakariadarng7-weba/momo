@@ -23,6 +23,7 @@
 | Physical departure | Source-integrated prototype | `scripts/father_dog.gd` gives the father a short look-back/farewell pause, then moves him through the forest toward a departure waypoint, hides/disables his collision, and emits `departure_completed`. |
 | Departure timing | Provisional | The departure becomes eligible after 75 seconds of opening play, when the mother is within 26 m of the family home. Both values are exported for level-design tuning. |
 | Ordered phase progression | Source-integrated | `FATHER_MISSING` is entered only after the father completes his departure. The mother-search phase still requires the mother to explore farther into the world. |
+| Father's scent clues | Source-integrated prototype | After `FATHER_MISSING`, the existing `scent_marker.tscn` is instantiated along the father's departure path. The mother's existing Q/sniff system can reveal the nearest clue; clue locations/hints are provisional and require in-engine tuning. |
 | Backups | Created | `backups/father_departure/forest_prologue.gd.before_father_actor` and `backups/father_departure/forest_prologue.gd.before_father_spawn_wiring`. |
 
 **Not yet complete:** a final father-specific Blender model/rig, verified departure animation, authored farewell interaction/cinematic, scent trail, and an in-engine pacing review. The actor uses the existing shared dog asset and procedural fallback where needed. No new story event has been added beyond the father's departure already specified by the user.
