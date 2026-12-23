@@ -10,6 +10,8 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var look_pitch := -0.12
 var pause_layer: CanvasLayer
+var is_swimming := false
+var _water_surface: Node3D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -33,6 +35,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	if is_swimming and is_instance_valid(_water_surface):
+		_process_swimming(delta)
+		return
+	if is_swimming and not is_instance_valid(_water_surface):
+		is_swimming = false
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -41,6 +48,33 @@ func _physics_process(delta: float) -> void:
 	var target_velocity := direction * target_speed
 	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
+	move_and_slide()
+
+func set_water_state(active: bool, water_surface: Node3D) -> void:
+	is_swimming = active
+	_water_surface = water_surface
+	if active:
+		velocity.y = 0.0
+
+func _process_swimming(delta: float) -> void:
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
+	var current := Vector3.ZERO
+	if _water_surface.has_method("get_current_at"):
+		current = _water_surface.get_current_at(global_position)
+	var target_horizontal := direction * walk_speed * 0.62 + current
+	velocity.x = move_toward(velocity.x, target_horizontal.x, acceleration * 0.55 * delta)
+	velocity.z = move_toward(velocity.z, target_horizontal.z, acceleration * 0.55 * delta)
+	var vertical_input := 0.0
+	if Input.is_key_pressed(KEY_SPACE):
+		vertical_input += 1.0
+	if Input.is_key_pressed(KEY_CTRL):
+		vertical_input -= 1.0
+	var surface_height := global_position.y
+	if _water_surface.has_method("get_surface_height"):
+		surface_height = _water_surface.get_surface_height()
+	var target_depth := surface_height - 0.65 + vertical_input * 1.15
+	velocity.y = move_toward(velocity.y, (target_depth - global_position.y) * 2.8, 5.0 * delta)
 	move_and_slide()
 
 func _interact() -> void:
