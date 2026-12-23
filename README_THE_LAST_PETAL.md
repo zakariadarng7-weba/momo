@@ -25,6 +25,10 @@ This branch adds the first playable Godot foundation while preserving all origin
 
 The gameplay HUD now includes a styled action bar with clickable **BARK**, **DRINK**, **PLAY**, **SNIFF** and **SIT** buttons. Press **F2** to release the mouse and click the buttons; press F2 again to return to camera look. Keyboard shortcuts remain available at all times. Bark startles nearby farm chickens, drink is restricted to the river area, play makes nearby puppies respond, sniff searches scent-marker groups; reusable hidden-until-sniff clue markers can be authored with `scenes/interactables/scent_marker.tscn` (none are placed in the father-search route yet), and sit triggers a short rest pose. These are functional prototypes, not final animation/audio or a completed scent system; Godot runtime and multi-resolution checks remain outstanding.
 
+## Story phase handoff prototype
+
+When the saved story phase advances to `PUPPY_JOURNEY`, the current scene transfers player input and camera control from the mother to a configurable puppy (default: puppy 1). The remaining puppies retarget to follow the selected puppy. The handoff also records the flower-countdown start state at that moment; it does **not** yet run a timer or animate falling petals. This direct handoff and puppy controller are prototypes and have not been runtime-tested in Godot. The puppy choice is configurable until its canonical identity is confirmed from the complete story source.
+
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
 - The playable character is the mother dog; the four puppies follow her in a loose formation with basic separation behaviour. The new play action can trigger a short hop response from nearby puppies.
