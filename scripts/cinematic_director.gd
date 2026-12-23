@@ -8,7 +8,13 @@ extends Node
 
 var _playing := false
 
-func play_environmental_beat(actor: Node3D, focus_point: Vector3, hold_seconds: float = 1.15) -> void:
+func play_environmental_beat(
+	actor: Node3D,
+	focus_point: Vector3,
+	hold_seconds: float = 1.15,
+	impact_shake_strength: float = 0.0,
+	impact_shake_pulses: int = 3
+) -> void:
 	if _playing or not is_inside_tree() or not is_instance_valid(actor):
 		return
 	var viewport := get_viewport()
@@ -18,9 +24,14 @@ func play_environmental_beat(actor: Node3D, focus_point: Vector3, hold_seconds: 
 	_playing = true
 	_set_actor_control(actor, false)
 
+	var scene_root := get_tree().current_scene
+	if not is_instance_valid(scene_root):
+		_set_actor_control(actor, true)
+		_playing = false
+		return
 	var stage := Node3D.new()
 	stage.name = "EnvironmentalCinematicStage"
-	get_tree().current_scene.add_child(stage)
+	scene_root.add_child(stage)
 	var shot_camera := Camera3D.new()
 	shot_camera.name = "EnvironmentalCinematicCamera"
 	shot_camera.fov = clampf(gameplay_camera.fov - 5.0, 34.0, 58.0)
@@ -70,6 +81,15 @@ func play_environmental_beat(actor: Node3D, focus_point: Vector3, hold_seconds: 
 	enter.tween_property(top_bar, "offset_bottom", letterbox_height, camera_blend_seconds)
 	enter.tween_property(bottom_bar, "offset_top", -letterbox_height, camera_blend_seconds)
 	await enter.finished
+	if not is_inside_tree() or not is_instance_valid(actor) or not is_instance_valid(stage):
+		if is_instance_valid(gameplay_camera):
+			gameplay_camera.current = true
+		if is_instance_valid(actor):
+			_set_actor_control(actor, true)
+		_playing = false
+		return
+	if impact_shake_strength > 0.0:
+		await _play_impact_shake(shot_camera, impact_shake_strength, impact_shake_pulses)
 	if hold_seconds > 0.0:
 		await get_tree().create_timer(hold_seconds).timeout
 
@@ -113,3 +133,16 @@ func _set_actor_control(actor: Node3D, enabled: bool) -> void:
 		mother_controller.call("set_control_enabled", enabled)
 	elif mother_controller.has_method("set_control_active"):
 		mother_controller.call("set_control_active", enabled)
+
+
+func _play_impact_shake(camera: Camera3D, strength: float, pulses: int) -> void:
+	if not is_instance_valid(camera) or strength <= 0.0:
+		return
+	var shake := create_tween()
+	shake.set_trans(Tween.TRANS_SINE)
+	shake.set_ease(Tween.EASE_OUT)
+	for pulse in range(maxi(pulses, 1)):
+		var direction := 1.0 if pulse % 2 == 0 else -1.0
+		shake.tween_property(camera, "h_offset", strength * direction, 0.045)
+	shake.tween_property(camera, "h_offset", 0.0, 0.12)
+	await shake.finished
