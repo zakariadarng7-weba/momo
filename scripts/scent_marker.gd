@@ -31,11 +31,18 @@ func set_scent_available(available: bool) -> void:
 	else:
 		if is_in_group("scent_marker"):
 			remove_from_group("scent_marker")
-		_reveal_remaining = 0.0
-		if is_instance_valid(_ring):
-			_ring.visible = false
-		if is_instance_valid(_label):
-			_label.visible = false
+		_hide_reveal()
+
+func reset_scent_discovery() -> void:
+	_has_been_discovered = false
+	_hide_reveal()
+
+func _hide_reveal() -> void:
+	_reveal_remaining = 0.0
+	if is_instance_valid(_ring):
+		_ring.visible = false
+	if is_instance_valid(_label):
+		_label.visible = false
 
 func is_scent_available() -> bool:
 	return _is_available
