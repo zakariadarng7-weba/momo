@@ -18,6 +18,18 @@
 
 **Verification note:** the farm milestone is source-integrated but not Godot-runtime-verified. Godot/Blender executables are unavailable in the current work environment. Do not call it tested or production-ready.
 
+## Input and on-screen HUD milestone
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| More than one visible action key | Prototype integrated | `scripts/player_controller.gd` displays movement, camera, sprint, jump/swim, interaction and pause keycaps. |
+| Context-sensitive interaction prompt | Prototype integrated | A centered `E` keycap and action label appear when the camera targets an interactable. Chicken shows `STEAL CHICKEN`; no longer relies on a proximity message saying only “press E”. |
+| Controls help visibility | Prototype integrated | F1 toggles the on-screen controls card. |
+| Polished HUD and pause buttons | Prototype integrated | Dark translucent rounded panels, muted gold borders, clear keycaps, redesigned stamina bar and hover/pressed pause-button states. |
+| Runtime/UI scaling and accessibility | Not verified | Needs Godot runtime checks at multiple resolutions, UI scale options, remapping, controller support and accessibility review. |
+
+**Visual quality boundary:** this is a styled functional HUD prototype using Godot theme controls, not final UI art or a complete controller/mobile interface.
+
 ## Reusable encounter prototypes
 
 | Requirement | Status | Evidence / remaining work |
@@ -53,7 +65,7 @@
 | Final discovery and ending | Missing | Non-graphic, source-faithful cinematic; red-eye transformation; no successful rescue; sequel ambiguity. Do not invent exact physical clues or final staging. |
 | World scale and art direction | Partial | Six region blockouts exist; replace procedural placeholders with connected, authored environments, terrain chunking/LOD, props, vegetation, weather and lighting. |
 | Save/checkpoint/story progression | Partial | Expand versioned save schema to cover chapter, character, flower/petal state, fatigue/injury and objective flags. |
-| Accessibility and controls | Partial | Add contextual prompts, remapping, camera sensitivity, subtitles/visual cues and clear separate flood controls. |
+| Accessibility and controls | Partial — HUD prototype integrated | Added a styled on-screen control card (WASD, mouse, Shift, Space, Ctrl, E, Esc), F1 show/hide, a contextual target prompt, a redesigned stamina panel and styled pause buttons. Still needs remappable bindings, scalable UI/accessibility options, subtitles/visual cues, controller support and Godot runtime verification. |
 
 ## Asset and quality gates
 
