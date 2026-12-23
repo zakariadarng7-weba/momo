@@ -185,3 +185,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Added a matching source reference for the fallback body-level swimming group state, so stale exits cannot clear a different active volume.
 - This closes a concrete callback-wiring gap; it does not make swimming production-ready or add buoyancy, water drag, splashes or final animation.
 - Verification boundary: source-reviewed only. Godot parsing and actual Area3D enter/exit behaviour still require runtime tests.
+
+
+## Latest implementation increment — tornado storm shutdown lifecycle
+
+- Added an explicit `stop_storm()` API. It disables wind-force propagation, clears the lightning timer/flash state, switches the flash light off immediately and stops the tornado wind audio.
+- Starting a storm resets its lightning elapsed/flash timers. The wind-audio setup is now idempotent: repeated start/stop cycles reuse the existing player instead of adding duplicate AudioStreamPlayer3D nodes.
+- If the scene is configured with `active = true` before entering the tree, the wind audio is also initialized on ready. Missing wind audio now emits a warning rather than failing silently.
+- This adds lifecycle control only. It does not add storm-route scripting, shelter gameplay, debris destruction, structural damage, or prove that the tornado asset/animation/audio imports correctly.
+- Verification boundary: source-reviewed only. Godot parsing, audio playback, repeated start/stop cycles, wind-force response and lightning presentation still require runtime tests.
