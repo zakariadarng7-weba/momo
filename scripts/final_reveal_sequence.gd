@@ -53,6 +53,13 @@ func _on_final_petal_fallen() -> void:
 func _try_start_final_reveal() -> void:
 	if _reveal_started or not _puppy_arrived_too_late or not _final_petal_animation_finished:
 		return
+	# A legacy save may contain twelve petals from an older, non-gated system.
+	# The ending is valid only after the puppy chapter actually started its
+	# countdown; stored petal count alone must never unlock the mother's fate.
+	if not GameManager.story_flags.get("flower_countdown_started", false):
+		return
+	if GameManager.flower_progress < GameManager.FLOWER_PETAL_COUNT:
+		return
 	if not is_instance_valid(puppy):
 		push_warning("THE LAST PETAL: final reveal has no witness puppy reference.")
 		return
