@@ -161,8 +161,15 @@ func _physics_process(delta: float) -> void:
 			desired = away.normalized()
 			speed = flee_speed
 		elif state == "flee" and _bark_flee_time <= 0.0:
-			state = "peck"
+			state = "recover"
 			state_time = 0.0
+			_choose_wander_target()
+	elif state == "flee" and _bark_flee_time <= 0.0:
+		# The player has left the sensing radius. End the proximity-flee state
+		# instead of leaving the chicken stuck in a permanent zero-velocity flee.
+		state = "recover"
+		state_time = 0.0
+		_choose_wander_target()
 	if state == "flee" and _bark_flee_time > 0.0:
 		_bark_flee_time = maxf(0.0, _bark_flee_time - delta)
 		desired = (_wander_target - global_position).normalized()
