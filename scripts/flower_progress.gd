@@ -1,5 +1,7 @@
 extends Node3D
 
+signal petal_fall_started(petal_number: int)
+signal petal_fall_completed(petal_number: int)
 signal final_petal_fallen
 ## Twelve-petal story flower. Progress is event-driven and starts only after
 ## the puppy handoff; every lost petal gets a deliberate cinematic beat.
@@ -11,6 +13,8 @@ signal final_petal_fallen
 
 var _petal_pivots: Array[Node3D] = []
 var _applied_progress := 0
+var _target_progress := 0
+var _drop_in_progress := false
 var _camera_tween: Tween
 var _active_camera: Camera3D
 var _camera_rest_rotation := Vector3.ZERO
@@ -23,6 +27,7 @@ func _ready() -> void:
 	for index in range(restored_progress):
 		_petal_pivots[index].hide()
 	_applied_progress = restored_progress
+	_target_progress = restored_progress
 	if restored_progress >= petal_count:
 		call_deferred("_emit_final_petal_fallen")
 	if not GameManager.flower_progress_changed.is_connected(_on_flower_progress_changed):
@@ -94,17 +99,29 @@ func _on_flower_progress_changed(progress: int) -> void:
 
 func _apply_saved_progress(progress: int) -> void:
 	var target := mini(maxi(progress, 0), petal_count)
-	while _applied_progress < target:
-		_drop_petal(_applied_progress)
-		_applied_progress += 1
+	_target_progress = maxi(_target_progress, target)
+	_process_next_petal()
+
+## Only one petal may be in its cinematic fall at a time. If several saved
+## milestones arrive close together, they are queued and played in order.
+func _process_next_petal() -> void:
+	if _drop_in_progress or _applied_progress >= _target_progress:
+		return
+	var index := _applied_progress
+	_applied_progress += 1
+	_drop_in_progress = true
+	_drop_petal(index)
 
 func _drop_petal(index: int) -> void:
 	if index < 0 or index >= _petal_pivots.size():
+		_on_petal_drop_finished(index, null)
 		return
 	var pivot := _petal_pivots[index]
 	if not is_instance_valid(pivot):
+		_on_petal_drop_finished(index, pivot)
 		return
 
+	petal_fall_started.emit(index + 1)
 	# Each milestone escalates the danger score/music and briefly shakes the camera.
 	if is_instance_valid(AudioDirector) and AudioDirector.has_method("on_petal_fall"):
 		AudioDirector.on_petal_fall(index + 1, petal_count)
@@ -112,7 +129,7 @@ func _drop_petal(index: int) -> void:
 	_shake_camera(index)
 
 	var tween := create_tween()
-	tween.tween_interval(float(index) * 0.10)
+	tween.tween_interval(0.14)
 	tween.set_parallel(true)
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.set_ease(Tween.EASE_IN)
@@ -127,8 +144,12 @@ func _drop_petal(index: int) -> void:
 func _on_petal_drop_finished(index: int, pivot: Node3D) -> void:
 	if is_instance_valid(pivot):
 		pivot.hide()
+	_drop_in_progress = false
+	petal_fall_completed.emit(index + 1)
 	if index == petal_count - 1:
 		_emit_final_petal_fallen()
+		return
+	_process_next_petal()
 
 func _emit_final_petal_fallen() -> void:
 	if _final_petal_signal_emitted:
