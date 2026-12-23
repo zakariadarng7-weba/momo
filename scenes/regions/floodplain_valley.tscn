@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="FloodplainValley" type="Node3D"]
+script = ExtResource("1")
+region_id = "floodplain_valley"
+display_title = "Floodplain Valley"
+description = "A broad lowland shaped by the river, marshes and washed-out paths."
+biome = "floodplain"
+dimensions = Vector2(220, 125)
+terrain_amplitude = 2.8
+prop_count = 20
+ground_color = Color(0.16, 0.21, 0.15)
