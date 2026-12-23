@@ -19,6 +19,8 @@ var _wind_camera_shake := 0.0
 var _visual_root: Node3D
 var _collision_shape: CollisionShape3D
 var _standing_capsule_height := 0.58
+var _standing_collision_position := Vector3.ZERO
+const SNEAK_CAPSULE_HEIGHT := 0.46
 var pause_layer: CanvasLayer
 var is_swimming := false
 var _water_surface: Node3D
@@ -40,6 +42,7 @@ func _ready() -> void:
 	_collision_shape = actor.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if is_instance_valid(_collision_shape) and _collision_shape.shape is CapsuleShape3D:
 		_standing_capsule_height = (_collision_shape.shape as CapsuleShape3D).height
+		_standing_collision_position = _collision_shape.position
 	_setup_camera_controller()
 	_setup_interaction_controller()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -156,7 +159,13 @@ func _set_sneaking(active: bool) -> void:
 		actor.remove_from_group("puppy_hidden")
 	if is_instance_valid(_collision_shape) and _collision_shape.shape is CapsuleShape3D:
 		var capsule := _collision_shape.shape as CapsuleShape3D
-		capsule.height = maxf(capsule.radius * 2.0, minf(_standing_capsule_height, 0.46)) if active else _standing_capsule_height
+		if active:
+			capsule.height = maxf(capsule.radius * 2.0, minf(_standing_capsule_height, SNEAK_CAPSULE_HEIGHT))
+			# Keep the capsule's feet at the same world height while lowering its head.
+			_collision_shape.position = _standing_collision_position + Vector3.DOWN * ((_standing_capsule_height - capsule.height) * 0.5)
+		else:
+			capsule.height = _standing_capsule_height
+			_collision_shape.position = _standing_collision_position
 	if is_instance_valid(camera_pivot):
 		camera_pivot.position.y = 0.25 if active else 0.38
 
