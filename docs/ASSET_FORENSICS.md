@@ -6,7 +6,7 @@ This inventory separates facts visible in repository metadata and archive tables
 
 ## Repository-wide inventory
 
-The recursive Git tree currently contains 746 files:
+The recursive Git tree currently contains 747 files:
 
 | Type | Count | Notes |
 |---|---:|---|
@@ -20,7 +20,7 @@ The recursive Git tree currently contains 746 files:
 | MP3 audio | 41 | Sound/music candidates; not all auditioned |
 | VDB caches | 617 | Explosion/smoke simulation caches |
 | Ember cache | 1 | Explosion package |
-| Markdown | 5 | README, world layout, audit, asset forensics and story canon |
+| Markdown | 6 | README, world layout, audit, asset forensics and story canon |
 
 The root `.gitattributes` only enables text normalization. It contains no Git LFS tracking rules. A complete binary-object LFS pointer scan has not been performed.
 
