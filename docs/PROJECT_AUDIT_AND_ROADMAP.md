@@ -4,17 +4,17 @@ Audit target: `ai/the-last-petal-foundation` at commit `beffb012a520c24ec0687036
 
 ## 1. Repository inventory
 
-The recursive Git tree contains 760 entries: 34 directories and 726 files.
+The recursive Git tree currently contains 782 entries: 36 directories and 746 files.
 
 | Content | Inventory | Current integration |
 |---|---:|---|
 | Godot project | 1 `project.godot` | Godot 4 Forward+ renderer target, mobile GL Compatibility fallback and two autoloads |
-| Godot scenes | 2 `.tscn` | Main menu and forest prologue; most world nodes are created by scripts |
-| GDScript | 8 before this pass | Player, dog, flower, forest, menu, save manager, storm and story triggers; one audio director added in this pass |
-| Blender | 14 `.blend` plus 1 backup `.blend1` | Four root assets are referenced by scripts: dog, tree, flower and world |
+| Godot scenes | 8 `.tscn` | Main menu, forest prologue and six streamed region scenes; village/cave set pieces are still assembled by scripts |
+| GDScript | 18 | Player, dog followers, procedural dog gait, world streaming/terrain, village doors, cave bridge, flood, tornado, audio, saves and story triggers |
+| Blender | 14 `.blend` plus 1 backup `.blend1` | Original dog, tree, flower and world assets are preserved; the dog file is intentionally not used for the mother until breed/rig are verified |
 | GLB | 1 | `other model/tornado_2.glb` is referenced by the storm controller |
 | ZIP archives | 38 | Four under `human/`, 34 under `other model/`; not extracted or integrated as Godot scenes |
-| Audio | 41 MP3 files | Audio inventory existed but had no in-game playback integration before this pass |
+| Audio | 41 MP3 files | Selected ambience, water, flood, cave, tornado and collapse clips are wired; no full listening/licence audit yet |
 | Simulation caches | 617 VDB files plus one Ember cache | Concentrated in the explosion asset package; not wired into the gameplay scene |
 | Loose image textures | 0 in the repository tree | Materials may be embedded in Blender/GLB/ZIP content; not verified |
 
@@ -25,36 +25,36 @@ The inventory establishes filenames, extensions and sizes. It does **not** estab
 - Main menu with Begin Journey, Continue and Quit.
 - Script-generated forest prologue, basic sky/fog/sun, a flat ground collider, procedural fallback trees, river plane, plank bridge, cave silhouette and distant storm landmark.
 - Third-person CharacterBody3D movement, mouse camera, sprint, raycast interaction and pause menu.
-- One mother dog that follows the player and four puppy followers using formation offsets and basic separation; all currently share the same imported dog asset when available.
+- The mother dog is now the playable character; four puppies follow her using formation offsets and basic separation. They currently use temporary procedural dog silhouettes and a speed-driven gait, not verified skeleton rigs.
 - Interactable flower and story-message triggers.
 - ConfigFile save data for story flags and a checkpoint name.
-- Tornado asset load attempt, procedural funnel layers and lightning flash.
+- The tornado GLB has embedded skins and an animation clip; the controller now attempts to play that clip, adds story-gated radial/tangential wind, tree sway, lightning and positional wind audio.
 
 These are implementation observations from source inspection, **not claims of successful runtime behavior**. No Godot executable or project test result was available during this audit pass.
 
 ## 3. Critical gaps and risks
 
 ### Visual world
-- The forest is currently a small procedural blockout: 42 repeated instances/fallbacks, no authored terrain, no proper biome variation, no village, no detailed paths, no LOD strategy and no verified vegetation wind animation.
-- River now has a procedural animated wave shader and drifting timber visuals. It still lacks a true water volume, buoyancy, player-swimming/current physics, shoreline geometry and physically based foam/reflections. The bridge is assembled from box meshes.
-- Cave is a dark sphere and two rock forms, not an explorable cave environment.
-- Flood is not a gameplay event: there is no water-level controller, current force, dynamic debris or navigation change.
-- Storm funnel uses rotating translucent cylinders and a lightning light. There are no verified debris, wind forces, rain particles, tree reactions or storm damage.
+- The forest and six expanded regions remain procedural blockouts. Six separate PackedScenes stream by distance; noise heightfields have generated collision, and tree instances now have a basic wind-sway response. Terrain is not sculpted production art and has no seam/LOD pipeline.
+- River has a water Area3D, directional current, mother-dog swimming mode, checkpoint-triggered gradual water rise, drifting timber visuals and positional river/flood audio. It still lacks buoyancy, drag, splash/foam simulation, physical debris and flooded navigation changes.
+- Cave is an explorable scripted tunnel blockout with rock forms, lighting, positional drip ambience and a physics-driven bridge-collapse span; it is not yet an authored geological environment or polished cinematic.
+- Flood now starts from the flooded-crossing story checkpoint and raises the water surface gradually; the system remains a prototype without fluid simulation, buoyancy or route/nav changes.
+- Storm uses the original animated GLB candidate, procedural atmospheric layers, lightning, positional wind audio, radial/tangential force response on actors and basic tree sway. Dynamic debris, structural damage, rain particles and verified physics tuning remain outstanding.
 
 ### Characters and gameplay
-- Player and dog collision bodies currently have primitive fallback geometry. No player character mesh, mother dog, father dog, four puppy characters, gang NPCs, rigs or animation state machines are connected.
-- Mother and puppy follow are direct steering, not NavigationAgent3D pathfinding; basic puppy-to-puppy separation is present, but there is no stamina, fatigue, robust obstacle avoidance, commands, individual personality AI or animation blending.
-- No village, interiors, combat/stealth, scripted cinematic sequence, dialogue system, facial animation or full ending exists.
+- The playable mother dog and four puppies have temporary procedural silhouettes and a gait controller. No verified dog skeleton/clip set, father model, farmer/chicken rigs, park visitor or gang NPCs are connected.
+- Puppy follow remains direct steering rather than NavigationAgent3D pathfinding. The mother has basic stamina, sprint and jump controls; obstacle avoidance, dog commands, fatigue states, individual puppy personalities and professional animation blending remain outstanding.
+- Six village house shells now have walkable interiors, hinged doors and simple furniture, but there are no validated NPC models or behaviours. Combat/stealth, full dialogue, facial acting, polished cinematics and the complete ending remain outstanding.
 
 ### Persistence and audio
 - The original forest startup overwrote the saved checkpoint, and Continue always restarted at the default spawn. Fixed in this pass with checkpoint-aware spawning.
 - Escape could not reliably resume while the tree was paused because the player node stopped processing input. Fixed by allowing the player node to process input while paused; physics movement still exits early during pause.
-- The repository had 41 MP3s but no in-game audio player integration. Added an audio director for forest birds/river ambience and rain/tornado audio at the storm trigger. Audio content, loudness, looping quality and licensing have not been auditioned or verified.
+- Selected audio now uses global forest/rain ambience plus positional river, flood, cave, tornado and bridge-collapse players. All 41 MP3s are inventoried by filename but have not been auditioned; loudness, loop points, actual content and licences remain unverified.
 
 ### Asset provenance and technical verification
-- ZIP archives remain unopened; rig/animation/texture contents are unknown.
-- Blender files are binary and were not opened in Blender in this environment. Godot import results, scale, orientation, material conversion and animation clips remain unverified.
-- No loose texture image files or audio metadata manifests were found in the repository tree. Asset license/attribution evidence was not established.
+- All ZIP names/sizes are inventoried; central directories of selected packages were inspected (chicken, bridges, cave, fence, tree-wind, tree-animate, grass, low-poly trees, Kara and tornado). Most archive contents, rigs, textures and licences remain unverified.
+- Blender files remain unopened in Blender. The dog file's compressed binary was not decoded; its source-name string suggests a Sheltie-labelled source, so it is not approved as the white German Shepherd mother. Godot import, scale, orientation, materials and animation playback remain unverified.
+- Texture images are embedded in ZIP/GLB payloads; the tornado GLB's embedded metadata identifies CC-BY-4.0 and its author. Licences for the other packages are still unknown. `.gitattributes` has no Git LFS tracking rules.
 - Godot was not available for headless import, parse checks, scene execution or physics testing in this environment.
 
 ## 4. Changes made during this audit pass\n\n- Added a mother dog and four puppy followers to the forest prologue, using the existing dog asset when imported and distinct fallback coat tones otherwise.\n- Added formation-follow movement and basic separation between puppies.\n- Replaced the flat tinted river material with a time-driven wave shader and four drifting timber pieces to give the flooded crossing visible motion.\n
@@ -117,7 +117,7 @@ These are implementation observations from source inspection, **not claims of su
 - Added connected region foundations for Pinewood Expanse, Floodplain Valley, Old Quarry, Overgrown Farmland, Riverside Ruins and Storm Ridge, plus connecting trail segments.
 - Added a larger shared ground footprint to cover the extended route. Region entry triggers record visited flags and show short location messages.
 - This remains one large scene and a procedural blockout. It is not yet region streaming, sculpted terrain, production environment art, or story-gated progression.
-- Godot import, parser, collision and runtime tests remain outstanding because the Godot executable is unavailable in this environment.
+- Godot import, parser, collision, bridge/flood physics and runtime tests remain outstanding because Godot and Blender executables are unavailable in this environment.
 
 
 ## 8. Proximity-based region streaming pass (2026-12-23)
@@ -146,3 +146,22 @@ These are implementation observations from source inspection, **not claims of su
 - The storm controller now computes radial/tangential wind falloff and applies forces to `CharacterBody3D` and `RigidBody3D` members of the `wind_reactive` group. The player, mother dog and puppy follower scripts register themselves for this response.
 - These are gameplay-system foundations, not a completed realistic flood or tornado set piece. There is no buoyancy solver, water drag model, shoreline/foam simulation, flood-story trigger wiring, dynamic debris rigidbody set, structural damage or foliage deformation yet. The tornado force behavior and swimming collision volume require in-engine tuning and runtime testing.
 - Source-level checks confirmed the new methods and group registrations. Godot is still not installed in the environment, so none of these changes have been parser-checked or run.
+
+
+## 11. Story preservation, playable mother dog and set-piece integration (2026-12-23)
+
+- Reworked the prologue so the **mother dog is the player character**, not an NPC following a generic human capsule. The four puppies now follow the mother directly. The original `dogs/Untitled.blend` is preserved but deliberately not used as her model because its breed/design and rig have not been verified.
+- Added a temporary procedural white-dog silhouette for the mother and four separate puppy silhouettes, plus speed-driven leg gait/body bob. This is a playable blockout animation only, not a production skeleton rig or AnimationTree.
+- Added dog sprint stamina, jump input, swimming state and camera-relative movement-facing. Puppy followers receive the tornado wind field; region and prologue trees sway through a small wind response component.
+- The flood now starts from the `flooded_crossing` story checkpoint, raises the water surface gradually, exposes a current vector to the mother-dog swimming controller, and plays positional river/flood ambience. Saved checkpoints restore the flood state.
+- The tornado is story-gated at `storm_front`. The original GLB's embedded glTF metadata was inspected: 3 skins, one 73-channel animation, two embedded PNG textures and CC-BY-4.0 attribution to Jacob Quintana. The controller now attempts to loop the imported animation and plays positional wind audio; wind affects registered actors and vegetation.
+- Village houses now have a walkable shell, actual doorway/window openings, contextual hinged doors, simple furnishings and warm interior lights. They remain procedural blockouts; no farmer/visitor/gang NPC has been fabricated from an unverified character archive.
+- The cave tunnel floor is split around a physical bridge made from frozen rigid-body planks and rails. Crossing the far-side trigger releases the pieces into physics and plays a positional collapse sound. This is a set-piece prototype, not the final authored cinematic.
+- Added `docs/STORY_CANON.md` to protect the confirmed story: white medium-sized German Shepherd mother, father disappears while searching for food, four puppies, farm/chicken/farmer/park visitor/truck/gang/cave bridge/flower, gradual truth reveal, later puppy perspective, red eyes and symbolic flower ending. The complete original scene-by-scene plot was not present in the repository or retrieved context; missing specifics are explicitly marked unrecovered rather than invented.
+- Added `docs/ASSET_FORENSICS.md` with repository-wide counts, complete ZIP and MP3 filename inventories, sampled archive contents, tornado GLB metadata/licence, and unresolved asset/rig/licence checks.
+
+## 12. Verification boundary for this pass
+
+- Source-level inspection confirmed the new file references, the six region scene paths, the mother-player/four-puppy spawn path, checkpoint calls for flood/storm, cave bridge rigid-body pieces and the tornado GLB animation lookup.
+- The repository currently has 746 files and 782 recursive tree entries. Original binary assets were preserved.
+- Godot, Blender, GDScript lint/parser tools and the Zstandard decoder are not installed in this environment. No Godot import, parse, scene launch, animation playback, collision, physics or performance test has been performed. Do not treat these changes as runtime-verified.
