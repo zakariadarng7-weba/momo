@@ -271,7 +271,11 @@ func begin_puppy_journey_after_capture(puppy_number: int) -> bool:
 	playable_puppy_number = selected_index + 1
 	return GameManager.advance_story_phase(GameManager.StoryPhase.PUPPY_JOURNEY)
 
+var _puppy_handoff_in_progress := false
+
 func _begin_puppy_journey() -> void:
+	if _puppy_handoff_in_progress:
+		return
 	if _puppies.is_empty():
 		push_warning("THE LAST PETAL: puppy handoff requested before puppies were spawned.")
 		return
@@ -279,6 +283,7 @@ func _begin_puppy_journey() -> void:
 	var puppy := _puppies[index]
 	if not is_instance_valid(puppy) or puppy.has_node("PuppyPlayerController"):
 		return
+	_puppy_handoff_in_progress = true
 	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if is_instance_valid(mother) and mother != puppy:
 		mother.remove_from_group("player")
@@ -299,7 +304,6 @@ func _begin_puppy_journey() -> void:
 	camera.rotation.y = PI
 	camera.fov = 78.0
 	camera_pivot.add_child(camera)
-	camera.current = true
 	var ai_controller := Node.new()
 	ai_controller.name = "PuppyPlayerController"
 	ai_controller.set_script(load("res://scripts/puppy_player_controller.gd"))
@@ -308,8 +312,41 @@ func _begin_puppy_journey() -> void:
 	for member in _puppies:
 		if member != puppy and is_instance_valid(member):
 			member.set("follow_target", puppy)
-	GameManager.start_flower_countdown()
 	GameManager.set_message("You are now guiding one of the puppies.")
+	_play_puppy_handoff_transition(camera)
+
+## A short fade masks the camera/player change without adding story choreography.
+## The flower countdown is recorded only after the puppy camera becomes active.
+func _play_puppy_handoff_transition(target_camera: Camera3D) -> void:
+	var transition_layer := CanvasLayer.new()
+	transition_layer.name = "PuppyHandoffFade"
+	transition_layer.layer = 100
+	transition_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(transition_layer)
+	var fade := ColorRect.new()
+	fade.name = "Fade"
+	fade.color = Color(0.0, 0.0, 0.0, 0.0)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	transition_layer.add_child(fade)
+
+	var fade_to_black := create_tween()
+	fade_to_black.tween_property(fade, "color:a", 1.0, 0.32)
+	await fade_to_black.finished
+	if not is_instance_valid(target_camera) or not is_inside_tree():
+		if is_instance_valid(transition_layer):
+			transition_layer.queue_free()
+		_puppy_handoff_in_progress = false
+		return
+
+	target_camera.current = true
+	GameManager.start_flower_countdown()
+	var fade_back := create_tween()
+	fade_back.tween_property(fade, "color:a", 0.0, 0.72)
+	await fade_back.finished
+	if is_instance_valid(transition_layer):
+		transition_layer.queue_free()
+	_puppy_handoff_in_progress = false
 
 func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> void:
 	var collision := CollisionShape3D.new()
