@@ -190,3 +190,24 @@ All 41 MP3 files were enumerated. Filenames are useful for search categorization
 - `tanweraman-car-pass-by-337871.mp3`
 - `wings_of_freedom-broken-glass-403772.mp3`
 - `wings_of_freedom-chicken-sound-402826.mp3`
+
+## Additional archive inspection — mossy photogrammetry branch candidate
+
+Archive: `other model/tree-broken-mossy-branch-pbr-photogrammetry-free.zip`  
+Archive SHA: `a627ca4e15c9824d96fca0403e1791d4230dfbac`
+
+The ZIP central directory and local entry headers were parsed from the repository object without modifying the archive. It contains five stored entries:
+
+| Entry | Size | Evidence |
+|---|---:|---|
+| `source/mossybranchMesh.fbx` | 519,248 bytes | FBX binary header present; FBX SDK/FBX Plugins 2020.3.6 creator string |
+| `textures/mossybranch_1001_BaseColor.jpg` | 7,275,798 bytes | Base-color map filename |
+| `textures/mossybranch_1001_Normal.jpg` | 9,867,830 bytes | Normal map filename |
+| `textures/mossybranch_1001_Roughness.jpg` | 2,955,711 bytes | Roughness map filename |
+| `textures/mossybranch_1001_Ao.jpg` | 3,911,573 bytes | Ambient-occlusion map filename |
+
+**Assessment:** this is a more promising semi-realistic branch candidate than the procedural fallback because the archive demonstrably includes a mesh file and separate PBR texture maps. The filename and archive layout do not prove the mesh's topology, UV quality, scale, texture resolution, material-slot assignments, collision suitability, or visual quality.
+
+**Not approved for integration yet:** the FBX geometry has not been opened in Blender, the four textures have not been visually inspected or mapped, and no licence/readme was present among the five archive entries. The source page and licence terms still need independent verification before redistribution or commercial use. Godot FBX import and in-engine shading also remain untested.
+
+The archive remains preserved at its original path. Do not replace the reusable crawl obstacle with this asset until geometry, texture mapping, scale, licensing and Godot import are checked.
