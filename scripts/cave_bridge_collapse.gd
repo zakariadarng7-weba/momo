@@ -72,7 +72,7 @@ func _on_body_entered(body: Node3D) -> void:
 			if is_instance_valid(piece):
 				focus_point += piece.global_position
 		focus_point /= float(pieces.size())
-		await _cinematic_director.play_environmental_beat(body, focus_point, 0.75)
+		await _cinematic_director.play_environmental_beat(body, focus_point, 0.75, 0.045, 4)
 
 	if not is_instance_valid(_environmental_obstacles):
 		push_warning("THE LAST PETAL: EnvironmentalObstacles module is unavailable.")
