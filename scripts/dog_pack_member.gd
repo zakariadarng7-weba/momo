@@ -269,7 +269,9 @@ func clear_water_state(water_surface: Node3D) -> void:
 	remove_from_group("swimming")
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
-	if _left_behind_by_flood:
+	# Puppies locked at the original family home are outside the mother's
+	# storm/flood simulation. Environmental forces must not pull them away.
+	if _family_home_locked:
 		return
 	var player_controller := get_node_or_null("PuppyPlayerController")
 	if is_instance_valid(player_controller) and player_controller.has_method("apply_wind_force"):
