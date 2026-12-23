@@ -24,9 +24,13 @@ func _on_body_entered(body: Node3D) -> void:
 	if checkpoint == "flooded_crossing":
 		# The puppies stay behind on the safe bank; only the mother continues
 		# through the flood and is separated from them by the current.
+		var separated_puppy_positions: Array[Vector3] = []
 		for puppy in get_tree().get_nodes_in_group("companion"):
 			if is_instance_valid(puppy) and puppy.has_method("stay_behind_after_flood_separation"):
+				separated_puppy_positions.append(puppy.global_position)
 				puppy.stay_behind_after_flood_separation()
+		GameManager.story_flags["flood_puppies_left_behind"] = true
+		GameManager.story_flags["flood_puppy_positions"] = separated_puppy_positions
 		for water in get_tree().get_nodes_in_group("water_current"):
 			if water.has_method("start_flood"):
 				water.start_flood()
