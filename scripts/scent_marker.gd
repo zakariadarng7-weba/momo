@@ -1,22 +1,48 @@
 extends Node3D
-## Reusable authored scent clue. Hidden until the mother uses Sniff nearby.
+## Reusable authored scent clue. Hidden until the player uses Sniff nearby.
 ## Place and configure these only where the confirmed story chronology requires them.
+
+signal scent_discovered(marker: Node3D)
 
 @export var clue_name := "Scent trace"
 @export_multiline var clue_hint := "A faint scent lingers here."
 @export_range(1.0, 15.0, 0.5) var reveal_duration := 5.0
 @export_range(0.5, 6.0, 0.1) var pulse_speed := 2.2
+@export var available_at_start := true
 
+var _is_available := true
+var _has_been_discovered := false
 var _reveal_remaining := 0.0
 var _ring: MeshInstance3D
 var _label: Label3D
 var _ring_material: StandardMaterial3D
 
 func _ready() -> void:
-	add_to_group("scent_marker")
+	_is_available = available_at_start
+	if _is_available:
+		add_to_group("scent_marker")
 	_build_reveal_visuals()
 
+func set_scent_available(available: bool) -> void:
+	_is_available = available
+	if _is_available:
+		if not is_in_group("scent_marker"):
+			add_to_group("scent_marker")
+	else:
+		if is_in_group("scent_marker"):
+			remove_from_group("scent_marker")
+		_reveal_remaining = 0.0
+		if is_instance_valid(_ring):
+			_ring.visible = false
+		if is_instance_valid(_label):
+			_label.visible = false
+
+func is_scent_available() -> bool:
+	return _is_available
+
 func reveal_scent(_observer: Node3D = null) -> void:
+	if not _is_available:
+		return
 	_reveal_remaining = reveal_duration
 	if is_instance_valid(_ring):
 		_ring.visible = true
@@ -27,6 +53,9 @@ func reveal_scent(_observer: Node3D = null) -> void:
 		var ring_color := _ring_material.albedo_color
 		ring_color.a = 0.82
 		_ring_material.albedo_color = ring_color
+	if not _has_been_discovered:
+		_has_been_discovered = true
+		scent_discovered.emit(self)
 
 func get_scent_hint() -> String:
 	var hint := clue_hint.strip_edges()
