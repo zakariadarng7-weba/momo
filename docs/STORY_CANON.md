@@ -11,7 +11,7 @@ This file records only story facts explicitly established by the user. It is a p
 - The story includes the family farm, a chicken, a farmer, a park visitor, a truck, the gang, a cave, a bridge inside the cave, and the flower.
 - The truth is revealed progressively through discoveries and environmental clues; it must not be disclosed all at once.
 - During the flood, the current carries the mother away and separates her from all four puppies. The puppies do **not** accompany her into the flood; they remain behind while she tries to return to them after waking elsewhere.
-- The tornado follows the flood.
+- The approved journey order is **flood → broad post-flood traversal → cave and its internal wooden bridge → broad exterior traversal → tornado**. The cave is deliberately not adjacent to either disaster; the player must have substantial playable exploration between the major events.
 - The story later shifts to a puppy perspective.
 - Red eyes are an established story element.
 - The flower and its ending are symbolic and must retain their original meaning.
