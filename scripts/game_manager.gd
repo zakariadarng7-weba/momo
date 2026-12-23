@@ -17,10 +17,12 @@ enum StoryPhase {
 }
 
 const SAVE_PATH := "user://the_last_petal_save.cfg"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const FLOWER_PETAL_COUNT := 12
 var story_phase: int = StoryPhase.FAMILY_OPENING
 var flower_progress: int = 0
+## Persistent IDs prevent a story milestone from removing the same petal twice.
+var flower_milestones: Array[String] = []
 var story_flags: Dictionary = {
 	"prologue_started": false,
 	"father_departed": false,
@@ -64,6 +66,7 @@ func _add_key_action(action: String, keys: Array) -> void:
 func start_new_game() -> void:
 	story_phase = StoryPhase.FAMILY_OPENING
 	flower_progress = 0
+	flower_milestones.clear()
 	story_flags = {
 		"prologue_started": true,
 		"father_departed": false,
@@ -106,16 +109,19 @@ func start_flower_countdown() -> bool:
 	flower_countdown_started.emit()
 	return true
 
-## Advances only confirmed story milestones, never a wall-clock timer.
-func advance_flower_progress(steps: int = 1) -> bool:
+## Advances exactly one petal for one explicitly authored story event.
+## The event ID is saved before the visual signal, so re-entry/reloads cannot
+## consume the same petal twice. No time-based or anonymous progress is allowed.
+func advance_flower_progress(steps: int = 1, milestone_id: String = "") -> bool:
 	if not can_start_flower_countdown() or not story_flags.get("flower_countdown_started", false):
 		return false
-	if steps <= 0 or flower_progress >= FLOWER_PETAL_COUNT:
+	var stable_id := milestone_id.strip_edges()
+	if steps != 1 or stable_id.is_empty() or flower_milestones.has(stable_id):
 		return false
-	var previous_progress := flower_progress
-	flower_progress = mini(flower_progress + steps, FLOWER_PETAL_COUNT)
-	if flower_progress == previous_progress:
+	if flower_progress >= FLOWER_PETAL_COUNT:
 		return false
+	flower_milestones.append(stable_id)
+	flower_progress += 1
 	save_game()
 	flower_progress_changed.emit(flower_progress)
 	if flower_progress >= FLOWER_PETAL_COUNT and not story_flags.get("flower_progress_completed", false):
@@ -170,6 +176,7 @@ func save_game() -> void:
 	config.set_value("story", "flags", story_flags)
 	config.set_value("story", "phase", story_phase)
 	config.set_value("story", "flower_progress", flower_progress)
+	config.set_value("story", "flower_milestones", flower_milestones)
 	config.set_value("story", "checkpoint", last_checkpoint)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
@@ -192,6 +199,16 @@ func load_game() -> void:
 	var loaded_flower_progress: Variant = config.get_value("story", "flower_progress", 0)
 	if loaded_flower_progress is int:
 		flower_progress = clampi(loaded_flower_progress, 0, FLOWER_PETAL_COUNT)
+	var loaded_milestones: Variant = config.get_value("story", "flower_milestones", [])
+	flower_milestones.clear()
+	if loaded_milestones is Array:
+		for milestone in loaded_milestones:
+			if milestone is String and not milestone.strip_edges().is_empty() and not flower_milestones.has(milestone):
+				flower_milestones.append(milestone)
+	# Reconcile saves created before milestone IDs were persisted. Existing
+	# petals remain lost; their original event IDs cannot be reconstructed.
+	if flower_milestones.size() > flower_progress:
+		flower_milestones.resize(flower_progress)
 	if flower_progress >= FLOWER_PETAL_COUNT:
 		story_flags["flower_progress_completed"] = true
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
