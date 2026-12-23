@@ -117,10 +117,17 @@ func _try_spawn_blend(path: String, pos: Vector3, rot: Vector3, scale_value: Vec
 	return instance
 
 func _spawn_fallback_tree(pos: Vector3, scale_factor: float, index: int) -> void:
-	var root := Node3D.new()
+	var root := StaticBody3D.new()
 	root.name = "FallbackTree_%02d" % index
 	root.position = pos
 	root.scale = Vector3.ONE * scale_factor
+	var trunk_collision := CollisionShape3D.new()
+	var trunk_shape := CapsuleShape3D.new()
+	trunk_shape.radius = 0.42
+	trunk_shape.height = 4.2
+	trunk_collision.shape = trunk_shape
+	trunk_collision.position.y = 2.1
+	root.add_child(trunk_collision)
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.22
