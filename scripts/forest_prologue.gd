@@ -411,6 +411,7 @@ func begin_puppy_journey_after_capture(puppy_number: int) -> bool:
 		push_warning("THE LAST PETAL: selected witness puppy already has a player controller.")
 		return false
 	playable_puppy_number = puppy_number
+	GameManager.witness_puppy_number = puppy_number
 	return GameManager.advance_story_phase(GameManager.StoryPhase.PUPPY_JOURNEY)
 
 func _begin_puppy_journey() -> void:
@@ -420,7 +421,8 @@ func _begin_puppy_journey() -> void:
 	if _puppies.size() != 4:
 		push_warning("THE LAST PETAL: puppy handoff requires all four family puppies.")
 		return
-	var index := clampi(playable_puppy_number - 1, 0, _puppies.size() - 1)
+	playable_puppy_number = clampi(GameManager.witness_puppy_number, 1, 4)
+	var index := playable_puppy_number - 1
 	var puppy := _puppies[index]
 	if not is_instance_valid(puppy) or puppy.has_node("PuppyPlayerController"):
 		return
