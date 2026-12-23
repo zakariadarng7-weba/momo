@@ -22,6 +22,7 @@ var is_swimming := false
 var _water_surface: Node3D
 var _action_timer := 0.0
 var control_active := false
+var is_sneaking := false
 var _interaction_controller: Node
 var _camera_controller: Node
 
@@ -120,18 +121,32 @@ func _physics_process(delta: float) -> void:
 		actor.velocity.y = minf(actor.velocity.y, 0.0)
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (actor.global_transform.basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
-	var sprinting := Input.is_action_pressed("sprint") and stamina > 0.1 and input_vector.length() > 0.1
+	var sneak_requested := Input.is_action_pressed("sneak") and input_vector.length() > 0.05
+	_set_sneaking(sneak_requested)
+	var sprinting := not is_sneaking and Input.is_action_pressed("sprint") and stamina > 0.1 and input_vector.length() > 0.1
 	stamina = maxf(0.0, stamina - 18.0 * delta) if sprinting else minf(100.0, stamina + 13.0 * delta)
-	var target_speed := sprint_speed if sprinting else walk_speed
+	var target_speed := 1.65 if is_sneaking else (sprint_speed if sprinting else walk_speed)
 	var target_velocity := direction * target_speed + _external_wind_velocity
 	actor.velocity.x = move_toward(actor.velocity.x, target_velocity.x, acceleration * delta)
 	actor.velocity.z = move_toward(actor.velocity.z, target_velocity.z, acceleration * delta)
-	if Input.is_action_just_pressed("jump") and actor.is_on_floor():
+	if not is_sneaking and Input.is_action_just_pressed("jump") and actor.is_on_floor():
 		actor.velocity.y = jump_impulse
 	_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 2.8 * delta)
 	actor.move_and_slide()
 	_update_visual_facing(delta)
 
+
+## Low-profile movement reduces the puppy's visibility to configured observers.
+## Cover volumes additionally mark the puppy as fully concealed while sneaking.
+func _set_sneaking(active: bool) -> void:
+	if is_sneaking == active or not is_instance_valid(actor):
+		return
+	is_sneaking = active
+	if active:
+		actor.add_to_group("puppy_sneaking")
+	else:
+		actor.remove_from_group("puppy_sneaking")
+		actor.remove_from_group("puppy_hidden")
 
 func set_water_state(active: bool, water_surface: Node3D) -> void:
 	if not is_instance_valid(actor):
