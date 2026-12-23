@@ -78,6 +78,11 @@ func _process(delta: float) -> void:
 			target_head.x -= 0.10
 		if is_instance_valid(_head):
 			_head.rotation = _head.rotation.lerp(target_head, minf(8.0 * delta, 1.0))
+		if _action_pose == "sit":
+			_set_leg_rotation("BackLeftLeg", -0.62)
+			_set_leg_rotation("BackRightLeg", -0.62)
+			_set_leg_rotation("FrontLeftLeg", 0.08)
+			_set_leg_rotation("FrontRightLeg", 0.08)
 		if is_instance_valid(_body):
 			var target_body_y := _base_body_y - 0.10 if _action_pose == "sit" else _base_body_y
 			if _action_pose == "play":
