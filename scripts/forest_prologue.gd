@@ -48,6 +48,8 @@ func _ready() -> void:
 	if not GameManager.story_phase_changed.is_connected(_on_story_phase_changed):
 		GameManager.story_phase_changed.connect(_on_story_phase_changed)
 	_apply_family_story_state()
+	if GameManager.story_phase >= GameManager.StoryPhase.FATHER_MISSING:
+		_activate_father_scent_clues()
 	if GameManager.story_phase >= GameManager.StoryPhase.PUPPY_JOURNEY:
 		_begin_puppy_journey()
 
@@ -126,8 +128,42 @@ func notify_puppy_arrived_too_late() -> void:
 		_final_reveal_controller.notify_puppy_arrived_too_late()
 
 func _on_story_phase_changed(_previous_phase: int, current_phase: int) -> void:
+	if current_phase >= GameManager.StoryPhase.FATHER_MISSING:
+		_activate_father_scent_clues()
 	if current_phase >= GameManager.StoryPhase.MOTHER_SEARCH:
 		_apply_family_story_state()
+
+## The father's departure route becomes a discoverable scent trail only after
+## he has left. These are reusable gameplay clues, not additional story events.
+func _activate_father_scent_clues() -> void:
+	if get_tree().get_nodes_in_group("scent_marker").size() > 0:
+		return
+	var marker_scene := load("res://scenes/interactables/scent_marker.tscn") as PackedScene
+	if marker_scene == null:
+		push_warning("THE LAST PETAL: scent marker scene could not be loaded.")
+		return
+	var clue_positions := [
+		Vector3(-2.4, 0.06, -7.5),
+		Vector3(-3.3, 0.06, -18.5),
+		Vector3(-4.4, 0.06, -28.5)
+	]
+	var clue_names := ["A familiar scent", "The scent continues", "A fading trail"]
+	var clue_hints := [
+		"You recognize the father's scent among the leaves.",
+		"The father's scent leads farther into the forest.",
+		"The scent grows faint near the place where he disappeared."
+	]
+	for index in range(clue_positions.size()):
+		var marker := marker_scene.instantiate() as Node3D
+		if not is_instance_valid(marker):
+			continue
+		marker.name = "FatherScentClue_%02d" % (index + 1)
+		marker.set("clue_name", clue_names[index])
+		marker.set("clue_hint", clue_hints[index])
+		marker.set("available_at_start", true)
+		marker.position = clue_positions[index]
+		add_child(marker)
+	GameManager.set_message("A familiar scent lingers along the path the father took.")
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
