@@ -568,3 +568,13 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - It explicitly rejects padding through empty walking, repeated chores, forced waiting, generic collectible grind or unconfirmed flower milestones.
 - **Status:** design target documented; this is not evidence that the current build already contains 4–5 hours of playable content. Duration must be demonstrated by a complete, measured Godot playthrough.
 - **Verification:** documentation-only change; no Godot runtime or campaign playtest was run.
+
+ 
+## Puppy chapter traversal and stealth foundation — 2026-12-23
+
+- Added a dedicated sneak input (Z) to the puppy controls. Sneaking reduces movement speed, prevents sprinting/jumping while active, and tags the playable puppy for observer perception. The player can remain crouched while stationary.
+- Added scripts/puppy_stealth_zone.gd, a reusable Area3D concealment volume. When the puppy is inside approved cover and sneaking, it receives the puppy_hidden state; leaving cover or standing up removes concealment.
+- Added scripts/stealth_observer.gd, a reusable human/animal perception component with a forward vision cone, line-of-sight raycast, slower detection of a sneaking puppy, alert/lost states and gameplay messages. It is deliberately an observer component, not a fabricated NPC, patrol route or encounter.
+- Flower pacing: the twelve petals remain milestone-triggered, not clock-triggered. The player gets the traversal and obstacle section between authored milestone triggers; a petal does not fall merely because a fixed number of seconds elapsed. Each fall animation is sequential, but the actual breathing room comes from the distance and playable challenge between confirmed story milestones.
+- Content boundary: the components are reusable foundations only. They have not been placed around unconfirmed bushes, fallen branches, dogs or people, and no new story event, encounter order, NPC identity or location has been invented. Populate them only at positions supported by the original story and approved world layout.
+- Verification: source-level checks only. Godot is not installed in the current execution environment; GDScript parsing, Area3D overlap, raycast occlusion, controller input, NPC perception, and real gameplay pacing are not runtime verified. These components are not yet evidence of a playable stealth encounter.
