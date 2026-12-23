@@ -11,6 +11,10 @@ func complete_capture() -> void:
 		push_warning("THE LAST PETAL: capture handoff could not find the playable mother.")
 		return
 
+	if GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
+		push_warning("THE LAST PETAL: capture cannot hand off before the mother-search chapter.")
+		return
+
 	var puppies := get_tree().get_nodes_in_group("companion")
 	var selected_name := "Puppy_%02d" % clampi(witnessing_puppy_number, 1, 4)
 	var witness: Node3D
