@@ -3,17 +3,22 @@
 ## Intent
 The game world is designed as a large, connected exploration space with distinct regions and story-driven routes. The current implementation is a **layout blockout** intended to establish geography and traversal. It is not a claim of final AAA visual quality.
 
-## Regional route
-1. **Forest Prologue** — family memory, flower, first tracks, and the initial river crossing.
-2. **Pinewood Expanse** — wider forest with alternate trails, clearings, and hidden routes.
-3. **Floodplain Valley** — broad lowland around the river, marsh edges, washed-out paths and route changes.
-4. **Hillside Village** — six-house settlement, market square, well and walkable house-interior blockouts with hinged doors.
-5. **Old Quarry** — excavated rock basin, broken machinery and a route through the hillside.
-6. **Overgrown Farmland** — crop rows, isolated farmhouse and return paths toward the valley.
-7. **Riverside Ruins** — abandoned homes, collapsed walls and remnants of the old settlement.
-8. **Storm Ridge** — exposed high ground and the approach to the storm climax.
+## Prototype region names — NOT a canonical story route
+The following names describe existing level-design blockout regions only. Their numbering/order, adjacency, landmarks and implied events are **not** confirmed by the original narrative and must not be treated as the story chronology or final world map:
+- **Forest Prologue**
+- **Pinewood Expanse**
+- **Floodplain Valley**
+- **Hillside Village**
+- **Old Quarry**
+- **Overgrown Farmland**
+- **Riverside Ruins**
+- **Storm Ridge**
+
+The canonical story requires the family rural area/farm, river, park and visitor, truck-related events, gang-related locations, cave with its wooden bridge inside, flood, tornado and final flower/rose location. Their exact geographic order and connections remain unrecovered. The cave bridge must remain inside the cave. See `docs/STORY_BIBLE.md` before placing story events.
 
 ## Current code
+
+**Narrative caution:** Current prototype regions and checkpoints are technical blockout content, not proof of original story chronology. Do not assign the park visitor, truck, gang, flood, tornado or final flower to these regions until their exact positions are recovered from the original story.
 - Each expanded region is now a separate authored Godot `PackedScene` under `scenes/regions/`. `scripts/world_expansion_builder.gd` loads those scene resources by path and instantiates/unloads them by proximity; the region content is no longer assembled as anonymous child roots inside the streaming manager.
 - `scripts/world_region.gd` is the shared scene script. Each region scene supplies its own identity, biome profile, dimensions, terrain amplitude, palette and prop budget. It builds a deterministic heightfield mesh and trimesh collision when instantiated.
 - `scripts/world_expansion_builder.gd` creates the additional region foundations, visible props and connecting trail segments. Region roots are now generated when the player approaches and freed after the player moves beyond a larger unload radius (220 m load / 285 m unload), so distant procedural region props are not all resident at once.
@@ -22,6 +27,9 @@ The game world is designed as a large, connected exploration space with distinct
 - `scripts/world_detail_builder.gd` adds walkable village house shells with door/window openings, simple interior furniture and hinged E-interaction doors. The cave blockout includes a gap-spanning bridge made from rigid-body pieces that release into physics after the player reaches the far side.
 - The mother dog is the playable character; four puppies follow her. The current dog visuals and gait are procedural placeholders pending verification and conversion of the original Blender dog asset.
 - Region entry volumes write `visited_<region_id>` flags to the existing save and show a short location message once; the saved flag prevents the introduction from repeating after reload.
+
+## Story source of truth
+- `docs/STORY_BIBLE.md` records the source audit, confirmed chronology constraints and unrecovered scene details. It deliberately does not invent the missing story.
 
 ## Known limitations
 - The prologue and region scenes are separate scene resources, but they are still composed under one active world and are not independently authored terrain tiles with seamless edge stitching. The shared ground and connecting trails remain resident.
