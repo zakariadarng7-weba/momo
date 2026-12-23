@@ -16,6 +16,7 @@ var _flower_node: Node3D
 var _flower_asset: Node3D
 var _final_reveal_controller: Node
 var _character_switcher: Node
+var _cinematic_director: Node
 
 func _ready() -> void:
 	rng.randomize()
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_spawn_flower()
 	_setup_final_reveal_controller()
 	_setup_character_switcher()
+	_setup_cinematic_director()
 	_setup_hud()
 	if not GameManager.puppy_journey_started.is_connected(_begin_puppy_journey):
 		GameManager.puppy_journey_started.connect(_begin_puppy_journey)
@@ -53,6 +55,28 @@ func _process(_delta: float) -> void:
 		_mother_has_left_family_home = true
 	if _mother_has_left_family_home and distance_from_home <= FAMILY_RETURN_VISIBILITY_DISTANCE:
 		_reveal_family_puppies()
+		_play_family_reunion_cinematic(mother)
+
+func _setup_cinematic_director() -> void:
+	_cinematic_director = Node.new()
+	_cinematic_director.name = "CinematicDirector"
+	_cinematic_director.set_script(load("res://scripts/cinematic_director.gd"))
+	add_child(_cinematic_director)
+
+func _play_family_reunion_cinematic(mother: Node3D) -> void:
+	if not is_instance_valid(_cinematic_director) or not is_instance_valid(mother):
+		return
+	var focus_point := Vector3.ZERO
+	var visible_count := 0
+	for puppy in _puppies:
+		if not is_instance_valid(puppy):
+			continue
+		focus_point += puppy.global_position
+		visible_count += 1
+	if visible_count == 0:
+		return
+	focus_point /= float(visible_count)
+	await _cinematic_director.play_environmental_beat(mother, focus_point, 1.9)
 
 func _setup_character_switcher() -> void:
 	_character_switcher = Node.new()
