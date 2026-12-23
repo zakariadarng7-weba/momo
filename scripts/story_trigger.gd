@@ -5,6 +5,7 @@ extends Area3D
 @export var one_shot := true
 @export_range(-1, 4, 1) var advance_to_story_phase := -1
 @export_range(0, 12, 1) var flower_progress_steps := 0
+@export var reunite_flood_separated_puppies := false
 var activated := false
 
 func _ready() -> void:
@@ -21,6 +22,12 @@ func _on_body_entered(body: Node3D) -> void:
 	if flower_progress_steps > 0:
 		GameManager.advance_flower_progress(flower_progress_steps)
 	GameManager.set_message(message)
+	if reunite_flood_separated_puppies:
+		# Authored return-home trigger: the mother and puppies see each other
+		# again after her long journey. They may approach and follow her.
+		for puppy in get_tree().get_nodes_in_group("companion"):
+			if is_instance_valid(puppy) and puppy.has_method("rejoin_after_family_reunion"):
+				puppy.rejoin_after_family_reunion(body)
 	if checkpoint == "flooded_crossing":
 		# The puppies stay behind on the safe bank; only the mother continues
 		# through the flood and is separated from them by the current.
