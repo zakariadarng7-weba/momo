@@ -243,6 +243,12 @@ func _add_vehicle_shell(rng: RandomNumberGenerator, local_position: Vector3) -> 
 			wheel.position = Vector3(side * 1.02, 0.43, z)
 			wheel.material_override = rubber
 			vehicle.add_child(wheel)
+			var wheel_collision := CollisionShape3D.new()
+			var wheel_shape := SphereShape3D.new()
+			wheel_shape.radius = 0.38
+			wheel_collision.shape = wheel_shape
+			wheel_collision.position = wheel.position
+			vehicle.add_child(wheel_collision)
 	_register_large_debris(vehicle, local_position, rng, 0.16)
 
 func _add_vehicle_box(parent: RigidBody3D, node_name: String, local_position: Vector3, dimensions: Vector3, material: Material, solid: bool = true) -> void:
