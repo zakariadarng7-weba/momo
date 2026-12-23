@@ -12,19 +12,19 @@ This branch adds the first playable Godot foundation while preserving all origin
 - WASD / arrows: move
 - Mouse: camera
 - Shift: run
-- E: interact with the flower
+- E: contextual interaction (flower, doors, story objects)
 - Esc: pause
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
-- Mother dog follows the player while four puppies follow her in a loose formation with basic separation behavior.
+- The playable character is the mother dog; the four puppies follow her in a loose formation with basic separation behavior.
 - Interactable symbolic flower and persistent story flags.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
 - Animated river shader with drifting timber debris and a walkable wooden bridge (visual current only; no buoyancy or player-swimming physics yet).
-- Hillside village blockout with six houses, pitched roof silhouettes, doors, windows, a market shelter, well, fence and warm point lights. These are procedural placeholder buildings, not finished realistic house assets.
-- Expanded cave blockout with a traversable floor, repeated rock arches, wall boulders, stalactite/stalagmite shapes, torch lighting and a small abandoned camp area.
-- Cave landmark and distant animated tornado with lightning flashes.
+- Hillside village with six walkable house shells, hinged contextual doors, window openings, simple interior furniture, a market shelter, well, fence and warm practical lights. Architecture remains a procedural blockout, not finished realistic house assets.
+- Expanded cave blockout with a traversable floor, repeated rock arches, wall boulders, stalactite/stalagmite shapes, torch lighting, positional cave ambience and a small abandoned camp. A physics-driven bridge spans a floor gap and collapses after the player reaches the far-side trigger.
+- Cave landmark and a distant tornado using the original animated GLB rig, lightning flashes, story-gated wind forces and positional tornado audio.
 - Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
 
 ## Expanded world layout (new blockout pass)
@@ -34,14 +34,14 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Entering a region records a visit flag in the save and displays its short environmental-story introduction.
 - These regions currently use procedural placeholder geometry and a shared ground footprint. They are not final sculpted terrain, streamed world chunks, finished interiors, or AAA art. Runtime performance and collision still require Godot testing.
 
-## Pack behavior status\nThe prologue now spawns a mother dog and four puppy followers. They reuse the repository dog asset when Godot imports it successfully and use simple colored capsule fallbacks otherwise. Puppy movement has formation offsets and basic crowd separation; it is not yet full navigation, animation blending, or individual personality AI.\n\n## Asset integration status
-The dog, tree, world and flower Blender files are referenced by the scene loader when Godot can import them as PackedScenes. Fallback geometry keeps the prototype usable if import is not configured. ZIP archives are preserved untouched and still need selective extraction, optimization, rigging/animation review, and export to GLB.
+## Pack behavior status\nThe prologue now makes the mother dog the playable protagonist and spawns four puppy followers. Until the original dog Blender file is visually inspected and its breed/rig are verified, the mother and puppies use a clearly temporary procedural dog silhouette with a speed-driven gait. Puppy movement has formation offsets and basic separation; it is not yet navigation-based AI, a professional rig, or individual personality behaviour.\n\n## Asset integration status
+Original dog, tree, world and flower Blender files and all ZIP archives remain preserved. The tree/world/flower import paths remain conditional on Godot's Blender importer; the dog file is intentionally not used for the playable mother until its visual design and rig are verified. ZIP archives still need selective extraction, optimization, rigging/animation review, licence checks, and export to GLB.
 
 ## Remaining production work
 - The village and cave are still procedural blockouts; they need authored high-detail models, textures, props, interiors, collision review and performance optimization.
 - The river still has visual waves and drifting props only. A complete flood simulation with forces, buoyancy, swimming, current hazards and water-level progression is not implemented.
 - The dogs still use basic follower movement and placeholder geometry when imported assets are unavailable. Professional rigged locomotion, gait blending, facial animation and individual behavior are not implemented.
-- Full cinematic sequences with authored camera choreography, character acting, animation, sound and transitions are not implemented.
+- The cave bridge collapse is physics-driven at blockout level; a polished cinematic sequence with authored camera choreography, character acting, facial animation, sound mix and seamless transitions is not implemented.
 
 ## Honest status
 This is an expanding prototype, not a finished AAA game. The new story route and set pieces are implemented as a blockout; authored character animations, cinematic cutscenes, full combat/stealth, voice acting, sound design, and a complete ending remain future work. Test the project in Godot on the target PC and adjust asset scale/orientation before calling it production-ready.
