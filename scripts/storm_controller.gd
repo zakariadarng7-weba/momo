@@ -58,6 +58,8 @@ func _ready() -> void:
 		layer.position.y = 1.6 + i * 2.45
 		layer.position.x = sin(i * 0.8) * 1.5
 		funnel.add_child(layer)
+	if active:
+		_start_wind_audio()
 
 func _physics_process(delta: float) -> void:
 	if active:
@@ -87,17 +89,37 @@ func start_storm() -> void:
 	if active:
 		return
 	active = true
+	elapsed = 0.0
+	flash_time = 0.0
+	_start_wind_audio()
+
+func _start_wind_audio() -> void:
+	if is_instance_valid(_wind_audio):
+		if not _wind_audio.playing:
+			_wind_audio.play()
+		return
 	var stream := load("res://music/freesound_community-tornado-sound-better-quality-68141.mp3") as AudioStreamMP3
-	if stream != null:
-		stream.loop = true
-		_wind_audio = AudioStreamPlayer3D.new()
-		_wind_audio.name = "TornadoWind3D"
-		_wind_audio.stream = stream
-		_wind_audio.volume_db = -8.0
-		_wind_audio.unit_size = 18.0
-		_wind_audio.max_distance = 150.0
-		add_child(_wind_audio)
-		_wind_audio.play()
+	if stream == null:
+		push_warning("THE LAST PETAL: tornado wind audio could not be loaded.")
+		return
+	stream.loop = true
+	_wind_audio = AudioStreamPlayer3D.new()
+	_wind_audio.name = "TornadoWind3D"
+	_wind_audio.stream = stream
+	_wind_audio.volume_db = -8.0
+	_wind_audio.unit_size = 18.0
+	_wind_audio.max_distance = 150.0
+	add_child(_wind_audio)
+	_wind_audio.play()
+
+func stop_storm() -> void:
+	active = false
+	elapsed = 0.0
+	flash_time = 0.0
+	if is_instance_valid(flash_light):
+		flash_light.light_energy = 0.0
+	if is_instance_valid(_wind_audio):
+		_wind_audio.stop()
 
 func _process(delta: float) -> void:
 	if is_instance_valid(funnel):
