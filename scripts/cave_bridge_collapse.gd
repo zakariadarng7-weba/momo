@@ -10,6 +10,7 @@ extends Node3D
 
 var _collapsed := false
 var _environmental_obstacles: Node
+var _cinematic_director: Node
 
 func _ready() -> void:
 	var trigger := Area3D.new()
@@ -28,6 +29,10 @@ func _ready() -> void:
 	_environmental_obstacles.name = "EnvironmentalObstacles"
 	_environmental_obstacles.set_script(load("res://scripts/environmental_obstacles.gd"))
 	add_child(_environmental_obstacles)
+	_cinematic_director = Node.new()
+	_cinematic_director.name = "CinematicDirector"
+	_cinematic_director.set_script(load("res://scripts/cinematic_director.gd"))
+	add_child(_cinematic_director)
 
 func _on_body_entered(body: Node3D) -> void:
 	if _collapsed or not is_instance_valid(body) or not body.is_in_group("player"):
@@ -60,6 +65,14 @@ func _on_body_entered(body: Node3D) -> void:
 	if pieces.is_empty():
 		push_warning("THE LAST PETAL: cave bridge collapse trigger found no direct-child bridge pieces.")
 		return
+
+	if is_instance_valid(_cinematic_director):
+		var focus_point := Vector3.ZERO
+		for piece in pieces:
+			if is_instance_valid(piece):
+				focus_point += piece.global_position
+		focus_point /= float(pieces.size())
+		await _cinematic_director.play_environmental_beat(body, focus_point, 0.75)
 
 	if not is_instance_valid(_environmental_obstacles):
 		push_warning("THE LAST PETAL: EnvironmentalObstacles module is unavailable.")
