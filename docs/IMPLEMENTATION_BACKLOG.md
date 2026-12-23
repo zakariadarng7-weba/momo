@@ -488,3 +488,13 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The camera beat adds no new gang action, restraint animation, puppy movement, dialogue or story event; the capture choreography itself must still be authored and call this completion hook at the correct frame.
 - Added an in-progress guard so duplicate animation callbacks cannot launch overlapping reaction shots or multiple chapter handoffs.
 - **Verification:** source-level only. The restraint event timing, camera cut, controller restoration, and subsequent puppy handoff must be validated in Godot 4.3.
+
+
+## Event-driven cinematic camera pass
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Shared environmental cinematic camera | Source-integrated | `scripts/cinematic_director.gd` temporarily takes camera/input ownership, eases into a composed event shot, animates letterbox bars, holds, restores gameplay camera/control and now supports optional restrained horizontal impact shake. |
+| Event-specific impact response | Source-integrated | Cave bridge collapse uses a stronger short shake; Storm Ridge uses a restrained wind response; the flood crossing uses a very subtle water-impact response. Family reunion and witness reaction remain steady, without action-style shake. |
+| Cinematic polish and runtime verification | Not complete | Camera framing, shot obstruction, letterbox safe areas, input restoration after scene changes, renderer compatibility, timing, sound mix and performance must be tested in Godot. This is a reusable camera foundation, not a finished authored cinematic sequence or a claim of GOTY quality. |
+
