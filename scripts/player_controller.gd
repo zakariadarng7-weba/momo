@@ -43,6 +43,9 @@ func set_control_enabled(enabled: bool) -> void:
 		camera.current = false
 	if enabled and is_instance_valid(camera):
 		camera.current = true
+	var gameplay_hud := get_node_or_null("GameplayHUD") as CanvasLayer
+	if is_instance_valid(gameplay_hud):
+		gameplay_hud.visible = enabled
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(stamina_bar):
