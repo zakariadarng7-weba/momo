@@ -587,40 +587,46 @@ func _spawn_flower() -> void:
 	flower.position = Vector3(2.6, 0.0, -5.0)
 	flower.visible = false
 	_flower_node = flower
+
+	# Keep the existing Blender flower as the single visual source. The script
+	# adds a twelve-petal rig only when twelve clearly named authored petals
+	# cannot be found in the imported model.
+	_flower_asset = _instantiate_asset("res://flower/Untitled.blend")
+	if is_instance_valid(_flower_asset):
+		_flower_asset.name = "FlowerBlenderModel"
+		_flower_asset.position = Vector3.ZERO
+		_flower_asset.scale = Vector3.ONE * 0.3
+		flower.add_child(_flower_asset)
+	else:
+		push_warning("THE LAST PETAL: flower/Untitled.blend could not be imported; using the temporary fallback flower.")
+		var stem := MeshInstance3D.new()
+		var stem_mesh := CylinderMesh.new()
+		stem_mesh.top_radius = 0.025
+		stem_mesh.bottom_radius = 0.035
+		stem_mesh.height = 0.7
+		stem.mesh = stem_mesh
+		var stem_material := StandardMaterial3D.new()
+		stem_material.albedo_color = Color(0.18, 0.34, 0.15)
+		stem.material_override = stem_material
+		stem.position.y = 0.35
+		flower.add_child(stem)
+		var bloom := MeshInstance3D.new()
+		bloom.name = "Bloom"
+		var bloom_mesh := SphereMesh.new()
+		bloom_mesh.radius = 0.19
+		bloom_mesh.height = 0.24
+		bloom.mesh = bloom_mesh
+		var bloom_material := StandardMaterial3D.new()
+		bloom_material.albedo_color = Color(0.88, 0.72, 0.48)
+		bloom_material.emission_enabled = true
+		bloom_material.emission = Color(0.55, 0.29, 0.10)
+		bloom_material.emission_energy_multiplier = 0.35
+		bloom.material_override = bloom_material
+		bloom.position.y = 0.76
+		flower.add_child(bloom)
+
 	flower.set_script(load("res://scripts/flower_progress.gd"))
-	var stem := MeshInstance3D.new()
-	var stem_mesh := CylinderMesh.new()
-	stem_mesh.top_radius = 0.025
-	stem_mesh.bottom_radius = 0.035
-	stem_mesh.height = 0.7
-	stem.mesh = stem_mesh
-	var stem_material := StandardMaterial3D.new()
-	stem_material.albedo_color = Color(0.18, 0.34, 0.15)
-	stem.material_override = stem_material
-	stem.position.y = 0.35
-	flower.add_child(stem)
-	var bloom := MeshInstance3D.new()
-	bloom.name = "Bloom"
-	var bloom_mesh := SphereMesh.new()
-	bloom_mesh.radius = 0.19
-	bloom_mesh.height = 0.24
-	bloom.mesh = bloom_mesh
-	var petals := StandardMaterial3D.new()
-	petals.albedo_color = Color(0.88, 0.72, 0.48)
-	petals.emission_enabled = true
-	petals.emission = Color(0.55, 0.29, 0.10)
-	petals.emission_energy_multiplier = 0.35
-	bloom.material_override = petals
-	bloom.position.y = 0.76
-	flower.add_child(bloom)
 	add_child(flower)
-	var flower_asset := _instantiate_asset("res://flower/Untitled.blend")
-	if flower_asset:
-		flower_asset.position = Vector3(2.6, 0, -5)
-		flower_asset.scale = Vector3.ONE * 0.3
-		flower_asset.visible = false
-		_flower_asset = flower_asset
-		add_child(flower_asset)
 
 func _add_box(pos: Vector3, size: Vector3, tint: Color, node_name: String, solid: bool) -> void:
 	var root: Node3D
