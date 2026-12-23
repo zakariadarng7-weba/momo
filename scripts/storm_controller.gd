@@ -1,6 +1,9 @@
 extends Node3D
 
 @export var wind_speed := 0.7
+@export var wind_force := 13.0
+@export var wind_radius := 52.0
+@export var vertical_lift := 0.24
 @export var lightning_interval := 8.0
 var elapsed := 0.0
 var flash_time := 0.0
@@ -40,6 +43,27 @@ func _ready() -> void:
 		layer.position.y = 1.6 + i * 2.45
 		layer.position.x = sin(i * 0.8) * 1.5
 		funnel.add_child(layer)
+
+func _physics_process(delta: float) -> void:
+	_apply_tornado_forces(delta)
+
+func _apply_tornado_forces(delta: float) -> void:
+	for reactive in get_tree().get_nodes_in_group("wind_reactive"):
+		if not is_instance_valid(reactive) or reactive == self:
+			continue
+		var offset := reactive.global_position - global_position
+		var horizontal := Vector3(offset.x, 0.0, offset.z)
+		var distance := horizontal.length()
+		if distance >= wind_radius or distance < 0.05:
+			continue
+		var falloff := 1.0 - distance / wind_radius
+		var radial := -horizontal.normalized()
+		var tangent := Vector3(-radial.z, 0.0, radial.x)
+		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff
+		if reactive is CharacterBody3D:
+			reactive.velocity += force * delta
+		elif reactive is RigidBody3D:
+			reactive.apply_central_force(force * reactive.mass)
 
 func _process(delta: float) -> void:
 	elapsed += delta
