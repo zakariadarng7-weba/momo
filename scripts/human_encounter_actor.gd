@@ -1,0 +1,147 @@
+extends CharacterBody3D
+## Reusable human encounter actor for park visitors and gang members.
+## Behaviour is deliberately generic/configurable; do not author story dialogue or chronology here.
+
+enum Profile { FRIENDLY, NEUTRAL, HOSTILE }
+
+@export var profile: Profile = Profile.NEUTRAL
+@export var walk_speed := 1.45
+@export var chase_speed := 5.0
+@export var notice_radius := 7.0
+@export var stop_distance := 1.65
+@export var stone_range := 8.0
+@export var stone_cooldown := 2.4
+@export var patrol_radius := 3.5
+@export var clothing_color := Color(0.28, 0.34, 0.39)
+
+var target: Node3D
+var home_position := Vector3.ZERO
+var patrol_target := Vector3.ZERO
+var _stone_timer := 0.0
+var _model: Node3D
+var _state := "patrol"
+
+func _ready() -> void:
+	add_to_group("human_encounter")
+	home_position = global_position
+	_build_placeholder()
+	_choose_patrol_target()
+
+func _build_placeholder() -> void:
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.32
+	capsule.height = 1.7
+	collision.shape = capsule
+	collision.position.y = 0.85
+	add_child(collision)
+	_model = Node3D.new()
+	_model.name = "Human_Blockout"
+	add_child(_model)
+	var clothes := StandardMaterial3D.new()
+	clothes.albedo_color = clothing_color
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.68, 0.49, 0.36)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position.y = 1.55
+	head.material_override = skin
+	_model.add_child(head)
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.29
+	torso_mesh.height = 0.82
+	torso.mesh = torso_mesh
+	torso.position.y = 0.95
+	torso.material_override = clothes
+	_model.add_child(torso)
+	for side in [-1.0, 1.0]:
+		var limb := MeshInstance3D.new()
+		var limb_mesh := CapsuleMesh.new()
+		limb_mesh.radius = 0.075
+		limb_mesh.height = 0.7
+		limb.mesh = limb_mesh
+		limb.position = Vector3(side * 0.14, 0.38, 0)
+		limb.material_override = clothes
+		_model.add_child(limb)
+
+func _physics_process(delta: float) -> void:
+	_stone_timer = maxf(0.0, _stone_timer - delta)
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if profile == Profile.HOSTILE and _state != "chase" and is_instance_valid(player):
+		if global_position.distance_to(player.global_position) <= notice_radius:
+			activate_hostility(player)
+	var desired := Vector3.ZERO
+	var speed := walk_speed
+	if _state == "chase":
+		if not is_instance_valid(target):
+			_state = "patrol"
+		else:
+			var offset := target.global_position - global_position
+			offset.y = 0.0
+			var distance := offset.length()
+			if distance > stop_distance:
+				desired = offset.normalized()
+				speed = chase_speed
+			if distance <= stone_range and _stone_timer <= 0.0:
+				_throw_warning_stone(target)
+	elif _state == "patrol":
+		var offset := patrol_target - global_position
+		offset.y = 0.0
+		if offset.length() < 0.65:
+			_choose_patrol_target()
+		else:
+			desired = offset.normalized()
+	velocity.x = move_toward(velocity.x, desired.x * speed, 8.0 * delta)
+	velocity.z = move_toward(velocity.z, desired.z * speed, 8.0 * delta)
+	velocity.y = -0.5 if is_on_floor() else velocity.y - 19.0 * delta
+	move_and_slide()
+	if desired.length_squared() > 0.01:
+		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(desired.x, desired.z), 8.0 * delta)
+
+func interact(_actor: Node3D) -> void:
+	match profile:
+		Profile.FRIENDLY:
+			GameManager.set_message("The person gives you space.")
+		Profile.NEUTRAL:
+			GameManager.set_message("The person notices you.")
+		Profile.HOSTILE:
+			GameManager.set_message("Keep your distance!")
+
+func activate_hostility(who: Node3D) -> void:
+	if profile != Profile.HOSTILE or not is_instance_valid(who):
+		return
+	target = who
+	_state = "chase"
+	GameManager.set_message("Someone is chasing you. Keep moving!")
+
+func _choose_patrol_target() -> void:
+	patrol_target = home_position + Vector3(randf_range(-patrol_radius, patrol_radius), 0.0, randf_range(-patrol_radius, patrol_radius))
+
+func _throw_warning_stone(victim: Node3D) -> void:
+	if not is_instance_valid(victim):
+		return
+	_stone_timer = stone_cooldown
+	var stone := Area3D.new()
+	stone.name = "ThrownStone"
+	stone.set_script(load("res://scripts/thrown_stone.gd"))
+	var mesh := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.13
+	sphere.height = 0.26
+	mesh.mesh = sphere
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.27, 0.27, 0.25)
+	mesh.material_override = material
+	stone.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.2
+	collision.shape = shape
+	stone.add_child(collision)
+	get_tree().current_scene.add_child(stone)
+	stone.global_position = global_position + Vector3(0, 1.25, 0)
+	stone.launch((victim.global_position + Vector3(0, 0.35, 0) - stone.global_position).normalized())
