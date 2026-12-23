@@ -63,14 +63,14 @@ func _build_reveal_visuals() -> void:
 	_ring.mesh = torus
 	_ring.position.y = 0.08
 	_ring.visible = false
-	var ring_material := StandardMaterial3D.new()
-	ring_material.albedo_color = Color(0.78, 0.67, 0.42, 0.82)
-	ring_material.emission_enabled = true
-	ring_material.emission = Color(0.62, 0.43, 0.18)
-	ring_material.emission_energy_multiplier = 1.15
-	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ring.material_override = ring_material
+	_ring_material = StandardMaterial3D.new()
+	_ring_material.albedo_color = Color(0.78, 0.67, 0.42, 0.82)
+	_ring_material.emission_enabled = true
+	_ring_material.emission = Color(0.62, 0.43, 0.18)
+	_ring_material.emission_energy_multiplier = 1.15
+	_ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ring.material_override = _ring_material
 	add_child(_ring)
 
 	_label = Label3D.new()
