@@ -56,7 +56,7 @@ func on_petal_fall(petal_number: int, total_petals: int = 12) -> void:
 func _on_petal_danger_mix(petal_number: int, total_petals: int) -> void:
 	var safe_total := maxi(total_petals, 1)
 	var progress_ratio := clampf(float(petal_number) / float(safe_total), 0.0, 1.0)
-	var tier := clampi(int(floor(progress_ratio * 4.0)), 0, PETAL_DANGER_TRACKS.size() - 1)
+	var tier := clampi(int(floor(float(maxi(petal_number - 1, 0)) * 4.0 / float(safe_total))), 0, PETAL_DANGER_TRACKS.size() - 1)
 	var target_volume := lerpf(petal_danger_start_db, petal_danger_peak_db, progress_ratio)
 	if tier != _active_danger_tier or not is_instance_valid(danger_player):
 		_active_danger_tier = tier
