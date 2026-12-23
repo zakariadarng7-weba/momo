@@ -103,3 +103,5 @@ The puppy controller now reuses authored scent markers with **Q** and implements
 The flower has a configurable falling-petal visual controller. Petal progress is saved and can only advance after the puppy chapter handoff and the one-time flower countdown-start state. Confirmed story triggers can be configured with `flower_progress_steps`; no existing trigger has been assigned an invented story beat. The default six-petal count is an editable placeholder, not confirmed canon.
 
 Godot runtime/import, animation, save/load and full-playthrough verification remain outstanding.
+
+The AudioDirector now crossfades forest birds and storm rain on separate audio players. This is an ambience foundation only; the full audio library still needs listening, classification, licence review, positional placement and story-specific mixing.
