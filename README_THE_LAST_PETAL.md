@@ -27,11 +27,11 @@ The gameplay HUD now includes a styled action bar with clickable **BARK**, **DRI
 
 ## Story phase handoff prototype
 
-When the saved story phase advances to `PUPPY_JOURNEY`, the current scene transfers player input to a configurable puppy (default: puppy 1), then fades to black, activates the lower puppy camera, and fades back in. The remaining puppies retarget to follow the selected puppy. The flower-countdown start state is recorded only after the puppy camera becomes active; it does **not** yet run a wall-clock timer or determine the unconfirmed petal milestones. This handoff and puppy controller are source-integrated prototypes and have not been runtime-tested in Godot. The puppy choice is configurable until its canonical identity is confirmed from the complete story source.
+After the mother approaches the original family home and the capture sequence advances the saved story phase to `PUPPY_JOURNEY`, the current scene transfers player input to one configurable witness puppy (default: puppy 1), then fades to black, activates the puppy camera, and fades back in. The other three puppies remain at the family home; they do not follow the playable puppy. The flower is hidden during the mother's chapter and becomes visible for the puppy chapter. The flower-countdown start state is recorded only after the puppy camera becomes active; it does **not** yet run a wall-clock timer or determine the unconfirmed petal milestones. This handoff and puppy controller are source-integrated prototypes and have not been runtime-tested in Godot.
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
-- The playable character is the mother dog; the four puppies follow her in a loose formation with basic separation behaviour. The new play action can trigger a short hop response from nearby puppies.
+- The playable character is the mother dog. The four puppies follow and play with her only during the peaceful family opening. When the mother-search phase begins, they are locked to the original family home and hidden until she returns within the family-area reveal radius. They do not accompany her through the search, flood, storm, cave or bridge.
 - A generic interactable flower prototype and persistent flags; this is **not** the final red-rose petal countdown. The rose must remain complete throughout the mother's chapter, and the petal sequence must begin only after the puppy character switch. That final rose system is not yet implemented.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
