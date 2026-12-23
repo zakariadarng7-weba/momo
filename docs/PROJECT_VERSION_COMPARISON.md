@@ -5,7 +5,7 @@
 **GitHub HEAD inspected:** `82c396a76517ddc08a19c8e5d21eab89f0c55cd7`  
 **Additional project archive inspected:** `the_last_petal_upgrade_v1_4.zip` (13,103,118 bytes; 318 archive entries; about 15.4 MB uncompressed).  
 **Comparison archive:** `the_last_petal_v1_3 (2).zip`.  
-**Important source limitation:** the separate original 1,119-line story document requested by the user was not present in the conversation uploads or the Library listing inspected for this audit. The visible attached text file `نص ملصق(2).txt` is 611 lines and is a broad production/asset-upgrade prompt, not the complete scene-by-scene story. The v1.4 ZIP README is 107 lines. Therefore this report is a project/version comparison, not certification against the missing 1,119-line source.
+**Story source now available:** on 2026-12-23, the user supplied the complete 26-section **THE LAST PETAL — COMPLETE GAME DEVELOPMENT MASTER PROMPT** directly in chat. This document is now the authoritative high-level story and production specification for this audit. It confirms the 12-chapter progression and core beats described below. It does not specify every exact scene action, the identity of the witnessing puppy, the exact number of petals, or the event assigned to each individual petal. A separate 1,119-line scene-by-scene document has still not been located; therefore exact details not stated in the supplied master prompt remain unverified and must not be invented.
 
 ## 1. Executive findings
 
@@ -250,3 +250,63 @@ These may turn out to match the original story. At present they are project-auth
 - `docs/STORY_BIBLE.md`, `docs/STORY_CANON.md`, `docs/WORLD_LAYOUT.md`, `docs/PROJECT_AUDIT_AND_ROADMAP.md`
 
 **Final caution:** the narrative bible currently in GitHub is a source-constrained reconstruction from the prompts available at the time. It is not a substitute for the user's missing full original story document.
+
+
+## 9. Canonical master prompt supplied by the user (2026-12-23)
+
+The user has now supplied the **THE LAST PETAL — COMPLETE GAME DEVELOPMENT MASTER PROMPT** as a 26-section specification. It is the authoritative high-level source for story, gameplay and production requirements in this project. The earlier audit's statement that no usable story source was available is superseded for these high-level requirements.
+
+### Confirmed story progression
+
+The supplied prompt explicitly establishes this progression:
+
+1. **Happy family opening:** peaceful, playable daily life with the white female German Shepherd, her husband, puppies, river, vegetation, trees and nearby chicken farm. The player can play with puppies, drink, attempt to steal a chicken, explore and sniff. The opening must not begin with a disaster.
+2. **Father disappears:** he leaves to search for food; the mother becomes worried when he does not return.
+3. **Search:** the mother follows scent and clues, gradually discovering the dangerous dog-targeting human group.
+4. **Hostile humans:** friendly, neutral and hostile encounters; hostile people can shout, chase, throw stones, block paths and force escape gameplay.
+5. **Other dogs:** distinct temperaments, including friendly, curious, nervous, territorial and aggressive; survival and escape are more important than fighting.
+6. **Flood:** warnings, a contextual obstacle, direct directional steering (A/D as an example), moving current/debris, player control, then the mother is swept away and wakes elsewhere.
+7. **Tornado/storm:** strong wind, moving vegetation, debris, falling branches, reduced visibility and player-controlled navigation.
+8. **Progressive exhaustion:** the mother's condition worsens gradually due to the accumulated journey, harassment, attacks, injuries and disasters.
+9. **Return:** the mother nears familiar family territory, briefly raising hope, before the dangerous group appears again and captures her.
+10. **Mother-to-puppy switch:** a puppy witnesses the capture; the active playable character, controller, camera and gameplay change to the puppy.
+11. **Puppy's journey:** the puppy independently explores, follows scent/clues and tries to reach its mother.
+12. **Final discovery:** the puppy arrives too late; the final petal falls before reaching the mother; the mother's tragic fate is communicated non-graphically; the puppy's eyes gradually turn red; the ending leaves sequel possibility.
+
+### Confirmed flower and music rules
+
+- No petal may fall during the mother's playable chapter.
+- The flower countdown begins only after the actual switch to the puppy.
+- The puppy chapter begins with a complete flower.
+- Every petal fall must correspond to a meaningful event or important stage, not random decoration.
+- Music tension and threatening sounds increase as petals fall.
+- The final petal falls before the puppy reaches the mother.
+- The puppy must arrive too late; a successful rescue is explicitly forbidden.
+- The final petal, flower, music, camera and puppy movement must work together.
+
+### Confirmed visual, gameplay and technical requirements
+
+- Original visual identity; Stray is only a broad visual-quality reference, not an asset/style to copy.
+- High-quality canine models, expressive body language, convincing fur/materials, authored animation, detailed natural environments, lighting, weather, water and cinematic camera.
+- Real gameplay for family life, chicken theft, flood, tornado, escape and puppy journey; cutscenes must complement rather than replace gameplay.
+- Separate mother and puppy controllers; a genuine active-character switching system; reusable systems for camera, interactions, AI, disasters, weather, obstacles, animation, audio, flower, cinematics and story progression.
+- Godot 4/GDScript compatibility; preserve useful project work; back up before major changes; test rather than claim unverified features as working.
+
+### Details that remain unspecified by this master prompt
+
+The following must remain unconfirmed until the user supplies more exact story material or approves a design proposal:
+
+- The precise scene-by-scene chronology, dialogue/acting beats, routes, and exact locations within each chapter.
+- The exact father farewell choreography and his precise appearance.
+- The exact identity/personality of the puppy who witnesses the capture and becomes playable.
+- The exact petal count and the exact event assigned to each individual petal.
+- The precise park visitor sequence, truck appearance/route, gang member identities, clue order and capture choreography.
+- The exact visual evidence and staging used to communicate the mother's fate in the final discovery.
+
+The ZIP's five petal events and specific ending imagery remain implementation interpretations until approved. They must not be described as details mandated by the supplied master prompt.
+
+### Effect on the earlier audit
+
+The ZIP's chapter-based implementation is now confirmed to align with the *broad chapter order* of the user's master prompt. However, implementation presence is not proof of correctness or quality. The earlier findings about missing/partial systems, 2D rather than 3D flower, procedural truck, lack of imported animation clips, separate chapter scenes, missing cave in the ZIP, blockout status in GitHub and absence of runtime verification remain valid unless independently re-tested and changed.
+
+**Development gate:** before changing story-specific content, use this master prompt as the high-level acceptance specification and keep every still-unspecified narrative detail data-driven or clearly provisional. Do not hard-code unapproved petal events, witness identity or final-discovery imagery as canon.
