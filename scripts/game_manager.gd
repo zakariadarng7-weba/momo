@@ -2,10 +2,28 @@ extends Node
 
 signal story_message_changed(message: String)
 signal flower_collected
+signal story_phase_changed(previous_phase: int, current_phase: int)
+signal puppy_journey_started
+
+enum StoryPhase {
+	FAMILY_OPENING,
+	FATHER_MISSING,
+	MOTHER_SEARCH,
+	PUPPY_JOURNEY,
+	ENDING
+}
 
 const SAVE_PATH := "user://the_last_petal_save.cfg"
-const SAVE_VERSION := 1
-var story_flags: Dictionary = {"prologue_started": false, "flower_found": false}
+const SAVE_VERSION := 2
+var story_phase: int = StoryPhase.FAMILY_OPENING
+var story_flags: Dictionary = {
+	"prologue_started": false,
+	"father_departed": false,
+	"mother_search_started": false,
+	"puppy_journey_started": false,
+	"flower_countdown_started": false,
+	"flower_found": false
+}
 var last_checkpoint := "forest_prologue"
 var current_message := ""
 
@@ -38,9 +56,44 @@ func _add_key_action(action: String, keys: Array) -> void:
 			InputMap.action_add_event(action, event)
 
 func start_new_game() -> void:
-	story_flags = {"prologue_started": true, "flower_found": false}
+	story_phase = StoryPhase.FAMILY_OPENING
+	story_flags = {
+		"prologue_started": true,
+		"father_departed": false,
+		"mother_search_started": false,
+		"puppy_journey_started": false,
+		"flower_countdown_started": false,
+		"flower_found": false
+	}
 	last_checkpoint = "forest_prologue"
 	save_game()
+
+## Story beats are advanced explicitly by authored gameplay/cinematics.
+## This deliberately does not invent timing, dialogue, or departure choreography.
+func advance_story_phase(next_phase: int) -> bool:
+	if next_phase < StoryPhase.FAMILY_OPENING or next_phase > StoryPhase.ENDING:
+		return false
+	if next_phase != story_phase + 1:
+		return false
+
+	var previous_phase := story_phase
+	story_phase = next_phase
+	_sync_story_flags_for_phase()
+	save_game()
+	story_phase_changed.emit(previous_phase, story_phase)
+	if story_phase == StoryPhase.PUPPY_JOURNEY:
+		puppy_journey_started.emit()
+	return true
+
+func can_start_flower_countdown() -> bool:
+	return story_phase >= StoryPhase.PUPPY_JOURNEY
+
+func _sync_story_flags_for_phase() -> void:
+	story_flags["prologue_started"] = story_phase >= StoryPhase.FAMILY_OPENING
+	story_flags["father_departed"] = story_phase >= StoryPhase.FATHER_MISSING
+	story_flags["mother_search_started"] = story_phase >= StoryPhase.MOTHER_SEARCH
+	story_flags["puppy_journey_started"] = story_phase >= StoryPhase.PUPPY_JOURNEY
+	story_flags["flower_countdown_started"] = can_start_flower_countdown()
 
 func checkpoint_spawn_position() -> Vector3:
 	match last_checkpoint:
@@ -71,6 +124,7 @@ func save_game() -> void:
 	var config := ConfigFile.new()
 	config.set_value("save", "version", SAVE_VERSION)
 	config.set_value("story", "flags", story_flags)
+	config.set_value("story", "phase", story_phase)
 	config.set_value("story", "checkpoint", last_checkpoint)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
@@ -80,9 +134,13 @@ func load_game() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return
-	var loaded_flags: Variant = config.get_value("story", "flags", story_flags)
+ 	var loaded_flags: Variant = config.get_value("story", "flags", story_flags)
 	if loaded_flags is Dictionary:
-		story_flags = loaded_flags
+		story_flags.merge(loaded_flags, true)
+	var loaded_phase: Variant = config.get_value("story", "phase", StoryPhase.FAMILY_OPENING)
+	if loaded_phase is int:
+		story_phase = clampi(loaded_phase, StoryPhase.FAMILY_OPENING, StoryPhase.ENDING)
+	_sync_story_flags_for_phase()
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
 	if loaded_checkpoint is String:
 		last_checkpoint = loaded_checkpoint
