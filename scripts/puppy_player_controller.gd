@@ -15,6 +15,7 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var look_pitch := -0.10
 var stamina := 100.0
 var _external_wind_velocity := Vector3.ZERO
+var _wind_camera_shake := 0.0
 var _visual_root: Node3D
 var pause_layer: CanvasLayer
 var is_swimming := false
@@ -31,6 +32,12 @@ func _ready() -> void:
 		return
 	_visual_root = actor.get_node_or_null("DogVisual") as Node3D
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _process(delta: float) -> void:
+	_wind_camera_shake = move_toward(_wind_camera_shake, 0.0, delta * 0.9)
+	if is_instance_valid(camera_pivot):
+		var shake := sin(float(Time.get_ticks_msec()) * 0.035) * _wind_camera_shake
+		camera_pivot.rotation.z = lerpf(camera_pivot.rotation.z, shake, minf(delta * 7.0, 1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
@@ -162,6 +169,7 @@ func _update_visual_facing(delta: float) -> void:
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
+	_wind_camera_shake = maxf(_wind_camera_shake, clampf(force.length() * 0.0018, 0.0, 0.055))
 	var horizontal := Vector2(_external_wind_velocity.x, _external_wind_velocity.z)
 	if horizontal.length() > max_wind_drift_speed:
 		horizontal = horizontal.normalized() * max_wind_drift_speed
