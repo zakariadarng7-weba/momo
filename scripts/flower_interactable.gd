@@ -1,13 +1,6 @@
 extends StaticBody3D
 
-var collected := false
-
+# This is a static visual placeholder, not the canonical red-rose countdown.
+# The story rose and its petal sequence must be authored for the puppy chapter only.
 func interact(_player: Node3D) -> void:
-	if collected:
-		GameManager.set_message("The flower's memory stays with you.")
-		return
-	collected = true
-	GameManager.collect_first_flower()
-	var bloom := get_node_or_null("Bloom")
-	if bloom:
-		bloom.visible = false
+	pass
