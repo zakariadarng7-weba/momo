@@ -14,7 +14,7 @@ func _ready() -> void:
 	_setup_ground()
 	_try_spawn_blend("res://world/Untitled.blend", Vector3.ZERO, Vector3.ZERO, Vector3.ONE, "WorldModel")
 	_spawn_forest()
-	_spawn_river_and_bridge()
+	_spawn_river()
 	_spawn_cave()
 	_spawn_distant_storm()
 	_spawn_player()
@@ -145,7 +145,7 @@ func _attach_wind_receiver(target: Node3D) -> void:
 	receiver.set_script(load("res://scripts/wind_reactive_prop.gd"))
 	target.add_child(receiver)
 
-func _spawn_river_and_bridge() -> void:
+func _spawn_river() -> void:
 	var river := MeshInstance3D.new()
 	river.name = "FloodedRiver"
 	var water := PlaneMesh.new()
