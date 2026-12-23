@@ -424,6 +424,31 @@ func _turn_witness_eyes_red() -> void:
 
 func _collect_eye_meshes(parent: Node, found: Array[MeshInstance3D]) -> void:
 	for child in parent.get_children():
-		if child is MeshInstance3D and child.name.to_lower().contains("eye"):
+		if child is MeshInstance3D and _is_eye_mesh(child as MeshInstance3D):
 			found.append(child as MeshInstance3D)
 		_collect_eye_meshes(child, found)
+
+
+func _is_eye_mesh(mesh_instance: MeshInstance3D) -> bool:
+	# Imported character assets often name the eye object, its mesh surface,
+	# or its material differently. Check all three authored naming locations.
+	var node_name := mesh_instance.name.to_lower()
+	if _contains_eye_token(node_name):
+		return true
+
+	if mesh_instance.mesh == null:
+		return false
+	for surface_index in range(mesh_instance.mesh.get_surface_count()):
+		var surface_name := mesh_instance.mesh.surface_get_name(surface_index).to_lower()
+		if _contains_eye_token(surface_name):
+			return true
+		var surface_material := mesh_instance.mesh.surface_get_material(surface_index)
+		if surface_material != null and _contains_eye_token(surface_material.resource_name.to_lower()):
+			return true
+
+	var override_material := mesh_instance.material_override
+	return override_material != null and _contains_eye_token(override_material.resource_name.to_lower())
+
+
+func _contains_eye_token(value: String) -> bool:
+	return value.contains("eye") or value.contains("iris") or value.contains("pupil") or value.contains("ocular")
