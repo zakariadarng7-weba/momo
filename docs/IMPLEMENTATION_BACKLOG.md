@@ -445,3 +445,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The component rejects duplicate concurrent sequences, skips invalid/deleted/non-rigid nodes, and emits an `obstacle_released` signal for future impact/audio/VFX observers.
 - No new bridge event, story beat, location or alternate route was added. Existing authored bridge pieces and their `collapse_order` metadata remain required.
 - **Verification:** source-level integration only. Godot is unavailable in this environment; parser/type checking, scene startup, physics stability, collision response, and the collapse sequence must still be tested in Godot 4.3.
+
+
+## CinematicDirector module — environmental event camera pass (2026-12-23)
+
+- Added `scripts/cinematic_director.gd` as a reusable short-form cinematic camera owner for gameplay events.
+- Integrated the director into the existing cave bridge collapse: when the player has crossed the bridge and the existing collapse trigger fires, control is briefly handed to a composed camera shot of the bridge, with eased camera movement and animated letterbox bars; control returns before the progressive plank release begins.
+- The module locates the active mother/puppy controller and uses its existing control-enable API, then restores gameplay camera ownership and input after the shot.
+- This is an initial reusable cinematic layer, not a claim that every story event is now fully cinematic. The flood, tornado, reunion/capture, chapter handoff and final reveal still need authored shot design, animation timing, audio mix and in-engine iteration at their confirmed story beats.
+- **Verification:** source-level integration only. Godot is unavailable in this environment; verify camera ownership, controller discovery, tween properties, overlay sizing, scene teardown and uninterrupted physics in Godot 4.3.
