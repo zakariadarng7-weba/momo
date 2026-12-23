@@ -21,10 +21,10 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Interactable symbolic flower and persistent story flags.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
-- Animated river shader with drifting timber debris and a walkable wooden bridge (visual current only; no buoyancy or player-swimming physics yet).
+- Animated river shader with a real water Area3D, current-driven swimming for the mother dog, checkpoint-triggered gradual flood rise, drifting timber visuals and positional river/flood audio. Buoyancy and full fluid simulation are still outstanding.
 - Hillside village with six walkable house shells, hinged contextual doors, window openings, simple interior furniture, a market shelter, well, fence and warm practical lights. Architecture remains a procedural blockout, not finished realistic house assets.
 - Expanded cave blockout with a traversable floor, repeated rock arches, wall boulders, stalactite/stalagmite shapes, torch lighting, positional cave ambience and a small abandoned camp. A physics-driven bridge spans a floor gap and collapses after the player reaches the far-side trigger.
-- Cave landmark and a distant tornado using the original animated GLB rig, lightning flashes, story-gated wind forces and positional tornado audio.
+- Cave landmark and a distant tornado using the original animated GLB rig, lightning flashes, story-gated wind forces, vegetation sway and positional tornado audio.
 - Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
 
 ## Expanded world layout (new blockout pass)
@@ -38,9 +38,9 @@ This branch adds the first playable Godot foundation while preserving all origin
 Original dog, tree, world and flower Blender files and all ZIP archives remain preserved. The tree/world/flower import paths remain conditional on Godot's Blender importer; the dog file is intentionally not used for the playable mother until its visual design and rig are verified. ZIP archives still need selective extraction, optimization, rigging/animation review, licence checks, and export to GLB.
 
 ## Remaining production work
-- The village and cave are still procedural blockouts; they need authored high-detail models, textures, props, interiors, collision review and performance optimization.
+- The village now has walkable house shells, hinged doors and simple furnishings; the cave has a physics-driven bridge-collapse blockout. Both still need authored high-detail models, textures, props, NPCs, collision review and performance optimization.
 - The river still has visual waves and drifting props only. A complete flood simulation with forces, buoyancy, swimming, current hazards and water-level progression is not implemented.
-- The dogs still use basic follower movement and placeholder geometry when imported assets are unavailable. Professional rigged locomotion, gait blending, facial animation and individual behavior are not implemented.
+- The mother and puppies currently use temporary procedural silhouettes with a speed-driven gait. Professional skeleton rigs, AnimationTree blending, facial acting, swimming recovery and distinct puppy AI remain outstanding.
 - The cave bridge collapse is physics-driven at blockout level; a polished cinematic sequence with authored camera choreography, character acting, facial animation, sound mix and seamless transitions is not implemented.
 
 ## Honest status
