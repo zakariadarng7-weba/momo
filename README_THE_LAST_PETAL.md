@@ -23,7 +23,7 @@ This branch adds the first playable Godot foundation while preserving all origin
 - F2: toggle mouse capture / clickable HUD-button mode
 - Esc: pause
 
-The gameplay HUD now includes a styled action bar with clickable **BARK**, **DRINK**, **PLAY**, **SNIFF** and **SIT** buttons. Press **F2** to release the mouse and click the buttons; press F2 again to return to camera look. Keyboard shortcuts remain available at all times. Bark startles nearby farm chickens, drink is restricted to the river area, play makes nearby puppies respond, sniff searches scent-marker groups (none are authored yet), and sit triggers a short rest pose. These are functional prototypes, not final animation/audio or a completed scent system; Godot runtime and multi-resolution checks remain outstanding.
+The gameplay HUD now includes a styled action bar with clickable **BARK**, **DRINK**, **PLAY**, **SNIFF** and **SIT** buttons. Press **F2** to release the mouse and click the buttons; press F2 again to return to camera look. Keyboard shortcuts remain available at all times. Bark startles nearby farm chickens, drink is restricted to the river area, play makes nearby puppies respond, sniff searches scent-marker groups; reusable hidden-until-sniff clue markers can be authored with `scenes/interactables/scent_marker.tscn` (none are placed in the father-search route yet), and sit triggers a short rest pose. These are functional prototypes, not final animation/audio or a completed scent system; Godot runtime and multi-resolution checks remain outstanding.
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
