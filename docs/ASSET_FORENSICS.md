@@ -6,7 +6,7 @@ This inventory separates facts visible in repository metadata and archive tables
 
 ## Repository-wide inventory
 
-The recursive Git tree currently contains 744 files:
+The recursive Git tree currently contains 746 files:
 
 | Type | Count | Notes |
 |---|---:|---|
@@ -22,7 +22,7 @@ The recursive Git tree currently contains 744 files:
 | Ember cache | 1 | Explosion package |
 | Markdown | 5 | README, world layout, audit, asset forensics and story canon |
 
-The root `.gitattributes` only enables text normalization. It contains no Git LFS tracking rules. No LFS pointer was identified in the repository inventory.
+The root `.gitattributes` only enables text normalization. It contains no Git LFS tracking rules. A complete binary-object LFS pointer scan has not been performed.
 
 ## Directly inspected asset metadata
 
