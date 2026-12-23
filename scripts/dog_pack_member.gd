@@ -28,6 +28,7 @@ var _explore_target := Vector3.ZERO
 var _visual_motion: Node
 var _play_focus: Node3D
 var _left_behind_by_flood := false
+var _flood_safe_bank_position := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
@@ -40,11 +41,15 @@ func _ready() -> void:
 ## near bank instead of following the mother into the flood.
 func stay_behind_after_flood_separation() -> void:
 	_left_behind_by_flood = true
+	_flood_safe_bank_position = global_position
 	follow_target = null
 	_play_time = 0.0
 	_play_focus = null
 	_state = PuppyState.REST
 	_state_timer = 0.0
+	_external_wind_velocity = Vector3.ZERO
+	velocity.x = 0.0
+	velocity.z = 0.0
 	_clear_pose()
 
 func respond_to_play(actor: Node3D) -> void:
@@ -60,7 +65,17 @@ func respond_to_play(actor: Node3D) -> void:
 
 func _physics_process(delta: float) -> void:
 	if _left_behind_by_flood:
-		_brake(delta, 9.0)
+		# Story lock: these puppies remain at the safe bank. They must not
+		# reacquire the mother, drift with storm wind, or follow the later player.
+		var bank_offset := _flood_safe_bank_position - global_position
+		bank_offset.y = 0.0
+		if bank_offset.length() > 0.08:
+			var correction := bank_offset.normalized() * minf(bank_offset.length() * 4.0, 2.0)
+			velocity.x = correction.x
+			velocity.z = correction.z
+		else:
+			velocity.x = 0.0
+			velocity.z = 0.0
 		if not is_on_floor():
 			velocity.y -= gravity * delta
 		else:
@@ -246,6 +261,8 @@ func clear_water_state(water_surface: Node3D) -> void:
 	remove_from_group("swimming")
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
+	if _left_behind_by_flood:
+		return
 	var player_controller := get_node_or_null("PuppyPlayerController")
 	if is_instance_valid(player_controller) and player_controller.has_method("apply_wind_force"):
 		player_controller.apply_wind_force(force, delta)
