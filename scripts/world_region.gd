@@ -12,22 +12,22 @@ extends Node3D
 @export var ground_color := Color(0.16, 0.21, 0.15)
 
 var _rng := RandomNumberGenerator.new()
+var _terrain_noise: FastNoiseLite
 
 func _ready() -> void:
 	_rng.seed = abs(hash(region_id))
+	_terrain_noise = FastNoiseLite.new()
+	_terrain_noise.seed = int(_rng.seed)
+	_terrain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	_terrain_noise.frequency = 0.018 if biome != "ridge" else 0.027
+	_terrain_noise.fractal_octaves = 4
+	_terrain_noise.fractal_gain = 0.48
+	_terrain_noise.fractal_lacunarity = 2.1
 	_build_terrain()
 	_build_props()
 	_add_discovery_volume()
 
 func _build_terrain() -> void:
-	var noise := FastNoiseLite.new()
-	noise.seed = int(_rng.seed)
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	noise.frequency = 0.018 if biome != "ridge" else 0.027
-	noise.fractal_octaves = 4
-	noise.fractal_gain = 0.48
-	noise.fractal_lacunarity = 2.1
-
 	var resolution := 64
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -39,17 +39,7 @@ func _build_terrain() -> void:
 			var v := float(z) / float(resolution)
 			var local_x := (u - 0.5) * dimensions.x
 			var local_z := (v - 0.5) * dimensions.y
-			var broad := noise.get_noise_2d(local_x + global_position.x, local_z + global_position.z)
-			var detail := noise.get_noise_2d((local_x + global_position.x) * 2.7, (local_z + global_position.z) * 2.7) * 0.22
-			var height := (broad + detail) * terrain_amplitude
-			if biome == "floodplain":
-				height *= 0.42
-			elif biome == "quarry":
-				height -= absf(local_x) * 0.018
-			elif biome == "farmland":
-				height *= 0.34
-			elif biome == "ridge":
-				height += absf(broad) * terrain_amplitude * 0.55
+			var height := _height_at(local_x, local_z)
 			vertices.append(Vector3(local_x, height, local_z))
 			uvs.append(Vector2(u * 8.0, v * 8.0))
 			var tint := 0.90 + clampf(height / maxf(terrain_amplitude, 0.1), -1.0, 1.0) * 0.10
@@ -103,16 +93,26 @@ func _build_props() -> void:
 		_add_ruin_clusters()
 
 func _sample_height(x: float, z: float) -> float:
-	var noise := FastNoiseLite.new()
-	noise.seed = int(_rng.seed)
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	noise.frequency = 0.018 if biome != "ridge" else 0.027
-	var h := noise.get_noise_2d(x + global_position.x, z + global_position.z) * terrain_amplitude
-	if biome == "floodplain":
-		h *= 0.42
-	elif biome == "farmland":
-		h *= 0.34
-	return h
+	return _height_at(x, z)
+
+
+## One shared height function keeps terrain vertices and placed props on the same surface.
+func _height_at(local_x: float, local_z: float) -> float:
+	var world_x := local_x + global_position.x
+	var world_z := local_z + global_position.z
+	var broad := _terrain_noise.get_noise_2d(world_x, world_z)
+	var detail := _terrain_noise.get_noise_2d(world_x * 2.7, world_z * 2.7) * 0.22
+	var height := (broad + detail) * terrain_amplitude
+	match biome:
+		"floodplain":
+			height *= 0.42
+		"quarry":
+			height -= absf(local_x) * 0.018
+		"farmland":
+			height *= 0.34
+		"ridge":
+			height += absf(broad) * terrain_amplitude * 0.55
+	return height
 
 func _add_tree(pos: Vector3, scale_value: float) -> void:
 	var root := Node3D.new()
