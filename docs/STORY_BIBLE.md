@@ -285,10 +285,10 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Characters:** Mother; exact puppy/family presence at this point **UNRECOVERED**.
 - **Location:** Approaching the original environment, using familiar landmarks from the opening.
 - **Before:** Mother's dangerous journey.
-- **During:** Player recognises familiar surroundings; emotional progression toward hope and the desire to return to her puppies.
-- **After:** Gang appears again and mother is captured.
-- **Player control:** Mother.
-- **Reveals:** She is getting closer to home.
+- **During:** Player recognises familiar surroundings; emotional progression toward hope and the desire to return to her puppies. As the mother approaches the reunion point, she and all four puppies see one another again. The puppies recognise her and move toward her; she sees them too.
+- **After:** As she gets close to them, the gang captures her. One puppy follows the mother as she is taken; the camera moves to that puppy.
+- **Player control:** Mother until the capture; then the witnessing/following puppy becomes the playable character.
+- **Reveals:** She has reached the puppies and they recognise one another, but the reunion is interrupted by the capture.
 - **Must remain hidden:** Exact capture details and final fate.
 - **Animation/assets:** Recognition, hope, exhaustion and return movement; opening landmarks.
 - **Audio:** Familiar environmental motifs and emotional music; exact cues **UNRECOVERED**.
@@ -298,8 +298,9 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Story position:** After TP-019; before the puppy chapter.
 - **Characters:** Mother and gang; a puppy witnesses the event.
 - **Location:** Exact capture location **UNRECOVERED**.
-- **During:** Gang appears again and captures the mother. Preserve the original capture event and its story position. Use cinematic storytelling, character reactions, sound and camera direction; avoid graphic depiction.
-- **After:** One puppy witnesses the capture; the player transitions to that puppy.
+- **Before:** Mother and all four puppies have seen and recognised one another at the reunion point.
+- **During:** As the mother gets close to the puppies, the gang captures her. Preserve the original capture event and its story position. Use cinematic storytelling, character reactions, sound and camera direction; avoid graphic depiction.
+- **After:** One puppy follows the mother as she is taken. The camera moves to that puppy, establishing the next playable viewpoint.
 - **Player control:** Mother up to the capture; exact moment control is removed **UNRECOVERED**.
 - **Reveals:** Mother has been captured.
 - **Must remain hidden:** The final tragic outcome is not fully revealed here.
@@ -311,7 +312,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Story position:** Immediately after/during TP-020.
 - **Characters:** The witnessing puppy and mother; gang presence as required by capture scene.
 - **Location:** Same capture area unless original scene specifies a cut/transition; exact staging **UNRECOVERED**.
-- **During:** The puppy witnesses the mother's capture. Player genuinely stops controlling the mother and starts controlling a puppy.
+- **During:** One puppy follows the mother while she is being taken. The camera transitions to that puppy; player genuinely stops controlling the mother and starts controlling the witnessing/following puppy.
 - **After:** Puppy begins searching for mother.
 - **Player control:** Switch from mother controller/camera to a separate puppy controller/camera.
 - **Reveals:** Which puppy takes over is a key story fact but its identity is **UNRECOVERED**.
@@ -409,7 +410,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 9. Wooden bridge is inside the cave.
 10. Mother is playable in the first major chapter.
 11. Gang captures mother after her return toward familiar surroundings.
-12. A puppy witnesses capture and becomes the playable protagonist.
+12. The mother and all four puppies see and recognise one another again as she returns; before the reunion can complete, the gang captures her. One puppy follows her as she is taken; the camera moves to that puppy and control switches to it.
 13. Rose is complete at puppy-chapter start; no petals fall during mother's chapter.
 14. Final petal falls before puppy reaches mother.
 15. Puppy arrives too late; do not create a successful rescue ending.
