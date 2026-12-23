@@ -17,6 +17,12 @@ var _flower_asset: Node3D
 var _final_reveal_controller: Node
 var _character_switcher: Node
 var _cinematic_director: Node
+var _father: CharacterBody3D
+var _opening_elapsed := 0.0
+var _father_departure_started := false
+@export_range(15.0, 300.0, 1.0) var father_departure_minimum_opening_seconds := 75.0
+@export_range(5.0, 50.0, 1.0) var father_departure_observation_radius := 26.0
+const FATHER_DEPARTURE_DESTINATION := Vector3(-5.0, 1.1, -31.0)
 
 func _ready() -> void:
 	rng.randomize()
@@ -31,6 +37,7 @@ func _ready() -> void:
 	# The cave and tornado are streamed at their approved later locations, not beside the opening river.
 	_spawn_player()
 	_spawn_companion()
+	_spawn_father()
 	_spawn_flower()
 	_setup_final_reveal_controller()
 	_setup_character_switcher()
@@ -44,27 +51,30 @@ func _ready() -> void:
 	if GameManager.story_phase >= GameManager.StoryPhase.PUPPY_JOURNEY:
 		_begin_puppy_journey()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var mother := get_tree().get_first_node_in_group("player") as Node3D
 	if not is_instance_valid(mother):
 		return
 
 	var distance_from_home := mother.global_position.distance_to(FAMILY_HOME_POSITION)
 
-	# The opening transitions are driven by the mother's actual exploration.
-	# These are progression gates, not fabricated father/capture cutscenes:
-	# the authored father actor and departure animation remain separate work.
+	# Let the player experience the family opening before the father leaves.
+	# The father then walks out through the forest; the missing/search phases
+	# advance only after this authored actor has completed that departure.
 	if GameManager.story_phase == GameManager.StoryPhase.FAMILY_OPENING:
-		if distance_from_home >= FAMILY_DEPARTURE_DISTANCE:
-			if GameManager.advance_story_phase(GameManager.StoryPhase.FATHER_MISSING):
-				GameManager.set_message("The father has not returned. Something is wrong.")
-			return
+		_opening_elapsed += delta
+		if not _father_departure_started and _opening_elapsed >= father_departure_minimum_opening_seconds:
+			if distance_from_home <= father_departure_observation_radius and is_instance_valid(_father):
+				if _father.has_method("begin_departure") and _father.begin_departure(FATHER_DEPARTURE_DESTINATION):
+					_father_departure_started = true
+					GameManager.set_message("The father is leaving to search for food for his family.")
+		return
 
 	if GameManager.story_phase == GameManager.StoryPhase.FATHER_MISSING:
-		# Continuing beyond the opening woodland begins the mother's search.
+		# Following farther into the forest begins the mother's search.
 		if distance_from_home >= FAMILY_DEPARTURE_DISTANCE * 1.75:
 			if GameManager.advance_story_phase(GameManager.StoryPhase.MOTHER_SEARCH):
-				GameManager.set_message("The mother begins searching beyond the family home.")
+				GameManager.set_message("The father has not returned. The mother begins searching.")
 			return
 
 	if _family_puppies_revealed or GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
@@ -336,6 +346,46 @@ func _spawn_companion() -> void:
 	for i in range(puppy_offsets.size()):
 		_spawn_puppy(mother, i + 1, puppy_offsets[i])
 
+## Spawn a separate father actor. The supplied dog model is reused as the
+## visual base, with a warm sable tint so he is distinguishable from the white
+## mother. The tint/blockout remains provisional until the final father rig is
+## imported and approved.
+func _spawn_father() -> void:
+	_father = CharacterBody3D.new()
+	_father.name = "FatherDog"
+	_father.add_to_group("wind_reactive")
+	_add_dog_collision(_father, 0.34, 0.92)
+	_add_dog_model_or_fallback(_father, Color(0.34, 0.23, 0.16), 1.0)
+	_apply_father_visual_identity(_father)
+	_father.set_script(load("res://scripts/father_dog.gd"))
+	_father.position = Vector3(-2.0, 1.1, 6.4)
+	add_child(_father)
+	_father_departure_started = GameManager.story_phase >= GameManager.StoryPhase.FATHER_MISSING
+	if _father_departure_started:
+		_father.visible = false
+		_father.collision_layer = 0
+		_father.collision_mask = 0
+	else:
+		_father.departure_completed.connect(_on_father_departure_completed)
+
+func _apply_father_visual_identity(actor: Node) -> void:
+	var sable_overlay := StandardMaterial3D.new()
+	sable_overlay.albedo_color = Color(0.48, 0.31, 0.19, 0.30)
+	sable_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sable_overlay.roughness = 0.92
+	_apply_material_overlay_recursive(actor, sable_overlay)
+
+func _apply_material_overlay_recursive(node: Node, overlay: Material) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).material_overlay = overlay
+	for child in node.get_children():
+		_apply_material_overlay_recursive(child, overlay)
+
+func _on_father_departure_completed() -> void:
+	if GameManager.story_phase != GameManager.StoryPhase.FAMILY_OPENING:
+		return
+	if GameManager.advance_story_phase(GameManager.StoryPhase.FATHER_MISSING):
+		GameManager.set_message("The father has left to find food, but he does not return.")
 func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: Vector3) -> void:
 	var puppy := CharacterBody3D.new()
 	puppy.name = "Puppy_%02d" % puppy_number
