@@ -16,7 +16,7 @@ enum StoryPhase {
 }
 
 const SAVE_PATH := "user://the_last_petal_save.cfg"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 var story_phase: int = StoryPhase.FAMILY_OPENING
 var flower_progress: int = 0
 var story_flags: Dictionary = {
