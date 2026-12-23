@@ -28,7 +28,17 @@ func _exit_tree() -> void:
 		GameManager.flower_progress_changed.disconnect(_on_flower_progress_changed)
 
 func _build_petals() -> void:
-	var bloom := get_node_or_null("Bloom") as Node3D
+	# Prefer the twelve authored Blender petal meshes when they are clearly named.
+	# This lets the real flower model drive the fall animation instead of layering
+	# a second procedural flower over it.
+	var authored_petals: Array[Node3D] = []
+	_collect_authored_petals(self, authored_petals)
+	if authored_petals.size() == petal_count:
+		authored_petals.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.name.naturalcasecmp_to(b.name) < 0)
+		_petal_pivots = authored_petals
+		return
+
+	var bloom := _find_bloom_node(self)
 	var bloom_position := bloom.position if is_instance_valid(bloom) else Vector3(0.0, 0.76, 0.0)
 	for index in range(petal_count):
 		var pivot := Node3D.new()
@@ -52,6 +62,21 @@ func _build_petals() -> void:
 		petal.material_override = material
 		pivot.add_child(petal)
 		_petal_pivots.append(pivot)
+
+func _collect_authored_petals(parent: Node, found: Array[Node3D]) -> void:
+	for child in parent.get_children():
+		if child is MeshInstance3D and child.name.to_lower().contains("petal"):
+			found.append(child as Node3D)
+		_collect_authored_petals(child, found)
+
+func _find_bloom_node(parent: Node) -> Node3D:
+	for child in parent.get_children():
+		if child.name.to_lower() == "bloom" and child is Node3D:
+			return child as Node3D
+		var nested := _find_bloom_node(child)
+		if is_instance_valid(nested):
+			return nested
+	return null
 
 func _on_flower_progress_changed(progress: int) -> void:
 	_apply_saved_progress(progress)
