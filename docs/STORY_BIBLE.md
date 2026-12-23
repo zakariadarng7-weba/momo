@@ -194,7 +194,7 @@ These are separate story elements and must not be merged into a generic NPC or g
 
 ### ACT III — Mother's dangerous journey (partial chronology confirmed)
 
-The dangerous journey includes hostile encounters, difficult terrain, flood, cave and the wooden bridge inside the cave, then tornado. The broad order **flood → cave/bridge → tornado** is now confirmed by the user's explicit route direction. The flood carries the mother away from her puppies; she wakes elsewhere and continues trying to return. The cave is placed after a broad post-flood traversal and before the tornado, with another broad exterior traversal after the cave. This is an approved level-layout decision; exact dialogue, geography of unrelated encounters and choreography remain **UNRECOVERED**. Do not compress these stages into back-to-back hazards.
+The dangerous journey includes hostile encounters, difficult terrain, flood, cave and the wooden bridge inside the cave, then tornado. The broad order **flood → cave/bridge → tornado** is confirmed. The four puppies remain at the original family location from the moment the mother leaves to search for the father; they do not accompany her through the journey. The mother faces the flood alone and wakes elsewhere. There is no flood separation event or post-flood puppy reunion. The puppies reappear only as she approaches their original location near the end; the gang captures her before she can reach them. The cave is placed after a broad post-flood traversal and before the tornado, with another broad exterior traversal after the cave. Exact dialogue, geography of unrelated encounters and choreography remain **UNRECOVERED**. Do not compress these stages into back-to-back hazards.
 
 #### TP-012 — Human encounters
 - **Story position:** During the mother's dangerous journey; exact order **UNRECOVERED**.
@@ -234,8 +234,8 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Story position:** During the mother's dangerous journey, before the cave/bridge and tornado. A substantial open traversal follows the flood before the cave; the exact placement of unrelated encounters remains **UNRECOVERED**.
 - **Characters:** Mother; other characters **UNRECOVERED**.
 - **Location:** Flooded river/path area; exact geography **UNRECOVERED**.
-- **During:** Rising water, moving currents, floating branches/debris, splashes, foam, reflections, dynamic lighting and water sounds. Player controls the mother through obstacles and navigation challenges; she can swim when necessary. The flood current carries her away and separates her from the four puppies; the puppies do not travel with her.
-- **After:** The mother wakes in another place and continues trying to return to her puppies. She crosses a broad stretch of terrain before reaching the cave; the cave and its internal bridge occur before the later tornado. Exact wake-up choreography and unrelated encounter placement remain **UNRECOVERED**.
+- **During:** Rising water, moving currents, floating branches/debris, splashes, foam, reflections, dynamic lighting and water sounds. Player controls the mother alone through obstacles and navigation challenges; she can swim when necessary. The flood current carries the mother alone to an unfamiliar location. All four puppies remain at the original family home; none are present in the flood area.
+- **After:** The mother wakes in another place and continues her journey alone. All four puppies remain at the original family home throughout this period; they are not reunited with her after the flood. She crosses a broad stretch of terrain before reaching the cave; the cave and its internal bridge occur before the later tornado. Exact wake-up choreography and unrelated encounter placement remain **UNRECOVERED**.
 - **Player control:** Mother; this is playable, not a static cinematic.
 - **Reveals/hidden:** No specific mystery reveal assigned by available sources.
 - **Animation/assets:** Swimming, water reactions, splashes and water-responsive environment.
@@ -298,9 +298,9 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Story position:** After TP-019; before the puppy chapter.
 - **Characters:** Mother and gang; a puppy witnesses the event.
 - **Location:** Exact capture location **UNRECOVERED**.
-- **Before:** Mother and all four puppies have seen and recognised one another at the reunion point.
+- **Before:** The mother has approached the original family location and the four puppies have become visible again. The gang captures her before the reunion can complete.
 - **During:** As the mother gets close to the puppies, the gang captures her. Preserve the original capture event and its story position. Use cinematic storytelling, character reactions, sound and camera direction; avoid graphic depiction.
-- **After:** One puppy follows the mother as she is taken. The camera moves to that puppy, establishing the next playable viewpoint.
+- **After:** One puppy that witnessed the capture becomes the next playable viewpoint after the capture cinematic.
 - **Player control:** Mother up to the capture; exact moment control is removed **UNRECOVERED**.
 - **Reveals:** Mother has been captured.
 - **Must remain hidden:** The final tragic outcome is not fully revealed here.
@@ -312,7 +312,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Story position:** Immediately after/during TP-020.
 - **Characters:** The witnessing puppy and mother; gang presence as required by capture scene.
 - **Location:** Same capture area unless original scene specifies a cut/transition; exact staging **UNRECOVERED**.
-- **During:** One puppy follows the mother while she is being taken. The camera transitions to that puppy; player genuinely stops controlling the mother and starts controlling the witnessing/following puppy.
+- **During:** After the capture has completed, the camera transitions to the witnessing puppy; player genuinely stops controlling the mother and starts controlling that puppy. The puppy begins its own search journey from its established position.
 - **After:** Puppy begins searching for mother.
 - **Player control:** Switch from mother controller/camera to a separate puppy controller/camera.
 - **Reveals:** Which puppy takes over is a key story fact but its identity is **UNRECOVERED**.
@@ -406,11 +406,11 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 5. The peaceful family opening comes before disaster/search.
 6. Farmer/chicken chase remains a playable original scene.
 7. Park visitor, truck and gang remain distinct story elements; do not merge them.
-8. Flood, cave escape and tornado are playable events in this order: flood → broad post-flood traversal → cave/bridge → broad exterior traversal → tornado. The flood separates the mother from her puppies; the player survives the natural tornado and does not stop it.
+8. Flood, cave escape and tornado are playable events in this order: flood → broad post-flood traversal → cave/bridge → broad exterior traversal → tornado. The mother faces the flood alone while all four puppies stay at the original family home; the player survives the natural tornado and does not stop it.
 9. Wooden bridge is inside the cave.
 10. Mother is playable in the first major chapter.
 11. Gang captures mother after her return toward familiar surroundings.
-12. The mother and all four puppies see and recognise one another again as she returns; before the reunion can complete, the gang captures her. One puppy follows her as she is taken; the camera moves to that puppy and control switches to it.
+12. The puppies reappear as the mother approaches their original home near the end of her return. The gang captures her before she can reach them. One puppy witnesses the capture from a nearby hiding place; after the capture cinematic, control switches to that puppy.
 13. Rose is complete at puppy-chapter start; no petals fall during mother's chapter.
 14. Final petal falls before puppy reaches mother.
 15. Puppy arrives too late; do not create a successful rescue ending.
