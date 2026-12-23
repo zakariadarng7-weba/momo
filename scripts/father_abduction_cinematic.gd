@@ -9,6 +9,8 @@ func play_abduction(father: CharacterBody3D) -> void:
 	var root := get_tree().current_scene
 	if not is_instance_valid(root): _running = false; return
 	var old_camera := get_viewport().get_camera_3d()
+	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
+	_set_mother_control(mother, false)
 	var stage := Node3D.new()
 	stage.name = "FatherAbductionStage"
 	root.add_child(stage)
@@ -32,6 +34,16 @@ func play_abduction(father: CharacterBody3D) -> void:
 	var approach := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	approach.tween_property(vehicle, "global_position", father.global_position + Vector3(0, 0, -6), 2.8)
 	await approach.finished
+	# The doors open only after the vehicle has fully stopped beside the father.
+	var left_door := vehicle.get_node_or_null("LeftDoor") as Node3D
+	var right_door := vehicle.get_node_or_null("RightDoor") as Node3D
+	if is_instance_valid(left_door) and is_instance_valid(right_door):
+		var doors := create_tween().set_parallel(true)
+		doors.set_trans(Tween.TRANS_CUBIC)
+		doors.set_ease(Tween.EASE_OUT)
+		doors.tween_property(left_door, "rotation:y", -1.05, 0.55)
+		doors.tween_property(right_door, "rotation:y", 1.05, 0.55)
+		await doors.finished
 	if not is_instance_valid(father): _finish(stage, old_camera); return
 	camera.global_position = father.global_position + Vector3(4.2, 2.0, 5.4)
 	camera.look_at(father.global_position + Vector3(0, 0.5, -1.0))
@@ -66,9 +78,17 @@ func play_abduction(father: CharacterBody3D) -> void:
 	_finish(stage, old_camera)
 
 func _finish(stage: Node3D, old_camera: Camera3D) -> void:
-	if is_instance_valid(old_camera): old_camera.current = true
-	if is_instance_valid(stage): stage.queue_free()
+	if is_instance_valid(old_camera):
+		old_camera.current = true
+	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
+	_set_mother_control(mother, true)
+	if is_instance_valid(stage):
+		stage.queue_free()
 	_running = false
+
+func _set_mother_control(mother: CharacterBody3D, enabled: bool) -> void:
+	if is_instance_valid(mother) and mother.has_method("set_control_enabled"):
+		mother.call("set_control_enabled", enabled)
 
 func _make_vehicle() -> Node3D:
 	var car := Node3D.new()
@@ -90,6 +110,19 @@ func _make_vehicle() -> Node3D:
 	cabin.position = Vector3(0, 2.0, -0.35)
 	cabin.material_override = paint
 	car.add_child(cabin)
+	# Hinged side doors are readable silhouettes in the wide vehicle shot.
+	for side in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.name = "LeftDoor" if side < 0.0 else "RightDoor"
+		hinge.position = Vector3(side * 1.48, 1.55, 0.25)
+		car.add_child(hinge)
+		var panel := MeshInstance3D.new()
+		var panel_mesh := BoxMesh.new()
+		panel_mesh.size = Vector3(0.08, 1.15, 1.55)
+		panel.mesh = panel_mesh
+		panel.position = Vector3(side * 0.36, 0.0, 0.72)
+		panel.material_override = paint
+		hinge.add_child(panel)
 	for x in [-1.62, 1.62]:
 		for z in [-1.95, 1.95]:
 			var wheel := MeshInstance3D.new()
@@ -101,6 +134,16 @@ func _make_vehicle() -> Node3D:
 			wheel.rotation.z = PI * 0.5
 			wheel.position = Vector3(x, 0.52, z)
 			car.add_child(wheel)
+	# Dim, warm headlamps give the approach a visible focal point in the forest.
+	for side in [-1.0, 1.0]:
+		var lamp := SpotLight3D.new()
+		lamp.light_color = Color(1.0, 0.82, 0.58)
+		lamp.light_energy = 1.5
+		lamp.spot_range = 19.0
+		lamp.spot_angle = 28.0
+		lamp.position = Vector3(side * 1.0, 1.25, -3.12)
+		lamp.rotation.y = PI
+		car.add_child(lamp)
 	return car
 
 func _make_intruder(index: int) -> Node3D:
