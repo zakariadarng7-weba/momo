@@ -47,7 +47,7 @@
 
 | System | Status | Required completion |
 |---|---|---|
-| Family opening | Partial — puppy AI prototype expanded | Four separate puppy actors now have autonomous follow/explore/rest/play states, per-instance timing, a bounded wander radius, pack separation, wind response and mother catch-up. This remains direct-steering blockout AI: no NavigationAgent/pathfinding, authored individual personalities, rigged puppy animation, father AI, family intro or runtime verification yet. |
+| Family opening | Partial — puppy AI prototype expanded | Four separate puppy actors now have autonomous follow/explore/rest/play states, per-instance timing, a bounded wander radius, pack separation, wind response and mother catch-up. The procedural blockout gait also has subtle idle breathing, head attention shifts, tail movement and ear motion. This remains direct-steering blockout AI: no NavigationAgent/pathfinding, authored individual personalities, rigged puppy animation, father actor/AI, family intro or runtime verification yet. |
 | Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
 | Search for father | Missing in current GitHub branch | Reusable `ScentMarker` scene/script supports timed in-world reveal, authored clue hints, a pulsing ring and a short fade-out. The player can sniff for the nearest authored marker and receive a relative direction/distance. No father-search markers, branch choices or story clue sequence have been placed; add them only from confirmed chronology. |
 | Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
