@@ -21,12 +21,14 @@ var _stone_timer := 0.0
 var _model: Node3D
 var _state := "patrol"
 var _capture_completed := false
+var _human_ai: Node
 
 func _ready() -> void:
 	add_to_group("human_encounter")
 	home_position = global_position
 	_build_placeholder()
 	_choose_patrol_target()
+	_setup_human_ai()
 
 func _build_placeholder() -> void:
 	var collision := CollisionShape3D.new()
@@ -78,10 +80,6 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_stone_timer = maxf(0.0, _stone_timer - delta)
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if profile == Profile.HOSTILE and _state != "chase" and is_instance_valid(player):
-		if global_position.distance_to(player.global_position) <= notice_radius:
-			activate_hostility(player)
 	var desired := Vector3.ZERO
 	var speed := walk_speed
 	if _state == "chase":
@@ -109,6 +107,24 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if desired.length_squared() > 0.01:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(desired.x, desired.z), 8.0 * delta)
+
+func _setup_human_ai() -> void:
+	if profile != Profile.HOSTILE:
+		return
+	_human_ai = Node.new()
+	_human_ai.name = "HumanAI"
+	_human_ai.set_script(load("res://scripts/human_ai.gd"))
+	_human_ai.set("detection_radius", notice_radius)
+	_human_ai.set("actor_group", "player")
+	_human_ai.set("collision_mask", 1)
+	_human_ai.connect("target_detected", _on_target_detected)
+	add_child(_human_ai)
+
+
+func _on_target_detected(who: Node3D) -> void:
+	if profile == Profile.HOSTILE and _state != "chase":
+		activate_hostility(who)
+
 
 func interact(_actor: Node3D) -> void:
 	match profile:
