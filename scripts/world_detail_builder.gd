@@ -102,7 +102,7 @@ func _build_house(parent: Node3D, origin: Vector3, index: int, wall_mat: Materia
 	house.add_child(door)
 	# Furniture and warm interior lighting give each house a usable interior footprint.
 	_box(house, Vector3(-1.35, 0.42, 0.95), Vector3(1.45, 0.55, 1.9), wood_mat, true)
-	_box(house, Vector3(-1.35, 0.73, 0.95), Vector3(1.35, 0.12, 1.75), plaster_b, false)
+	_box(house, Vector3(-1.35, 0.73, 0.95), Vector3(1.35, 0.12, 1.75), wall_mat, false)
 	_box(house, Vector3(1.1, 0.68, 0.65), Vector3(1.1, 0.12, 0.85), wood_mat, true)
 	for leg_x in [-0.42, 0.42]:
 		for leg_z in [-0.3, 0.3]:
