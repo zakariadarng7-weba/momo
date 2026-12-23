@@ -45,12 +45,30 @@ func _ready() -> void:
 		_begin_puppy_journey()
 
 func _process(_delta: float) -> void:
-	if _family_puppies_revealed or GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
-		return
 	var mother := get_tree().get_first_node_in_group("player") as Node3D
 	if not is_instance_valid(mother):
 		return
+
 	var distance_from_home := mother.global_position.distance_to(FAMILY_HOME_POSITION)
+
+	# The opening transitions are driven by the mother's actual exploration.
+	# These are progression gates, not fabricated father/capture cutscenes:
+	# the authored father actor and departure animation remain separate work.
+	if GameManager.story_phase == GameManager.StoryPhase.FAMILY_OPENING:
+		if distance_from_home >= FAMILY_DEPARTURE_DISTANCE:
+			if GameManager.advance_story_phase(GameManager.StoryPhase.FATHER_MISSING):
+				GameManager.set_message("The father has not returned. Something is wrong.")
+			return
+
+	if GameManager.story_phase == GameManager.StoryPhase.FATHER_MISSING:
+		# Continuing beyond the opening woodland begins the mother's search.
+		if distance_from_home >= FAMILY_DEPARTURE_DISTANCE * 1.75:
+			if GameManager.advance_story_phase(GameManager.StoryPhase.MOTHER_SEARCH):
+				GameManager.set_message("The mother begins searching beyond the family home.")
+			return
+
+	if _family_puppies_revealed or GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
+		return
 	if not _mother_has_left_family_home and distance_from_home >= FAMILY_DEPARTURE_DISTANCE:
 		_mother_has_left_family_home = true
 	if _mother_has_left_family_home and distance_from_home <= FAMILY_RETURN_VISIBILITY_DISTANCE:
