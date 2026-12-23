@@ -34,7 +34,11 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Entering a region records a visit flag in the save and displays its short environmental-story introduction.
 - These regions currently use procedural placeholder geometry and a shared ground footprint. They are not final sculpted terrain, streamed world chunks, finished interiors, or AAA art. Runtime performance and collision still require Godot testing.
 
-## Pack behavior status\nThe prologue now makes the mother dog the playable protagonist and spawns four puppy followers. Until the original dog Blender file is visually inspected and its breed/rig are verified, the mother and puppies use a clearly temporary procedural dog silhouette with a speed-driven gait. Puppy movement has formation offsets and basic separation; it is not yet navigation-based AI, a professional rig, or individual personality behaviour.\n\n## Asset integration status
+## Pack behavior status
+
+The prologue now makes the mother dog the playable protagonist and spawns four puppy followers. Until the original dog Blender file is visually inspected and its breed/rig are verified, the mother and puppies use a clearly temporary procedural dog silhouette with a speed-driven gait. Puppy movement has formation offsets and basic separation; it is not yet navigation-based AI, a professional rig, or individual personality behaviour.
+
+## Asset integration status
 Original dog, tree, world and flower Blender files and all ZIP archives remain preserved. The tree/world/flower import paths remain conditional on Godot's Blender importer; the dog file is intentionally not used for the playable mother until its visual design and rig are verified. ZIP archives still need selective extraction, optimization, rigging/animation review, licence checks, and export to GLB.
 
 ## Remaining production work
