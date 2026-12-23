@@ -169,6 +169,8 @@ func _spawn_river_and_bridge() -> void:
 	river.position = Vector3(0, 0.08, -33)
 	river.set_script(load("res://scripts/flood_controller.gd"))
 	add_child(river)
+	if GameManager.last_checkpoint in ["flooded_crossing", "cave_entrance", "storm_front"]:
+		river.start_flood()
 	for i in range(4):
 		var log := MeshInstance3D.new()
 		log.name = "DriftingLog_%02d" % i
@@ -226,6 +228,8 @@ func _spawn_distant_storm() -> void:
 	storm_node.position = Vector3(25, 0, -100)
 	storm_node.set_script(load("res://scripts/storm_controller.gd"))
 	add_child(storm_node)
+	if GameManager.last_checkpoint == "storm_front":
+		storm_node.start_storm()
 
 func _spawn_player() -> void:
 	# The mother dog is the playable protagonist; the camera follows her rather than a human placeholder.
