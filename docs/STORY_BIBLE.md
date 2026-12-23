@@ -392,7 +392,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - Exact adjacency of farm, park, truck, gang locations, river crossing, storm area and cave.
 - Whether any locations are revisited.
 - Exact location of the final rose relative to the family area/capture site.
-- The flood-before-tornado order is confirmed. The exact placement of the cave and its bridge relative to those events remains **UNRECOVERED**.
+- The approved major-event order is flood → broad recovery traverse → cave/bridge → broad exterior traverse → tornado. Exact landmarks and the placement of unrelated encounters remain **UNRECOVERED**.
 
 **Implementation rule:** A connected world is required, but the route must not be locked to the current procedural region names/layout until the original geography is recovered.
 
