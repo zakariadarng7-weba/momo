@@ -96,7 +96,7 @@ func _update_visual_facing(delta: float) -> void:
 	var horizontal_velocity := Vector2(velocity.x, velocity.z)
 	if horizontal_velocity.length_squared() < 0.025:
 		return
-	var desired_yaw := atan2(-velocity.x, -velocity.z)
+	var desired_yaw := atan2(-velocity.x, -velocity.z) - rotation.y
 	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, desired_yaw, minf(9.0 * delta, 1.0))
 
 func _interact() -> void:
