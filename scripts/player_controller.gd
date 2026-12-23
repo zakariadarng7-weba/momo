@@ -29,6 +29,7 @@ var _external_wind_velocity := Vector3.ZERO
 var _wind_camera_shake := 0.0
 var stamina := 100.0
 var _interaction_controller: Node
+var _camera_controller: Node
 @onready var visual_root: Node3D = get_node_or_null("DogVisual")
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
+	_setup_camera_controller()
 	_setup_interaction_controller()
 	_create_stamina_hud()
 
@@ -43,6 +45,8 @@ func set_control_enabled(enabled: bool) -> void:
 	set_process(enabled)
 	set_physics_process(enabled)
 	set_process_unhandled_input(enabled)
+	if is_instance_valid(_camera_controller):
+		_camera_controller.set_active(enabled)
 	if is_instance_valid(camera) and not enabled:
 		camera.current = false
 	if enabled and is_instance_valid(camera):
@@ -61,10 +65,6 @@ func _process(delta: float) -> void:
 	_update_interaction_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and get_tree().paused == false and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		look_pitch = clampf(look_pitch - event.relative.y * mouse_sensitivity, -1.05, 0.65)
-		pivot.rotation.x = look_pitch
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		if is_instance_valid(controls_panel):
 			controls_panel.visible = not controls_panel.visible
@@ -191,6 +191,16 @@ func _update_visual_facing(delta: float) -> void:
 		return
 	var desired_yaw := atan2(-velocity.x, -velocity.z) - rotation.y
 	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, desired_yaw, minf(9.0 * delta, 1.0))
+
+func _setup_camera_controller() -> void:
+	_camera_controller = Node.new()
+	_camera_controller.name = "CameraController"
+	_camera_controller.set_script(load("res://scripts/camera_controller.gd"))
+	_camera_controller.set("actor", self)
+	_camera_controller.set("camera_pivot", pivot)
+	_camera_controller.set("mouse_sensitivity", mouse_sensitivity)
+	_camera_controller.set("look_pitch", look_pitch)
+	add_child(_camera_controller)
 
 func _setup_interaction_controller() -> void:
 	_interaction_controller = Node.new()
