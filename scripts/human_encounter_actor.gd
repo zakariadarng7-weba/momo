@@ -95,36 +95,37 @@ func _physics_process(delta: float) -> void:
 				_begin_search(_last_known_target_position)
 			else:
 				_last_known_target_position = target.global_position
-				var offset := target.global_position - global_position
-				offset.y = 0.0
-				var distance := offset.length()
-				if distance > stop_distance:
-					desired = offset.normalized()
+				var chase_offset := target.global_position - global_position
+				chase_offset.y = 0.0
+				var chase_distance := chase_offset.length()
+				if chase_distance > stop_distance:
+					desired = chase_offset.normalized()
 					speed = chase_speed
-				if distance <= stone_range and _stone_timer <= 0.0:
+				if chase_distance <= stone_range and _stone_timer <= 0.0:
 					_throw_warning_stone(target)
 		"search":
-			_search_timer -= delta
-			var search_offset := _search_waypoint - global_position
-			search_offset.y = 0.0
-			if search_offset.length() > 0.55:
-				desired = search_offset.normalized()
-				speed = investigate_speed
-			elif _search_timer > 0.0:
-				_model.rotation.y += _search_turn_direction * 0.85 * delta
-				if randf() < delta * 0.35:
-					_search_turn_direction *= -1.0
-					_choose_search_waypoint()
-			else:
+			_search_timer = maxf(0.0, _search_timer - delta)
+			if _search_timer <= 0.0:
 				_state = "patrol"
 				_choose_patrol_target()
+			else:
+				var search_offset := _search_waypoint - global_position
+				search_offset.y = 0.0
+				if search_offset.length() > 0.55:
+					desired = search_offset.normalized()
+					speed = investigate_speed
+				else:
+					_model.rotation.y += _search_turn_direction * 0.85 * delta
+					if randf() < delta * 0.35:
+						_search_turn_direction *= -1.0
+						_choose_search_waypoint()
 		"patrol":
-			var offset := patrol_target - global_position
-			offset.y = 0.0
-			if offset.length() < 0.65:
+			var patrol_offset := patrol_target - global_position
+			patrol_offset.y = 0.0
+			if patrol_offset.length() < 0.65:
 				_choose_patrol_target()
 			else:
-				desired = offset.normalized()
+				desired = patrol_offset.normalized()
 
 	velocity.x = move_toward(velocity.x, desired.x * speed, 8.0 * delta)
 	velocity.z = move_toward(velocity.z, desired.z * speed, 8.0 * delta)
@@ -168,7 +169,7 @@ func _on_puppy_lost(who: Node3D) -> void:
 
 func _begin_search(last_position: Vector3) -> void:
 	_last_known_target_position = last_position
-	_search_timer = search_duration
+	_search_timer = maxf(0.0, search_duration)
 	_search_turn_direction = -1.0 if randf() < 0.5 else 1.0
 	_state = "search"
 	_choose_search_waypoint()
