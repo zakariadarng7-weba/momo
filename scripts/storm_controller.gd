@@ -11,6 +11,7 @@ extends Node3D
 @export_range(0.0, 1.0, 0.05) var debris_spawn_strength := 0.7
 @export var active := false
 var elapsed := 0.0
+var storm_elapsed := 0.0
 var flash_time := 0.0
 var flash_light: OmniLight3D
 var funnel: Node3D
@@ -147,27 +148,41 @@ func _setup_physical_debris() -> void:
 		var mesh_instance := MeshInstance3D.new()
 		var collision := CollisionShape3D.new()
 		var size := Vector3(rng.randf_range(0.35, 1.25), rng.randf_range(0.12, 0.55), rng.randf_range(0.25, 1.1))
-		var mesh: Mesh
-		if i % 3 == 0:
-			mesh = BoxMesh.new()
-			(mesh as BoxMesh).size = size
-		elif i % 3 == 1:
-			mesh = BoxMesh.new()
-			(mesh as BoxMesh).size = size * Vector3(0.72, 1.0, 0.72)
+		if i % 4 == 0:
+			var plank_mesh := BoxMesh.new()
+			plank_mesh.size = size
+			mesh_instance.mesh = plank_mesh
+		elif i % 4 == 1:
+			var metal_mesh := BoxMesh.new()
+			metal_mesh.size = size * Vector3(0.72, 1.0, 0.72)
+			mesh_instance.mesh = metal_mesh
+		elif i % 4 == 2:
+			var rock_mesh := SphereMesh.new()
+			rock_mesh.radius = maxf(size.x, size.z) * 0.5
+			rock_mesh.height = size.y * 1.8
+			mesh_instance.mesh = rock_mesh
 		else:
-			mesh = SphereMesh.new()
-			(mesh as SphereMesh).radius = maxf(size.x, size.z) * 0.5
-			(mesh as SphereMesh).height = size.y * 1.8
-		mesh_instance.mesh = mesh
+			var log_mesh := CylinderMesh.new()
+			log_mesh.top_radius = size.x * 0.42
+			log_mesh.bottom_radius = size.x * 0.50
+			log_mesh.height = size.z
+			mesh_instance.mesh = log_mesh
+			mesh_instance.rotation.x = PI * 0.5
 		var material := StandardMaterial3D.new()
 		material.roughness = 0.94
-		material.albedo_color = Color(0.22, 0.16, 0.10) if i % 3 == 0 else (Color(0.28, 0.27, 0.24) if i % 3 == 1 else Color(0.20, 0.22, 0.23))
+		material.albedo_color = Color(0.22, 0.16, 0.10) if i % 4 == 0 else (Color(0.28, 0.27, 0.24) if i % 4 == 1 else (Color(0.20, 0.22, 0.23) if i % 4 == 2 else Color(0.16, 0.105, 0.07)))
 		mesh_instance.material_override = material
 		body.add_child(mesh_instance)
-		if i % 3 == 2:
+		if i % 4 == 2:
 			var sphere_shape := SphereShape3D.new()
 			sphere_shape.radius = maxf(size.x, size.z) * 0.48
 			collision.shape = sphere_shape
+		elif i % 4 == 3:
+			var log_shape := CylinderShape3D.new()
+			log_shape.radius = size.x * 0.48
+			log_shape.height = size.z
+			collision.shape = log_shape
+			collision.rotation.x = PI * 0.5
 		else:
 			var box_shape := BoxShape3D.new()
 			box_shape.size = size
@@ -181,7 +196,7 @@ func _setup_physical_debris() -> void:
 func _storm_ramp_factor() -> float:
 	if not active:
 		return 0.0
-	return clampf(elapsed / maxf(ramp_up_duration, 0.1), 0.0, 1.0)
+	return clampf(storm_elapsed / maxf(ramp_up_duration, 0.1), 0.0, 1.0)
 
 func _activate_physical_debris() -> void:
 	if _debris_activated:
@@ -228,7 +243,7 @@ func _apply_tornado_forces(delta: float) -> void:
 		var falloff := 1.0 - distance / wind_radius
 		var radial := -horizontal.normalized()
 		var tangent := Vector3(-radial.z, 0.0, radial.x)
-		var gust_phase := elapsed * gust_frequency + distance * 0.035
+		var gust_phase := storm_elapsed * gust_frequency + distance * 0.035
 		var gust_factor := 1.0 + sin(gust_phase) * gust_strength
 		var ramp := _storm_ramp_factor()
 		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff * gust_factor * ramp
@@ -244,6 +259,7 @@ func start_storm() -> void:
 		return
 	active = true
 	elapsed = 0.0
+	storm_elapsed = 0.0
 	flash_time = 0.0
 	_activate_physical_debris()
 	_set_storm_particles_active(true)
@@ -271,6 +287,7 @@ func _start_wind_audio() -> void:
 func stop_storm() -> void:
 	active = false
 	elapsed = 0.0
+	storm_elapsed = 0.0
 	flash_time = 0.0
 	_set_storm_particles_active(false)
 	if is_instance_valid(flash_light):
@@ -321,7 +338,7 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_rain_particles):
 			_rain_particles.speed_scale = lerpf(0.2, 1.0, ramp)
 		if is_instance_valid(_debris_particles):
-			var debris_angle := elapsed * wind_speed * 1.8
+			var debris_angle := storm_elapsed * wind_speed * 1.8
 			_debris_particles.direction = Vector3(cos(debris_angle), 0.16, sin(debris_angle))
 			_debris_particles.speed_scale = lerpf(0.2, 1.25, ramp)
 		if is_instance_valid(_wind_audio):
@@ -330,6 +347,7 @@ func _process(delta: float) -> void:
 		flash_light.light_energy = 0.0
 		return
 	elapsed += delta
+	storm_elapsed += delta
 	if flash_time > 0.0:
 		flash_time -= delta
 		flash_light.light_energy = 4.5 if flash_time > 0.08 else 0.0
