@@ -101,6 +101,7 @@ func _spawn_forest() -> void:
 			tree.rotation.y = rng.randf_range(0.0, TAU)
 			tree.scale = Vector3.ONE * scale_factor
 			add_child(tree)
+			_attach_wind_receiver(tree)
 		else:
 			_spawn_fallback_tree(pos, scale_factor, i)
 
@@ -151,6 +152,13 @@ func _spawn_fallback_tree(pos: Vector3, scale_factor: float, index: int) -> void
 	crown.position.y = 4.5
 	root.add_child(crown)
 	add_child(root)
+	_attach_wind_receiver(root)
+
+func _attach_wind_receiver(target: Node3D) -> void:
+	var receiver := Node3D.new()
+	receiver.name = "WindResponse"
+	receiver.set_script(load("res://scripts/wind_reactive_prop.gd"))
+	target.add_child(receiver)
 
 func _spawn_river_and_bridge() -> void:
 	var river := MeshInstance3D.new()
