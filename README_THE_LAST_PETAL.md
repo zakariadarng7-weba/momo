@@ -27,7 +27,7 @@ The gameplay HUD now includes a styled action bar with clickable **BARK**, **DRI
 
 ## Story phase handoff prototype
 
-When the saved story phase advances to `PUPPY_JOURNEY`, the current scene transfers player input and camera control from the mother to a configurable puppy (default: puppy 1). The remaining puppies retarget to follow the selected puppy. The handoff also records the flower-countdown start state at that moment; it does **not** yet run a timer or animate falling petals. This direct handoff and puppy controller are prototypes and have not been runtime-tested in Godot. The puppy choice is configurable until its canonical identity is confirmed from the complete story source.
+When the saved story phase advances to `PUPPY_JOURNEY`, the current scene transfers player input to a configurable puppy (default: puppy 1), then fades to black, activates the lower puppy camera, and fades back in. The remaining puppies retarget to follow the selected puppy. The flower-countdown start state is recorded only after the puppy camera becomes active; it does **not** yet run a wall-clock timer or determine the unconfirmed petal milestones. This handoff and puppy controller are source-integrated prototypes and have not been runtime-tested in Godot. The puppy choice is configurable until its canonical identity is confirmed from the complete story source.
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
