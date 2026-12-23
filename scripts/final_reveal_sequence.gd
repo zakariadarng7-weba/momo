@@ -400,14 +400,26 @@ func _turn_witness_eyes_red() -> void:
 		var source_material: Material = eye.material_override
 		if source_material == null and eye.mesh != null and eye.mesh.get_surface_count() > 0:
 			source_material = eye.mesh.surface_get_material(0)
+
+		# Imported Blender eyes are not guaranteed to use StandardMaterial3D.
+		# Preserve authored StandardMaterial settings when possible, but always
+		# provide a reliable red-eye material for ShaderMaterial/empty surfaces.
+		var red_material: StandardMaterial3D
+		var starting_color := Color(0.10, 0.035, 0.028, 1.0)
 		if source_material is StandardMaterial3D:
-			var red_material := source_material.duplicate() as StandardMaterial3D
-			eye.material_override = red_material
-			red_material.emission_enabled = true
-			red_material.emission = red_eye_color
-			red_material.emission_energy_multiplier = 0.0
-			tween.tween_property(red_material, "albedo_color", red_eye_color, eye_change_seconds)
-			tween.tween_property(red_material, "emission_energy_multiplier", 1.8, eye_change_seconds)
+			red_material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+			starting_color = red_material.albedo_color
+		else:
+			red_material = StandardMaterial3D.new()
+			red_material.roughness = 0.38
+			red_material.metallic = 0.0
+		red_material.albedo_color = starting_color
+		eye.material_override = red_material
+		red_material.emission_enabled = true
+		red_material.emission = red_eye_color
+		red_material.emission_energy_multiplier = 0.0
+		tween.tween_property(red_material, "albedo_color", red_eye_color, eye_change_seconds)
+		tween.tween_property(red_material, "emission_energy_multiplier", 1.8, eye_change_seconds)
 	await tween.finished
 
 func _collect_eye_meshes(parent: Node, found: Array[MeshInstance3D]) -> void:
