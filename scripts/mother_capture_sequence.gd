@@ -6,10 +6,18 @@ extends Node
 @export_range(1, 4, 1) var witnessing_puppy_number := 1
 
 var _capture_completed := false
+var _capture_in_progress := false
+var _cinematic_director: Node
+
+func _ready() -> void:
+	_cinematic_director = Node.new()
+	_cinematic_director.name = "CinematicDirector"
+	_cinematic_director.set_script(load("res://scripts/cinematic_director.gd"))
+	add_child(_cinematic_director)
 
 
 func complete_capture() -> void:
-	if _capture_completed:
+	if _capture_completed or _capture_in_progress:
 		return
 
 	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
@@ -38,13 +46,18 @@ func complete_capture() -> void:
 	if not is_instance_valid(witness):
 		push_warning("THE LAST PETAL: configured witness puppy was not found: " + selected_name)
 		return
-	# Advance the chapter first. The scene's phase handler switches the camera
-	# and player group synchronously; no character is stranded if that gate fails.
-	if not scene_root.begin_puppy_journey_after_capture(selected_number):
+	# Once restraint is complete, hold briefly on the witness puppy's reaction
+	# before the existing chapter handoff takes camera and player control.
+	_capture_in_progress = true
+	if is_instance_valid(_cinematic_director):
+		await _cinematic_director.play_environmental_beat(mother, witness.global_position, 1.1)
+	if not is_instance_valid(scene_root) or not scene_root.begin_puppy_journey_after_capture(selected_number):
+		_capture_in_progress = false
 		push_warning("THE LAST PETAL: puppy handoff was rejected; capture state was left unchanged.")
 		return
 
 	_capture_completed = true
+	_capture_in_progress = false
 	# The witness stays at its established family-home/hiding position. The
 	# other three siblings also remain at home; no puppy follows the captured mother.
 	for puppy in puppies:
