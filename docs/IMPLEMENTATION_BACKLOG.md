@@ -47,7 +47,7 @@
 
 | System | Status | Required completion |
 |---|---|---|
-| Family opening | Partial | Basic mother actions now exist as prototypes (bark, drink, play, sniff, sit); add authored mother/father/four puppy characters, independent puppy personalities, intro cinematic, contextual family reactions and verified scent/family gameplay. |
+| Family opening | Partial — puppy AI prototype expanded | Four separate puppy actors now have autonomous follow/explore/rest/play states, per-instance timing, a bounded wander radius, pack separation, wind response and mother catch-up. This remains direct-steering blockout AI: no NavigationAgent/pathfinding, authored individual personalities, rigged puppy animation, father AI, family intro or runtime verification yet. |
 | Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
 | Search for father | Missing in current GitHub branch | Reusable `ScentMarker` scene/script supports timed in-world reveal and authored clue hints, but no father-search markers, branch choices or story clue sequence have been placed. Add them only from confirmed chronology. |
 | Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
