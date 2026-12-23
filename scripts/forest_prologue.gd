@@ -20,22 +20,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_companion()
 	_spawn_flower()
-	_spawn_story_triggers()
 	_setup_hud()
-	_set_checkpoint_intro()
-
-func _set_checkpoint_intro() -> void:
-	match GameManager.last_checkpoint:
-		"forest_memory":
-			GameManager.set_message("The family memory stays behind you. Follow the tracks deeper into the forest.")
-		"flooded_crossing":
-			GameManager.set_message("The river has swallowed the old crossing. Find a safe way over.")
-		"cave_entrance":
-			GameManager.set_message("The tracks lead toward the cave. Something is waiting in the dark.")
-		"storm_front":
-			GameManager.set_message("The storm is closing in. Keep moving and stay with your companion.")
-		_:
-			GameManager.set_message("THE LAST PETAL — The forest is quiet. Find the path, and stay close to your companion.")
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -188,12 +173,6 @@ func _spawn_river_and_bridge() -> void:
 		log.position = Vector3(-38.0 + i * 23.0, 0.16, -2.5 + float(i % 2) * 4.5)
 		log.set_meta("drift_phase", float(i) * 1.7)
 		river.add_child(log)
-	for i in range(12):
-		_add_box(Vector3(0, 0.52, -38.0 + i * 0.9), Vector3(3.8, 0.32, 0.82), Color(0.22, 0.16, 0.105), "BridgePlank_%02d" % i, true)
-	for side in [-1.0, 1.0]:
-		_add_box(Vector3(side * 2.05, 1.05, -33), Vector3(0.18, 1.1, 10.8), Color(0.14, 0.12, 0.09), "BridgeRail", true)
-		for i in range(5):
-			_add_box(Vector3(side * 2.05, 0.4, -38 + i * 2.1), Vector3(0.22, 1.2, 0.22), Color(0.13, 0.105, 0.08), "BridgePost", true)
 
 func _spawn_cave() -> void:
 	var rock_material := StandardMaterial3D.new()
@@ -434,13 +413,6 @@ func _spawn_flower() -> void:
 	var flower := StaticBody3D.new()
 	flower.name = "FirstFlower"
 	flower.position = Vector3(2.6, 0.0, -5.0)
-	flower.set_script(load("res://scripts/flower_interactable.gd"))
-	var collision := CollisionShape3D.new()
-	var shape := SphereShape3D.new()
-	shape.radius = 0.85
-	collision.shape = shape
-	collision.position.y = 0.45
-	flower.add_child(collision)
 	var stem := MeshInstance3D.new()
 	var stem_mesh := CylinderMesh.new()
 	stem_mesh.top_radius = 0.025
@@ -466,37 +438,12 @@ func _spawn_flower() -> void:
 	bloom.material_override = petals
 	bloom.position.y = 0.76
 	flower.add_child(bloom)
-	var already_collected := bool(GameManager.story_flags.get("flower_found", false))
-	bloom.visible = not already_collected
-	flower.set("collected", already_collected)
 	add_child(flower)
-	if not already_collected:
-		var flower_asset := _instantiate_asset("res://flower/Untitled.blend")
-		if flower_asset:
-			flower_asset.position = Vector3(2.6, 0, -5)
-			flower_asset.scale = Vector3.ONE * 0.3
-			add_child(flower_asset)
-
-func _spawn_story_triggers() -> void:
-	_add_story_trigger(Vector3(0, 1.0, -15), Vector3(18, 3, 5), "A family once lived beyond this forest. One morning, the father never returned. The mother and four little ones are waiting.", "forest_memory")
-	_add_story_trigger(Vector3(0, 1.0, -29), Vector3(6, 4, 5), "The river has swallowed the old crossing. Find the narrow bridge. The storm is getting closer.", "flooded_crossing")
-	_add_story_trigger(Vector3(0, 1.0, -63), Vector3(12, 4, 8), "A cave. The tracks disappear inside. Something has been here before you.", "cave_entrance")
-	_add_story_trigger(Vector3(15, 1.0, -91), Vector3(14, 5, 12), "The sky tears open with lightning. Keep moving — the tornado is pulling the trees apart.", "storm_front")
-
-func _add_story_trigger(pos: Vector3, size: Vector3, line: String, checkpoint: String) -> void:
-	var trigger := Area3D.new()
-	trigger.position = pos
-	trigger.set_script(load("res://scripts/story_trigger.gd"))
-	trigger.message = line
-	trigger.checkpoint = checkpoint
-	trigger.collision_layer = 0
-	trigger.collision_mask = 1
-	var shape_node := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = size
-	shape_node.shape = shape
-	trigger.add_child(shape_node)
-	add_child(trigger)
+	var flower_asset := _instantiate_asset("res://flower/Untitled.blend")
+	if flower_asset:
+		flower_asset.position = Vector3(2.6, 0, -5)
+		flower_asset.scale = Vector3.ONE * 0.3
+		add_child(flower_asset)
 
 func _add_box(pos: Vector3, size: Vector3, tint: Color, node_name: String, solid: bool) -> void:
 	var root: Node3D
