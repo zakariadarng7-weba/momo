@@ -105,3 +105,5 @@ The flower has a configurable falling-petal visual controller. Petal progress is
 Godot runtime/import, animation, save/load and full-playthrough verification remain outstanding.
 
 The AudioDirector now crossfades forest birds and storm rain on separate audio players. This is an ambience foundation only; the full audio library still needs listening, classification, licence review, positional placement and story-specific mixing.
+
+The procedural dog placeholder has been improved with shoulder/hip pivot nodes for leg motion and stamina-driven fatigue posing. It remains a procedural blockout; a verified German Shepherd mesh, skeleton, skin weights, AnimationTree and production animation clips are still required.
