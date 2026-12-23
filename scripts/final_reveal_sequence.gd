@@ -162,8 +162,8 @@ func _build_cinematic_stage() -> void:
 	rim.spot_range = 18.0
 	rim.spot_angle = 58.0
 	rim.shadow_enabled = true
-	rim.global_position = origin + Vector3.UP * 4.5 - forward * 2.0
-	rim.look_at(origin + Vector3.UP * 0.7, Vector3.UP)
+	rim.global_position = origin + Vector3.UP * 4.5 + forward * 2.4
+	rim.look_at(puppy.global_position + Vector3.UP * 0.7, Vector3.UP)
 
 func _build_fade_layer() -> void:
 	_fade_layer = CanvasLayer.new()
