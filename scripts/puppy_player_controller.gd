@@ -48,6 +48,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _setup_camera_controller() -> void:
+	if not is_instance_valid(camera_pivot):
+		push_error("PuppyPlayerController requires a valid camera_pivot before camera setup.")
+		return
 	_camera_controller = Node.new()
 	_camera_controller.name = "CameraController"
 	_camera_controller.set_script(load("res://scripts/camera_controller.gd"))
