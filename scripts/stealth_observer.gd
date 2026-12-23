@@ -10,6 +10,11 @@ signal puppy_lost(puppy: Node3D)
 @export_range(10.0, 180.0, 1.0) var vision_angle_degrees := 90.0
 @export_range(0.1, 3.0, 0.05) var detection_seconds := 0.75
 @export_range(0.1, 3.0, 0.05) var forget_seconds := 1.1
+@export_range(1.0, 3.0, 0.05) var sneak_detection_multiplier := 1.7
+@export_range(1.0, 3.0, 0.05) var stationary_detection_multiplier := 1.35
+@export_range(0.3, 1.0, 0.05) var running_detection_multiplier := 0.65
+@export var running_speed_threshold := 4.0
+@export var walking_speed_threshold := 0.2
 @export var eye_height := 1.45
 @export var target_height := 0.38
 @export var require_line_of_sight := true
@@ -29,9 +34,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _can_see_target(observer, puppy):
 		_lost_progress = 0.0
-		var effective_time := detection_seconds
-		if puppy.is_in_group("puppy_sneaking"):
-			effective_time *= 1.65
+		var effective_time := _get_detection_time(puppy, observer)
 		_detection_progress += delta
 		if not _is_alerted and _detection_progress >= effective_time:
 			_is_alerted = true
@@ -40,6 +43,30 @@ func _physics_process(delta: float) -> void:
 			GameManager.set_message("Someone has spotted you. Find cover and stay out of sight.")
 	else:
 		_process_no_visual(delta)
+
+func _get_detection_time(puppy: Node3D, observer: Node3D) -> float:
+	var multiplier := 1.0
+	var horizontal_speed := 0.0
+	if puppy is CharacterBody3D:
+		var movement := (puppy as CharacterBody3D).velocity
+		movement.y = 0.0
+		horizontal_speed = movement.length()
+	if puppy.is_in_group("puppy_sneaking"):
+		multiplier *= sneak_detection_multiplier
+		if horizontal_speed <= walking_speed_threshold:
+			multiplier *= stationary_detection_multiplier
+	elif horizontal_speed <= walking_speed_threshold:
+		multiplier *= stationary_detection_multiplier
+	elif horizontal_speed >= running_speed_threshold:
+		multiplier *= running_detection_multiplier
+	elif horizontal_speed > walking_speed_threshold:
+		multiplier *= lerpf(1.0, running_detection_multiplier, clampf((horizontal_speed - walking_speed_threshold) / maxf(0.01, running_speed_threshold - walking_speed_threshold), 0.0, 1.0))
+	var range_limit := vision_range
+	if puppy.is_in_group("puppy_sneaking"):
+		range_limit *= 0.55
+	var distance := observer.global_position.distance_to(puppy.global_position)
+	var distance_factor := lerpf(0.65, 1.0, clampf(distance / maxf(range_limit, 0.01), 0.0, 1.0))
+	return maxf(0.12, detection_seconds * multiplier * distance_factor)
 
 func _process_no_visual(delta: float) -> void:
 	_detection_progress = maxf(0.0, _detection_progress - delta * 0.8)
