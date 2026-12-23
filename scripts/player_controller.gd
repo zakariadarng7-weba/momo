@@ -28,6 +28,7 @@ var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
 var _wind_camera_shake := 0.0
 var stamina := 100.0
+var _interaction_controller: Node
 @onready var visual_root: Node3D = get_node_or_null("DogVisual")
 
 func _ready() -> void:
@@ -35,6 +36,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
+	_setup_interaction_controller()
 	_create_stamina_hud()
 
 func set_control_enabled(enabled: bool) -> void:
@@ -190,20 +192,23 @@ func _update_visual_facing(delta: float) -> void:
 	var desired_yaw := atan2(-velocity.x, -velocity.z) - rotation.y
 	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, desired_yaw, minf(9.0 * delta, 1.0))
 
+func _setup_interaction_controller() -> void:
+	_interaction_controller = Node.new()
+	_interaction_controller.name = "InteractionController"
+	_interaction_controller.set_script(load("res://scripts/interaction_controller.gd"))
+	_interaction_controller.set("actor", self)
+	_interaction_controller.set("view_camera", camera)
+	add_child(_interaction_controller)
+
 func _get_interaction_target() -> Node:
-	var from := camera.global_position
-	var to := from + -camera.global_transform.basis.z * 3.2
-	var query := PhysicsRayQueryParameters3D.create(from, to)
-	query.exclude = [self]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit and hit.collider is Node and hit.collider.has_method("interact"):
-		return hit.collider as Node
+	if is_instance_valid(_interaction_controller) and _interaction_controller.has_method("get_target"):
+		return _interaction_controller.get_target() as Node
 	return null
 
 func _interact() -> void:
 	var target := _get_interaction_target()
-	if is_instance_valid(target):
-		target.interact(self)
+	if is_instance_valid(_interaction_controller) and _interaction_controller.has_method("interact_with"):
+		_interaction_controller.interact_with(target)
 
 func _update_interaction_prompt() -> void:
 	if not is_instance_valid(interaction_prompt):
@@ -212,8 +217,8 @@ func _update_interaction_prompt() -> void:
 	interaction_prompt.visible = is_instance_valid(target)
 	if is_instance_valid(target):
 		var action_name := "INTERACT"
-		if target.has_method("get_interaction_label"):
-			action_name = str(target.get_interaction_label())
+		if is_instance_valid(_interaction_controller) and _interaction_controller.has_method("get_interaction_label"):
+			action_name = str(_interaction_controller.get_interaction_label(target))
 		interaction_text.text = action_name
 
 func _create_stamina_hud() -> void:
