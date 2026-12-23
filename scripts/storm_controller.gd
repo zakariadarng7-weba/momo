@@ -88,9 +88,12 @@ func start_storm() -> void:
 		_wind_audio.play()
 
 func _process(delta: float) -> void:
-	elapsed += delta
 	if is_instance_valid(funnel):
 		funnel.rotation.y += wind_speed * delta
+	if not active:
+		flash_light.light_energy = 0.0
+		return
+	elapsed += delta
 	if flash_time > 0.0:
 		flash_time -= delta
 		flash_light.light_energy = 4.5 if flash_time > 0.08 else 0.0
