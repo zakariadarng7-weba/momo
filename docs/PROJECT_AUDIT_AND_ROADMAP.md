@@ -127,3 +127,13 @@ These are implementation observations from source inspection, **not claims of su
 - Connecting trails and the shared ground remain resident; this is a first streaming step, not independent authored region scenes, terrain chunk streaming, or full-world streaming.
 - Region discovery now checks the saved `visited_<region_id>` flag, so the introduction message is not replayed after loading a save.
 - Source-level checks confirmed the distance thresholds, lazy region factory, unload path and saved visit guard are present. Godot is still unavailable in this environment, so parser/import/runtime, collision and performance tests remain unverified.
+
+
+## 9. Independent region-scene and heightfield foundation (2026-12-23)
+
+- Added six standalone region resources under `scenes/regions/`: Pinewood Expanse, Floodplain Valley, Old Quarry, Overgrown Farmland, Riverside Ruins and Storm Ridge.
+- Added `scripts/world_region.gd`, a reusable region-scene controller. Each scene provides its own biome settings, dimensions, terrain amplitude, palette and deterministic prop count.
+- Each instantiated region generates a 64×64 noise-based heightfield mesh with generated triangle-mesh collision, plus biome-specific blockout props and a discovery volume.
+- Replaced the streaming manager's inline region factory with explicit `PackedScene` loading. The manager now checks resource existence/type, instantiates the scene, positions it at the region center, and frees it beyond the unload threshold.
+- The six regions are now real independent scene files and can be opened/edited separately. Their terrain is still procedural prototype terrain rather than finished professional terrain art. The world still has shared resident ground/trails and needs terrain seam design, biome material blending, authored sculpting, vegetation/rock asset integration and LOD.
+- Static source review confirms the six scene paths and loader are present. Godot and Blender executables are not installed in this environment; no import, parser, scene, physics or runtime test has been performed. The generated terrain/collision must be validated in Godot before calling this milestone runtime-verified.
