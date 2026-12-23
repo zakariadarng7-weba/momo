@@ -11,11 +11,13 @@ var _flood_rise := 0.0
 var _water_area: Area3D
 var _water_collision: CollisionShape3D
 var _flood_audio: AudioStreamPlayer3D
+var _river_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
 	add_to_group("water_current")
 	_setup_water_shader()
 	_setup_water_volume()
+	_play_river_audio()
 
 func _setup_water_shader() -> void:
 	var water_shader := Shader.new()
@@ -83,6 +85,21 @@ func stop_flood() -> void:
 	_flood_active = false
 	if is_instance_valid(_flood_audio):
 		_flood_audio.stop()
+
+func _play_river_audio() -> void:
+	var stream := load("res://music/allyinnature-running-stream-water-sound-239612.mp3") as AudioStreamMP3
+	if stream == null:
+		push_warning("THE LAST PETAL: river ambience could not be loaded.")
+		return
+	stream.loop = true
+	_river_audio = AudioStreamPlayer3D.new()
+	_river_audio.name = "RiverAmbience3D"
+	_river_audio.stream = stream
+	_river_audio.volume_db = -13.0
+	_river_audio.unit_size = 11.0
+	_river_audio.max_distance = 95.0
+	add_child(_river_audio)
+	_river_audio.play()
 
 func _play_flood_audio() -> void:
 	var stream := load("res://music/freesound_community-water_flood_enhanced-31196.mp3") as AudioStreamMP3
