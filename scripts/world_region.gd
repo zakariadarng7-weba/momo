@@ -115,9 +115,17 @@ func _height_at(local_x: float, local_z: float) -> float:
 	return height
 
 func _add_tree(pos: Vector3, scale_value: float) -> void:
-	var root := Node3D.new()
+	var root := StaticBody3D.new()
+	root.name = "CollidableTree"
 	root.position = pos
 	root.scale = Vector3.ONE * scale_value
+	var trunk_collision := CollisionShape3D.new()
+	var trunk_shape := CapsuleShape3D.new()
+	trunk_shape.radius = 0.34
+	trunk_shape.height = 5.6
+	trunk_collision.shape = trunk_shape
+	trunk_collision.position.y = 2.8
+	root.add_child(trunk_collision)
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.16
@@ -148,30 +156,46 @@ func _add_tree(pos: Vector3, scale_value: float) -> void:
 	add_child(root)
 
 func _add_rock(pos: Vector3, size: float) -> void:
+	var rock_body := StaticBody3D.new()
+	rock_body.name = "CollidableRock"
+	rock_body.position = pos + Vector3.UP * size * 0.45
+	rock_body.scale = Vector3(size, size * _rng.randf_range(0.45, 1.1), size * _rng.randf_range(0.7, 1.4))
+	rock_body.rotation.y = _rng.randf_range(0.0, TAU)
 	var rock := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
 	mesh.height = 1.8
 	rock.mesh = mesh
-	rock.position = pos + Vector3.UP * size * 0.45
-	rock.scale = Vector3(size, size * _rng.randf_range(0.45, 1.1), size * _rng.randf_range(0.7, 1.4))
-	rock.rotation.y = _rng.randf_range(0.0, TAU)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.25, 0.25, 0.22)
 	material.roughness = 1.0
 	rock.material_override = material
-	add_child(rock)
+	rock_body.add_child(rock)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.82
+	collision.shape = shape
+	rock_body.add_child(collision)
+	add_child(rock_body)
 
 func _add_crop_row(pos: Vector3) -> void:
+	var row_body := StaticBody3D.new()
+	row_body.name = "CollidableCropRow"
+	row_body.position = pos + Vector3.UP * 0.22
 	var row := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(0.28, 0.42, 8.0)
 	row.mesh = mesh
-	row.position = pos + Vector3.UP * 0.22
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.34, 0.28, 0.15)
 	row.material_override = material
-	add_child(row)
+	row_body.add_child(row)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.28, 0.42, 8.0)
+	collision.shape = shape
+	row_body.add_child(collision)
+	add_child(row_body)
 
 func _add_farmstead(pos: Vector3) -> void:
 	var house := Node3D.new()
