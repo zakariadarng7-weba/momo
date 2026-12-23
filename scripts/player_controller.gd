@@ -15,6 +15,9 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var look_pitch := -0.12
 var pause_layer: CanvasLayer
 var stamina_bar: ProgressBar
+var interaction_prompt: PanelContainer
+var interaction_text: Label
+var controls_panel: PanelContainer
 var is_swimming := false
 var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
@@ -31,12 +34,17 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(stamina_bar):
 		stamina_bar.value = get_stamina_ratio() * 100.0
+	_update_interaction_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and get_tree().paused == false and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		look_pitch = clampf(look_pitch - event.relative.y * mouse_sensitivity, -1.05, 0.65)
 		pivot.rotation.x = look_pitch
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+		if is_instance_valid(controls_panel):
+			controls_panel.visible = not controls_panel.visible
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("pause"):
 		if get_tree().paused:
 			_resume_game()
@@ -78,9 +86,9 @@ func set_water_state(active: bool, water_surface: Node3D) -> void:
 	_water_surface = water_surface
 	if active:
 		add_to_group("swimming")
-		velocity.y = 0.0
 	else:
 		remove_from_group("swimming")
+	_update_controls_context()
 
 func _process_swimming(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -120,41 +128,164 @@ func _update_visual_facing(delta: float) -> void:
 	var desired_yaw := atan2(-velocity.x, -velocity.z) - rotation.y
 	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, desired_yaw, minf(9.0 * delta, 1.0))
 
-func _interact() -> void:
+func _get_interaction_target() -> Node:
 	var from := camera.global_position
 	var to := from + -camera.global_transform.basis.z * 3.2
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [self]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit and hit.collider.has_method("interact"):
-		hit.collider.interact(self)
+	if hit and hit.collider is Node and hit.collider.has_method("interact"):
+		return hit.collider as Node
+	return null
+
+func _interact() -> void:
+	var target := _get_interaction_target()
+	if is_instance_valid(target):
+		target.interact(self)
+
+func _update_interaction_prompt() -> void:
+	if not is_instance_valid(interaction_prompt):
+		return
+	var target := _get_interaction_target() if not get_tree().paused else null
+	interaction_prompt.visible = is_instance_valid(target)
+	if is_instance_valid(target):
+		var action_name := "INTERACT"
+		if target.has_method("get_interaction_label"):
+			action_name = str(target.get_interaction_label())
+		interaction_text.text = action_name
 
 func _create_stamina_hud() -> void:
 	var hud := CanvasLayer.new()
-	hud.name = "DogStaminaHUD"
+	hud.name = "GameplayHUD"
 	hud.layer = 5
 	hud.process_mode = Node.PROCESS_MODE_ALWAYS
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.035
-	panel.anchor_right = 0.23
-	panel.anchor_top = 0.925
-	panel.anchor_bottom = 0.985
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 3)
-	panel.add_child(layout)
-	var title := Label.new()
-	title.text = "STAMINA"
-	title.add_theme_font_size_override("font_size", 11)
-	layout.add_child(title)
+	add_child(hud)
+
+	var stamina_panel := PanelContainer.new()
+	stamina_panel.name = "StaminaPanel"
+	stamina_panel.anchor_left = 0.035
+	stamina_panel.anchor_right = 0.235
+	stamina_panel.anchor_top = 0.91
+	stamina_panel.anchor_bottom = 0.985
+	stamina_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.035, 0.04, 0.84), Color(0.72, 0.66, 0.48, 0.65), 12))
+	var stamina_layout := VBoxContainer.new()
+	stamina_layout.add_theme_constant_override("separation", 5)
+	stamina_panel.add_child(stamina_layout)
+	var stamina_title := Label.new()
+	stamina_title.text = "STAMINA"
+	stamina_title.add_theme_font_size_override("font_size", 11)
+	stamina_title.add_theme_color_override("font_color", Color(0.88, 0.84, 0.73))
+	stamina_layout.add_child(stamina_title)
 	stamina_bar = ProgressBar.new()
 	stamina_bar.min_value = 0.0
 	stamina_bar.max_value = 100.0
 	stamina_bar.value = 100.0
 	stamina_bar.show_percentage = false
-	stamina_bar.custom_minimum_size = Vector2(180.0, 10.0)
-	layout.add_child(stamina_bar)
-	hud.add_child(panel)
-	add_child(hud)
+	stamina_bar.custom_minimum_size = Vector2(180.0, 9.0)
+	stamina_bar.add_theme_stylebox_override("background", _panel_style(Color(0.09, 0.10, 0.10, 0.95), Color(0.22, 0.24, 0.22, 1.0), 5))
+	stamina_bar.add_theme_stylebox_override("fill", _panel_style(Color(0.79, 0.66, 0.36, 1.0), Color(0.79, 0.66, 0.36, 1.0), 5))
+	stamina_layout.add_child(stamina_bar)
+	hud.add_child(stamina_panel)
+
+	controls_panel = PanelContainer.new()
+	controls_panel.name = "ControlsCard"
+	controls_panel.anchor_left = 0.765
+	controls_panel.anchor_right = 0.975
+	controls_panel.anchor_top = 0.035
+	controls_panel.anchor_bottom = 0.39
+	controls_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.027, 0.031, 0.86), Color(0.72, 0.66, 0.48, 0.72), 14))
+	var controls_layout := VBoxContainer.new()
+	controls_layout.add_theme_constant_override("separation", 7)
+	controls_panel.add_child(controls_layout)
+	var controls_header := HBoxContainer.new()
+	controls_layout.add_child(controls_header)
+	var controls_title := Label.new()
+	controls_title.text = "FIELD CONTROLS"
+	controls_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls_title.add_theme_font_size_override("font_size", 13)
+	controls_title.add_theme_color_override("font_color", Color(0.91, 0.83, 0.65))
+	controls_header.add_child(controls_title)
+	var toggle_hint := Label.new()
+	toggle_hint.text = "F1"
+	toggle_hint.add_theme_font_size_override("font_size", 11)
+	toggle_hint.add_theme_color_override("font_color", Color(0.72, 0.75, 0.72))
+	controls_header.add_child(toggle_hint)
+	_add_control_row(controls_layout, "W A S D", "Move")
+	_add_control_row(controls_layout, "MOUSE", "Look around")
+	_add_control_row(controls_layout, "SHIFT", "Run")
+	_add_control_row(controls_layout, "SPACE", "Jump / swim up")
+	_add_control_row(controls_layout, "CTRL", "Swim down")
+	_add_control_row(controls_layout, "E", "Interact")
+	_add_control_row(controls_layout, "ESC", "Pause")
+	hud.add_child(controls_panel)
+
+	interaction_prompt = PanelContainer.new()
+	interaction_prompt.name = "ContextInteractionPrompt"
+	interaction_prompt.anchor_left = 0.34
+	interaction_prompt.anchor_right = 0.66
+	interaction_prompt.anchor_top = 0.82
+	interaction_prompt.anchor_bottom = 0.90
+	interaction_prompt.visible = false
+	interaction_prompt.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.027, 0.031, 0.92), Color(0.84, 0.72, 0.45, 0.9), 14))
+	var prompt_row := HBoxContainer.new()
+	prompt_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	prompt_row.add_theme_constant_override("separation", 12)
+	interaction_prompt.add_child(prompt_row)
+	var keycap := _make_keycap("E", true)
+	prompt_row.add_child(keycap)
+	interaction_text = Label.new()
+	interaction_text.text = "INTERACT"
+	interaction_text.add_theme_font_size_override("font_size", 15)
+	interaction_text.add_theme_color_override("font_color", Color(0.96, 0.93, 0.84))
+	prompt_row.add_child(interaction_text)
+	hud.add_child(interaction_prompt)
+
+func _add_control_row(parent: VBoxContainer, key_text: String, description: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 9)
+	parent.add_child(row)
+	row.add_child(_make_keycap(key_text, false))
+	var label := Label.new()
+	label.text = description
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_color_override("font_color", Color(0.81, 0.83, 0.79))
+	row.add_child(label)
+
+func _make_keycap(key_text: String, prominent: bool) -> PanelContainer:
+	var key := PanelContainer.new()
+	key.custom_minimum_size = Vector2(54 if not prominent else 42, 27 if not prominent else 34)
+	key.add_theme_stylebox_override("panel", _panel_style(
+		Color(0.16, 0.18, 0.17, 0.98) if not prominent else Color(0.48, 0.36, 0.17, 1.0),
+		Color(0.57, 0.58, 0.51, 0.9) if not prominent else Color(0.96, 0.78, 0.42, 1.0),
+		7
+	))
+	var label := Label.new()
+	label.text = key_text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 10 if not prominent else 15)
+	label.add_theme_color_override("font_color", Color(0.98, 0.97, 0.91))
+	key.add_child(label)
+	return key
+
+func _panel_style(background: Color, border: Color, corner_radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(corner_radius)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 7.0
+	style.content_margin_bottom = 7.0
+	return style
+
+func _update_controls_context() -> void:
+	if not is_instance_valid(controls_panel):
+		return
+	# Keep the complete key legend visible; the prompt clarifies which action is available nearby.
+	pass
 
 func _pause_game() -> void:
 	if pause_layer != null:
