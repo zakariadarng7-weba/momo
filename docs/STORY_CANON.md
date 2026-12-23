@@ -10,7 +10,9 @@ This file records only story facts explicitly established by the user. It is a p
 - The mother begins searching for him and gradually uncovers clues connected to the gang and the circumstances around his disappearance.
 - The story includes the family farm, a chicken, a farmer, a park visitor, a truck, the gang, a cave, a bridge inside the cave, and the flower.
 - The truth is revealed progressively through discoveries and environmental clues; it must not be disclosed all at once.
-- During the flood, the current carries the mother away and separates her from all four puppies. The puppies do **not** accompany her into the flood; they remain behind while she tries to return to them after waking elsewhere.
+- The four puppies remain at the original family location from the moment the mother leaves to search for the father. They do not accompany her through the search, forest, village, flood, storm, cave or bridge.
+- The mother faces the flood alone; the flood carries her alone to an unfamiliar location. There is no flood separation event and no post-flood puppy reunion.
+- The puppies are shown again only when the mother approaches their original location near the end of her return journey. The gang captures her before she can reach them; one puppy witnesses the capture.
 - The approved journey order is **flood → broad post-flood traversal → cave and its internal wooden bridge → broad exterior traversal → tornado**. The cave is deliberately not adjacent to either disaster; the player must have substantial playable exploration between the major events.
 - The story later shifts to a puppy perspective.
 - Red eyes are an established story element.
@@ -32,9 +34,10 @@ The repository's current README and project scripts contain only a short prologu
 Those details are intentionally marked **not yet recovered** rather than invented. The original story document or the user's full scene-by-scene outline is the authority for filling them in.
 
 
-## User-confirmed reunion and capture staging (2026-12-23)
-- After the mother's long return journey, she and all four puppies see and recognise one another again as she approaches them.
-- Before the reunion can complete, the gang captures the mother as she gets close.
-- One puppy follows the mother while she is being taken. The camera moves to that puppy, and the playable character switches from the mother to that puppy.
-- Do not place the puppy-camera handoff before the capture. Do not start the rose/petal countdown during the mother's chapter; it begins only after this handoff.
-- The identity of the witnessing puppy and the gang's exact capture choreography remain configurable/unresolved unless the user specifies them.
+## User-confirmed return, capture and handoff staging (2026-12-23)
+- All four puppies remain at the family home while the mother is away. They are not placed on the mother's travel route.
+- As the mother approaches the original family location near the end, the puppies become visible again and recognise her.
+- The gang captures the mother before she reaches them.
+- One puppy witnesses the capture from a nearby hiding place.
+- Only after the capture cinematic does control transfer to one puppy. The exact puppy identity and detailed capture choreography remain unresolved unless the user specifies them.
+- The flower remains hidden during the mother's playable chapter. It is revealed at the start of the puppy chapter, and the countdown starts only after the puppy camera/input handoff completes.
