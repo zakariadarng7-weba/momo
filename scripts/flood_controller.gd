@@ -12,12 +12,16 @@ var _water_area: Area3D
 var _water_collision: CollisionShape3D
 var _flood_audio: AudioStreamPlayer3D
 var _river_audio: AudioStreamPlayer3D
+var _flood_debris_cache: Array[Node3D] = []
+var _debris_cache_refresh_timer := 0.0
+@export_range(0.1, 3.0, 0.1) var debris_cache_refresh_interval := 0.5
 
 func _ready() -> void:
 	add_to_group("water_current")
 	_setup_water_shader()
 	_setup_water_volume()
 	_play_river_audio()
+	_refresh_flood_debris_cache()
 
 func _setup_water_shader() -> void:
 	var water_shader := Shader.new()
@@ -120,15 +124,25 @@ func _play_flood_audio() -> void:
 	add_child(_flood_audio)
 	_flood_audio.play()
 
+func _refresh_flood_debris_cache() -> void:
+	_flood_debris_cache.clear()
+	for debris in get_tree().get_nodes_in_group("flood_debris"):
+		var debris_node := debris as Node3D
+		if debris_node != null and debris_node.get_parent() == self:
+			_flood_debris_cache.append(debris_node)
+
 func _process(delta: float) -> void:
 	elapsed += delta
+	_debris_cache_refresh_timer += delta
+	if _debris_cache_refresh_timer >= debris_cache_refresh_interval:
+		_debris_cache_refresh_timer = 0.0
+		_refresh_flood_debris_cache()
 	if _flood_active and _flood_rise < maximum_flood_rise:
 		var rise := minf(flood_rise_speed * delta, maximum_flood_rise - _flood_rise)
 		_flood_rise += rise
 		position.y += rise
-	for debris in get_tree().get_nodes_in_group("flood_debris"):
-		var debris_node := debris as Node3D
-		if debris_node == null or debris_node.get_parent() != self:
+	for debris_node in _flood_debris_cache:
+		if not is_instance_valid(debris_node) or debris_node.get_parent() != self:
 			continue
 		var drift_phase := float(debris_node.get_meta("drift_phase", 0.0))
 		var drift_speed_for_log := drift_speed * (1.0 + drift_phase * 0.035)
