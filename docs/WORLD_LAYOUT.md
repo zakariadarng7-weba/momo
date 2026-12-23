@@ -14,7 +14,7 @@ The following names describe existing level-design blockout regions only. Their 
 - **Riverside Ruins**
 - **Storm Ridge**
 
-The canonical story requires the family rural area/farm, river, park and visitor, truck-related events, gang-related locations, cave with its wooden bridge inside, flood, tornado and final flower/rose location. Their exact geographic order and connections remain unrecovered. The cave bridge must remain inside the cave. See `docs/STORY_BIBLE.md` before placing story events.
+The canonical story requires the family rural area/farm, river, park and visitor, truck-related events, gang-related locations, cave with its wooden bridge inside, flood, tornado and final flower/rose location. The user has now approved this major-event layout: **flood → broad recovery/exploration region → cave and internal wooden bridge → broad exterior wilderness region → tornado**. Unrelated encounters and exact landmarks remain source-dependent. The cave bridge must remain inside the cave. See `docs/STORY_BIBLE.md` before placing story events.
 
 ## Current code
 
@@ -38,3 +38,20 @@ The canonical story requires the family rural area/farm, river, park and visitor
 - No Godot executable was available for import, parser, collision or runtime testing in this environment.
 - Village NPCs, farmer/chicken behaviours, gang encounters and the story's full farm/park/truck route are not yet implemented. They must be placed from the recovered original story rather than invented.
 - The next production step is to replace each region's blockout with optimized authored terrain and modular asset scenes, then introduce region streaming/LOD and verify performance.
+
+
+## User-approved flood / cave / tornado pacing
+
+The main route now uses a long, connected traversal rather than placing the next hazard immediately outside the previous one. These are prototype world coordinates and level-design spacing, not literal story distances:
+
+| Stage | Region centre (approx.) | Purpose |
+|---|---:|---|
+| Flood | (12, -292) | Playable river crossing; puppies remain behind on the safe bank. |
+| Post-flood recovery | (40, -470) | Broad higher woodland, winding paths and exploration after the mother wakes elsewhere. |
+| Cave | (0, -720) | One connected cave with falling rocks and its wooden bridge inside. |
+| Cave exit wilderness | (-35, -965) | Broad exterior traversal after the cave; no immediate tornado trigger at the cave mouth. |
+| Tornado | (0, -1240) | Distant approach, gradual storm ramp and survival traversal. |
+
+The flood-to-cave centre spacing is approximately 428 m; cave-to-tornado centre spacing is approximately 520 m, before accounting for the winding route. The actual playable path is longer than the straight-line distance. The trail deliberately bends, and optional quarry, farmland and ruins branches provide exploration without assigning those areas new story events.
+
+The opening world's shared ground has been extended to cover this route. The old cave placeholder and nearby distant-tornado spawn are no longer called from the opening prologue; the real cave and storm are streamed at their later route positions. The flood river is positioned in the Floodplain Valley instead of directly beside the opening family area.
