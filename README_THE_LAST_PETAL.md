@@ -94,3 +94,12 @@ This is an expanding prototype, not a finished AAA game. The new story route and
 - Asset inventory and licence status: `docs/ASSET_FORENSICS.md`.
 - Verified third-party attribution: `CREDITS.md`.
 - Expanded world layout: `docs/WORLD_LAYOUT.md`.
+
+
+## Puppy traversal and flower milestone prototype
+
+The puppy controller now reuses authored scent markers with **Q** and implements the existing flood controller's water-state interface, including current-aware swimming movement. This is still a direct-control prototype without a final rig or swimming animation.
+
+The flower has a configurable falling-petal visual controller. Petal progress is saved and can only advance after the puppy chapter handoff and the one-time flower countdown-start state. Confirmed story triggers can be configured with `flower_progress_steps`; no existing trigger has been assigned an invented story beat. The default six-petal count is an editable placeholder, not confirmed canon.
+
+Godot runtime/import, animation, save/load and full-playthrough verification remain outstanding.
