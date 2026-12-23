@@ -27,8 +27,8 @@ var _play_time := 0.0
 var _explore_target := Vector3.ZERO
 var _visual_motion: Node
 var _play_focus: Node3D
-var _left_behind_by_flood := false
-var _flood_safe_bank_position := Vector3.ZERO
+var _family_home_locked := false
+var _family_home_position := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
@@ -37,40 +37,20 @@ func _ready() -> void:
 	_visual_motion = get_node_or_null("DogVisual")
 	_state_timer = _rng.randf_range(2.0, 5.0)
 
-## Called by the authored flood-crossing trigger. Puppies remain on the
-## near bank instead of following the mother into the flood.
-func stay_behind_after_flood_separation() -> void:
-	_left_behind_by_flood = true
-	_flood_safe_bank_position = global_position
+## Story lock: after the mother leaves to search for the father, this puppy
+## stays at the original family home. It is not a flood-separated follower.
+func stay_at_family_location(anchor: Vector3) -> void:
+	_family_home_locked = true
+	_family_home_position = anchor
 	follow_target = null
 	_play_time = 0.0
 	_play_focus = null
 	_state = PuppyState.REST
 	_state_timer = 0.0
 	_external_wind_velocity = Vector3.ZERO
-	velocity.x = 0.0
-	velocity.z = 0.0
+	velocity = Vector3.ZERO
 	_clear_pose()
 
-## Called when the mother returns within sight of the puppies after the flood.
-## This is the reunion beat: all four can approach and recognise her again.
-func rejoin_after_family_reunion(mother: Node3D) -> void:
-	if not is_instance_valid(mother):
-		return
-	_left_behind_by_flood = false
-	_flood_safe_bank_position = Vector3.ZERO
-	follow_target = mother
-	_state = PuppyState.FOLLOW
-	_state_timer = 0.0
-	_play_time = 0.0
-	_play_focus = null
-	_external_wind_velocity = Vector3.ZERO
-	_clear_pose()
-
-## During the capture, only the witnessing puppy follows the mother.
-## The other puppies remain together at the reunion point.
-func follow_mother_during_capture(mother: Node3D) -> void:
-	rejoin_after_family_reunion(mother)
 
 func respond_to_play(actor: Node3D) -> void:
 	if not is_instance_valid(actor) or global_position.distance_to(actor.global_position) > 9.0:
@@ -84,13 +64,13 @@ func respond_to_play(actor: Node3D) -> void:
 	_play_pose("play", _play_time)
 
 func _physics_process(delta: float) -> void:
-	if _left_behind_by_flood:
-		# Story lock: these puppies remain at the safe bank. They must not
-		# reacquire the mother, drift with storm wind, or follow the later player.
-		var bank_offset := _flood_safe_bank_position - global_position
-		bank_offset.y = 0.0
-		if bank_offset.length() > 0.08:
-			var correction := bank_offset.normalized() * minf(bank_offset.length() * 4.0, 2.0)
+	if _family_home_locked:
+		# Hold position at the family's original location throughout the
+		# mother's search, flood, storm, cave and return journey.
+		var home_offset := _family_home_position - global_position
+		home_offset.y = 0.0
+		if home_offset.length() > 0.06:
+			var correction := home_offset.normalized() * minf(home_offset.length() * 4.0, 2.0)
 			velocity.x = correction.x
 			velocity.z = correction.z
 		else:
