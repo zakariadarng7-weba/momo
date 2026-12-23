@@ -622,3 +622,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - **Source review:** confirmed that the existing spotted/lost signals still drive the actor, puppy concealment still routes through `puppy_hidden`, and the search state has bounded duration before patrol resumes. The search duration/radius and awareness multipliers are exported for later tuning against final character movement and level geometry.
 - **Not runtime verified:** Godot 4.3 must still validate GDScript parsing, raycast occlusion, visibility loss/reacquisition, search movement around obstacles, patrol restoration, stone cooldown interaction and multi-enemy behaviour. GitHub Actions run 41 was queued at the time of this note; queued/in-progress is not a pass.
 - **Visual limitation:** the hostile human model remains the existing procedural blockout. This pass improves gameplay logic only; it does not claim final character art, animation, navigation-mesh pathfinding or a completed authored stealth encounter.
+
+
+## Puppy stealth — overlapping cover ownership fix (2026-12-23)
+
+- Fixed a concealment edge case in `scripts/puppy_stealth_zone.gd`: if two approved cover volumes overlap, exiting one volume no longer removes the hidden state while the puppy remains inside the other.
+- Each cover volume registers its own instance ID on the puppy; concealment remains active only while the puppy is sneaking and at least one cover source remains.
+- Cover-source cleanup runs on body exit, stale overlap cleanup and volume teardown.
+- No cover locations, story beats, patrols or encounter placements were added.
+- **Verification:** source review only. Godot 4.3 parser/import and runtime overlap tests are still pending in GitHub Actions; test overlapping areas, exiting one while remaining in another, standing up inside cover, and deleting a cover volume while occupied.
