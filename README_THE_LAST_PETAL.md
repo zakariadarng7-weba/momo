@@ -28,6 +28,18 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Cave landmark and a distant tornado using the original animated GLB rig, lightning flashes, story-gated wind forces, vegetation sway and positional tornado audio.
 - Prototype trigger/checkpoint zones currently label the missing-father, flooded-crossing, cave-track and storm beats. These are technical placeholders, not a verified chronological scene sequence or final narrative dialogue; exact ordering must follow `docs/STORY_BIBLE.md` and the recovered original script.
 
+## Opening farm activity — first interactive prototype
+
+The opening forest scene now includes a nearby chicken pen and a simple farm shed. Six chickens wander, peck and flee when the mother approaches. Aim at a nearby chicken and press **E** to pick it up; the farmer notices, shouts through a temporary visual cue and chases the player. The player can escape toward the meadow; if caught, the chicken is returned to the pen.
+
+This is a **prototype gameplay implementation**, not the finished farm chapter:
+- Chicken and farmer visuals are procedural blockout meshes, not the final rigged assets.
+- Farmer/chicken animation, voice, authored farm props and cinematic polish remain outstanding.
+- The park visitor, truck, gang route and their full story progression are not implemented yet.
+- Godot runtime testing has not been performed in this environment.
+
+See `docs/IMPLEMENTATION_BACKLOG.md` for the complete feature-by-feature status and acceptance gates.
+
 ## Expanded world layout (new blockout pass)
 
 The region names and order below are technical blockout labels only, not canonical story geography or scene order. The exact family-farm/park/truck/gang/cave/flower route is not yet recovered.
