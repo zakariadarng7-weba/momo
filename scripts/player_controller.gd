@@ -210,7 +210,7 @@ func _create_stamina_hud() -> void:
 	toggle_hint.add_theme_font_size_override("font_size", 11)
 	toggle_hint.add_theme_color_override("font_color", Color(0.72, 0.75, 0.72))
 	controls_header.add_child(toggle_hint)
-	_add_control_row(controls_layout, "W A S D", "Move")
+	_add_control_row(controls_layout, "WASD / ARROWS", "Move")
 	_add_control_row(controls_layout, "MOUSE", "Look around")
 	_add_control_row(controls_layout, "SHIFT", "Run")
 	_add_control_row(controls_layout, "SPACE", "Jump / swim up")
@@ -254,7 +254,8 @@ func _add_control_row(parent: VBoxContainer, key_text: String, description: Stri
 
 func _make_keycap(key_text: String, prominent: bool) -> PanelContainer:
 	var key := PanelContainer.new()
-	key.custom_minimum_size = Vector2(54 if not prominent else 42, 27 if not prominent else 34)
+	var key_width := maxf(54.0, float(key_text.length()) * 7.0 + 18.0)
+	key.custom_minimum_size = Vector2(key_width if not prominent else 42.0, 27.0 if not prominent else 34.0)
 	key.add_theme_stylebox_override("panel", _panel_style(
 		Color(0.16, 0.18, 0.17, 0.98) if not prominent else Color(0.48, 0.36, 0.17, 1.0),
 		Color(0.57, 0.58, 0.51, 0.9) if not prominent else Color(0.96, 0.78, 0.42, 1.0),
