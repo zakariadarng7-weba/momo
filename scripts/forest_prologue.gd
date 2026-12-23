@@ -533,6 +533,7 @@ func _build_dog_visual(actor: Node3D, coat_color: Color, size_scale: float) -> v
 		ear.material_override = coat
 		visual.add_child(ear)
 		var eye := MeshInstance3D.new()
+		eye.name = "EyeLeft" if side < 0.0 else "EyeRight"
 		var eye_mesh := SphereMesh.new()
 		eye_mesh.radius = 0.035
 		eye_mesh.height = 0.05
