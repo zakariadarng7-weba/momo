@@ -66,8 +66,12 @@ func _on_water_body_entered(body: Node3D) -> void:
 		body.set_water_state(true, self)
 
 func _on_water_body_exited(body: Node3D) -> void:
-	if body.is_in_group("player") and body.has_method("set_water_state"):
-		body.set_water_state(false, null)
+	if not body.is_in_group("player"):
+		return
+	if body.has_method("clear_water_state"):
+		body.clear_water_state(self)
+	elif body.has_method("set_water_state"):
+		body.set_water_state(false, self)
 
 func get_current_at(_world_position: Vector3) -> Vector3:
 	return current_velocity
