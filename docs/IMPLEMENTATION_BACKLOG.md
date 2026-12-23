@@ -294,3 +294,4 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The fade is technical presentation only: it does not add a new story event, movement sequence, dialogue, capture choreography or a new petal milestone.
 - The handoff has an in-progress guard to prevent duplicate transition overlays.
 - **Status:** source-integrated into the existing forest_prologue.tscn runtime path through scripts/forest_prologue.gd. Godot parser, tween property path, viewport fade, camera activation, input ownership, save persistence and reload behaviour remain runtime-unverified.
+- Follow-up handoff safety: the puppy controller now remains input-inactive during the fade and is explicitly enabled only after its camera becomes current. This prevents the puppy from moving off-screen during the transition.
