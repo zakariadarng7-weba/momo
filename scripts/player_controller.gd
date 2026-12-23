@@ -88,7 +88,7 @@ func set_water_state(active: bool, water_surface: Node3D) -> void:
 		add_to_group("swimming")
 	else:
 		remove_from_group("swimming")
-	_update_controls_context()
+
 
 func _process_swimming(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -281,12 +281,6 @@ func _panel_style(background: Color, border: Color, corner_radius: int) -> Style
 	style.content_margin_bottom = 7.0
 	return style
 
-func _update_controls_context() -> void:
-	if not is_instance_valid(controls_panel):
-		return
-	# Keep the complete key legend visible; the prompt clarifies which action is available nearby.
-	pass
-
 func _pause_game() -> void:
 	if pause_layer != null:
 		return
@@ -314,12 +308,16 @@ func _pause_game() -> void:
 	panel.add_child(title)
 	var resume_button := Button.new()
 	resume_button.text = "RESUME"
-	resume_button.custom_minimum_size.y = 48
+	resume_button.custom_minimum_size = Vector2(280, 48)
+	resume_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_pause_button(resume_button)
 	resume_button.pressed.connect(_resume_game)
 	panel.add_child(resume_button)
 	var save_button := Button.new()
 	save_button.text = "SAVE PROGRESS"
-	save_button.custom_minimum_size.y = 48
+	save_button.custom_minimum_size = Vector2(280, 48)
+	save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_pause_button(save_button)
 	save_button.pressed.connect(func():
 		GameManager.save_game()
 		GameManager.set_message("Progress saved.")
@@ -327,13 +325,23 @@ func _pause_game() -> void:
 	panel.add_child(save_button)
 	var menu_button := Button.new()
 	menu_button.text = "MAIN MENU"
-	menu_button.custom_minimum_size.y = 48
+	menu_button.custom_minimum_size = Vector2(280, 48)
+	menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_pause_button(menu_button)
 	menu_button.pressed.connect(func():
 		get_tree().paused = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	)
 	panel.add_child(menu_button)
+
+func _style_pause_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", _panel_style(Color(0.12, 0.15, 0.15, 0.96), Color(0.62, 0.57, 0.43, 0.8), 9))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(0.25, 0.24, 0.18, 0.98), Color(0.91, 0.75, 0.42, 1.0), 9))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.34, 0.27, 0.16, 1.0), Color(0.96, 0.79, 0.45, 1.0), 9))
+	button.add_theme_color_override("font_color", Color(0.95, 0.93, 0.85))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.91, 0.69))
+	button.add_theme_font_size_override("font_size", 14)
 
 func _resume_game() -> void:
 	if pause_layer != null:
