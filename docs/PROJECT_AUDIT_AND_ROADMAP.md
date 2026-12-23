@@ -137,3 +137,12 @@ These are implementation observations from source inspection, **not claims of su
 - Replaced the streaming manager's inline region factory with explicit `PackedScene` loading. The manager now checks resource existence/type, instantiates the scene, positions it at the region center, and frees it beyond the unload threshold.
 - The six regions are now real independent scene files and can be opened/edited separately. Their terrain is still procedural prototype terrain rather than finished professional terrain art. The world still has shared resident ground/trails and needs terrain seam design, biome material blending, authored sculpting, vegetation/rock asset integration and LOD.
 - Static source review confirms the six scene paths and loader are present. Godot and Blender executables are not installed in this environment; no import, parser, scene, physics or runtime test has been performed. The generated terrain/collision must be validated in Godot before calling this milestone runtime-verified.
+
+
+## 10. Water and tornado force-system prototype (2026-12-23)
+
+- The river controller now creates a non-solid `Area3D` water volume, reports entry/exit to the player, exposes a directional current vector and surface height, and includes a manually triggerable gradual flood-rise function.
+- The player now has a swimming movement mode with reduced horizontal control, current influence, surface-depth stabilization and Space/Ctrl vertical movement while inside the water volume.
+- The storm controller now computes radial/tangential wind falloff and applies forces to `CharacterBody3D` and `RigidBody3D` members of the `wind_reactive` group. The player, mother dog and puppy follower scripts register themselves for this response.
+- These are gameplay-system foundations, not a completed realistic flood or tornado set piece. There is no buoyancy solver, water drag model, shoreline/foam simulation, flood-story trigger wiring, dynamic debris rigidbody set, structural damage or foliage deformation yet. The tornado force behavior and swimming collision volume require in-engine tuning and runtime testing.
+- Source-level checks confirmed the new methods and group registrations. Godot is still not installed in the environment, so none of these changes have been parser-checked or run.
