@@ -260,7 +260,15 @@ func begin_puppy_journey_after_capture(puppy_number: int) -> bool:
 	if GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
 		push_warning("THE LAST PETAL: capture handoff requires the mother-search chapter.")
 		return false
-	playable_puppy_number = clampi(puppy_number, 1, 4)
+	if _puppies.is_empty():
+		push_warning("THE LAST PETAL: capture handoff cannot start before the four puppies are spawned.")
+		return false
+	var selected_index := clampi(puppy_number - 1, 0, _puppies.size() - 1)
+	var selected_puppy := _puppies[selected_index]
+	if not is_instance_valid(selected_puppy) or selected_puppy.has_node("PuppyPlayerController"):
+		push_warning("THE LAST PETAL: selected witness puppy is unavailable for the handoff.")
+		return false
+	playable_puppy_number = selected_index + 1
 	return GameManager.advance_story_phase(GameManager.StoryPhase.PUPPY_JOURNEY)
 
 func _begin_puppy_journey() -> void:
