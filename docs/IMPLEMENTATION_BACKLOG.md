@@ -591,3 +591,16 @@ Additional open requirements remain: large connected world scale; mother fatigue
 | Runtime verification | Not verified | Godot is unavailable in this environment. Confirm capsule/branch clearance, collision stability on slopes, camera clearance, and player movement in Godot 4.3 before marking complete. |
 
 **Traversal tuning note:** the obstacle's default underside height is configured for the puppy's current provisional actor origin and sneak capsule. Re-tune after the final puppy rig/collision dimensions are imported; do not assume this greybox measurement is final-character certified.
+
+
+## Fallen-branch visual pass — procedural bark and silhouette refinement
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Less primitive branch silhouette | Prototype improved | The reusable branch now has tapered trunk proportions, uneven broken limbs, bark knots and increased mesh segmentation. |
+| Bark surface variation | Shader prototype integrated | `shaders/bark_procedural.gdshader` adds layered procedural grain, tonal variation, grooves and high roughness to reduce the flat plastic/wood look. |
+| Collision remains independent | Source-integrated | The solid crawl-blocking capsule remains separate from render geometry so visual replacement does not silently change player clearance. |
+| Final production asset | Not complete | The shader and procedural mesh are still a prototype. The repository contains a candidate photogrammetry asset archive at `other model/tree-broken-mossy-branch-pbr-photogrammetry-free.zip`, but its contents, topology, texture set, license and Godot import have not yet been inspected. Do not claim it is integrated or production-ready. |
+| Runtime/art validation | Not verified | Godot is unavailable in this environment. Check shader compilation, UV orientation, texture scale, branch intersections, shadow quality and performance in-engine. |
+
+**Quality bar:** do not treat procedural cylinders or placeholder dog/human meshes as final AAA art. Final acceptance requires inspected source assets, correct scale/orientation, authored materials and LODs, collision proxy, lighting review and an in-game screenshot/playtest.
