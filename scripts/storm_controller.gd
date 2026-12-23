@@ -7,6 +7,8 @@ extends Node3D
 @export_range(0.0, 0.8, 0.05) var gust_strength := 0.28
 @export_range(0.1, 3.0, 0.05) var gust_frequency := 0.85
 @export var lightning_interval := 8.0
+@export_range(2.0, 18.0, 0.5) var ramp_up_duration := 8.0
+@export_range(0.0, 1.0, 0.05) var debris_spawn_strength := 0.7
 @export var active := false
 var elapsed := 0.0
 var flash_time := 0.0
@@ -15,6 +17,8 @@ var funnel: Node3D
 var _wind_audio: AudioStreamPlayer3D
 var _rain_particles: CPUParticles3D
 var _debris_particles: CPUParticles3D
+var _storm_debris: Array[RigidBody3D] = []
+var _debris_seed := 0
 
 func _ready() -> void:
 	add_to_group("tornado_controller")
@@ -63,6 +67,7 @@ func _ready() -> void:
 		layer.position.x = sin(i * 0.8) * 1.5
 		funnel.add_child(layer)
 	_setup_storm_particles()
+	_setup_physical_debris()
 	_set_storm_particles_active(active)
 	if active:
 		_start_wind_audio()
@@ -119,6 +124,78 @@ func _setup_storm_particles() -> void:
 	_debris_particles.mesh = debris_mesh
 	add_child(_debris_particles)
 
+
+func _setup_physical_debris() -> void:
+	# Small reusable collision-enabled fragments. Large vehicles and full tree trunks
+	# must use authored scene props rather than pretending these fragments are cars.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = abs(hash(str(get_path()) + "_storm_debris"))
+	for i in range(12):
+		var body := RigidBody3D.new()
+		body.name = "StormDebris_%02d" % i
+		body.mass = rng.randf_range(1.2, 7.0)
+		body.gravity_scale = 1.0
+		body.linear_damp = 0.12
+		body.angular_damp = 0.18
+		body.freeze = true
+		body.add_to_group("wind_reactive")
+		var mesh_instance := MeshInstance3D.new()
+		var collision := CollisionShape3D.new()
+		var size := Vector3(rng.randf_range(0.35, 1.25), rng.randf_range(0.12, 0.55), rng.randf_range(0.25, 1.1))
+		var mesh: Mesh
+		if i % 3 == 0:
+			mesh = BoxMesh.new()
+			(mesh as BoxMesh).size = size
+		elif i % 3 == 1:
+			mesh = BoxMesh.new()
+			(mesh as BoxMesh).size = size * Vector3(0.72, 1.0, 0.72)
+		else:
+			mesh = SphereMesh.new()
+			(mesh as SphereMesh).radius = maxf(size.x, size.z) * 0.5
+			(mesh as SphereMesh).height = size.y * 1.8
+		mesh_instance.mesh = mesh
+		var material := StandardMaterial3D.new()
+		material.roughness = 0.94
+		material.albedo_color = Color(0.22, 0.16, 0.10) if i % 3 == 0 else (Color(0.28, 0.27, 0.24) if i % 3 == 1 else Color(0.20, 0.22, 0.23))
+		mesh_instance.material_override = material
+		body.add_child(mesh_instance)
+		if i % 3 == 2:
+			var sphere_shape := SphereShape3D.new()
+			sphere_shape.radius = maxf(size.x, size.z) * 0.48
+			collision.shape = sphere_shape
+		else:
+			var box_shape := BoxShape3D.new()
+			box_shape.size = size
+			collision.shape = box_shape
+		body.add_child(collision)
+		body.position = Vector3(rng.randf_range(-28.0, 28.0), rng.randf_range(1.2, 9.0), rng.randf_range(-28.0, 28.0))
+		body.rotation = Vector3(rng.randf_range(-PI, PI), rng.randf_range(-PI, PI), rng.randf_range(-PI, PI))
+		add_child(body)
+		_storm_debris.append(body)
+
+func _storm_ramp_factor() -> float:
+	if not active:
+		return 0.0
+	return clampf(elapsed / maxf(ramp_up_duration, 0.1), 0.0, 1.0)
+
+func _activate_physical_debris() -> void:
+	for i in range(_storm_debris.size()):
+		var body := _storm_debris[i]
+		if not is_instance_valid(body):
+			continue
+		body.freeze = false
+		var offset := body.global_position - global_position
+		var radial := Vector3(offset.x, 0.0, offset.z).normalized()
+		if radial.length_squared() < 0.01:
+			radial = Vector3.RIGHT
+		var tangent := Vector3(-radial.z, 0.0, radial.x)
+		var impulse := ( -radial * 1.8 + tangent * 2.6 + Vector3.UP * rng_debris_lift(i)) * body.mass * debris_spawn_strength
+		body.apply_central_impulse(impulse)
+		body.apply_torque_impulse(Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, float(i)) * body.mass * 0.45)
+
+func rng_debris_lift(index: int) -> float:
+	return 1.2 + float(index % 4) * 0.38
+
 func _set_storm_particles_active(enabled: bool) -> void:
 	if is_instance_valid(_rain_particles):
 		_rain_particles.emitting = enabled
@@ -143,7 +220,8 @@ func _apply_tornado_forces(delta: float) -> void:
 		var tangent := Vector3(-radial.z, 0.0, radial.x)
 		var gust_phase := elapsed * gust_frequency + distance * 0.035
 		var gust_factor := 1.0 + sin(gust_phase) * gust_strength
-		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff * gust_factor
+		var ramp := _storm_ramp_factor()
+		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff * gust_factor * ramp
 		if reactive is RigidBody3D:
 			reactive.apply_central_force(force * reactive.mass)
 		elif reactive.has_method("apply_wind_force"):
@@ -157,6 +235,7 @@ func start_storm() -> void:
 	active = true
 	elapsed = 0.0
 	flash_time = 0.0
+	_activate_physical_debris()
 	_set_storm_particles_active(true)
 	_start_wind_audio()
 
@@ -195,6 +274,8 @@ func _process(delta: float) -> void:
 	if active and is_instance_valid(_debris_particles):
 		var debris_angle := elapsed * wind_speed * 1.8
 		_debris_particles.direction = Vector3(cos(debris_angle), 0.16, sin(debris_angle))
+	if active and is_instance_valid(_wind_audio):
+		_wind_audio.volume_db = lerpf(-24.0, -8.0, _storm_ramp_factor())
 	if not active:
 		flash_light.light_energy = 0.0
 		return
