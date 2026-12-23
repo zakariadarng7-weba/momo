@@ -46,7 +46,7 @@ The main route now uses a long, connected traversal rather than placing the next
 
 | Stage | Region centre (approx.) | Purpose |
 |---|---:|---|
-| Flood | (12, -292) | Playable river crossing; puppies remain behind on the safe bank. |
+| Flood | (12, -292) | Playable river crossing faced by the mother alone; all four puppies remain at the original family home. |
 | Post-flood recovery | (40, -470) | Broad higher woodland, winding paths and exploration after the mother wakes elsewhere. |
 | Cave | (0, -720) | One connected cave with falling rocks and its wooden bridge inside. |
 | Cave exit wilderness | (-35, -965) | Broad exterior traversal after the cave; no immediate tornado trigger at the cave mouth. |
