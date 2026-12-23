@@ -25,6 +25,8 @@ var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 var _gang_arm_pivot: Node3D
 var _mother_silhouette_root: Node3D
+var _gang_silhouette_root: Node3D
+var _secondary_gang_silhouette_root: Node3D
 
 func _ready() -> void:
 	if is_instance_valid(mother_fate_silhouette):
@@ -138,12 +140,13 @@ func _build_cinematic_stage() -> void:
 	else:
 		gang_root = _build_gang_shadow(origin + right * 0.65)
 	if is_instance_valid(gang_root):
+		_gang_silhouette_root = gang_root
 		_gang_arm_pivot = gang_root.get_node_or_null("RaisedArmPivot") as Node3D
 
 	# A second, still silhouette makes the presence of a gang legible without
 	# inventing identities, dialogue, weapons, or additional story actions.
 	if gang_silhouette_scene == null:
-		_build_secondary_gang_shadow(origin + right * 2.0 + Vector3(0.0, 0.0, -0.75))
+		_secondary_gang_silhouette_root = _build_secondary_gang_shadow(origin + right * 2.0 + Vector3(0.0, 0.0, -0.75))
 
 	if not is_instance_valid(reveal_camera):
 		reveal_camera = Camera3D.new()
@@ -242,12 +245,14 @@ func _move_camera_to_puppy_closeup() -> void:
 	reveal_camera.fov = 31.0
 
 func _hide_silhouette_stage() -> void:
+	# Keep the cinematic camera and rim-light parent alive for the puppy close-up.
+	# Hide only the staged actors; hiding the whole root would disable its camera.
 	if is_instance_valid(_mother_silhouette_root):
 		_mother_silhouette_root.hide()
-	if is_instance_valid(_gang_arm_pivot):
-		_gang_arm_pivot.get_parent().hide()
-	if is_instance_valid(_cinematic_root):
-		_cinematic_root.hide()
+	if is_instance_valid(_gang_silhouette_root):
+		_gang_silhouette_root.hide()
+	if is_instance_valid(_secondary_gang_silhouette_root):
+		_secondary_gang_silhouette_root.hide()
 
 func _fade_danger_score_for_reveal() -> void:
 	if is_instance_valid(AudioDirector.danger_player):
@@ -327,7 +332,7 @@ func _build_gang_shadow(at: Vector3) -> Node3D:
 	_add_shadow_capsule(arm_pivot, "RightArm", 0.075, 0.85, Vector3(0.0, -0.35, 0.0), shadow)
 	return root
 
-func _build_secondary_gang_shadow(at: Vector3) -> void:
+func _build_secondary_gang_shadow(at: Vector3) -> Node3D:
 	var root := Node3D.new()
 	root.name = "GangWitnessShadow"
 	_cinematic_root.add_child(root)
@@ -335,6 +340,7 @@ func _build_secondary_gang_shadow(at: Vector3) -> void:
 	var shadow := _shadow_material()
 	_add_shadow_capsule(root, "Torso", 0.29, 0.92, Vector3(0.0, 1.0, 0.0), shadow)
 	_add_shadow_capsule(root, "Head", 0.18, 0.36, Vector3(0.0, 1.65, 0.0), shadow)
+	return root
 
 func _add_shadow_limb(parent: Node3D, node_name: String, at: Vector3, material: StandardMaterial3D) -> void:
 	_add_shadow_capsule(parent, node_name, 0.075, 0.48, at, material)
