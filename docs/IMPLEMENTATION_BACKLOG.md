@@ -20,7 +20,7 @@
 |---|---|---|
 | Separate father actor in the opening scene | Source-integrated prototype | `scripts/forest_prologue.gd` spawns `FatherDog` separately from the mother and four puppies. |
 | Distinct visual identity | Blockout | Reuses the existing dog model/fallback with a warm sable material overlay. This is not a final father-specific rig or model. |
-| Physical departure | Source-integrated prototype | `scripts/father_dog.gd` moves the father through the forest toward a departure waypoint, then hides/disables his collision and emits `departure_completed`. |
+| Physical departure | Source-integrated prototype | `scripts/father_dog.gd` gives the father a short look-back/farewell pause, then moves him through the forest toward a departure waypoint, hides/disables his collision, and emits `departure_completed`. |
 | Departure timing | Provisional | The departure becomes eligible after 75 seconds of opening play, when the mother is within 26 m of the family home. Both values are exported for level-design tuning. |
 | Ordered phase progression | Source-integrated | `FATHER_MISSING` is entered only after the father completes his departure. The mother-search phase still requires the mother to explore farther into the world. |
 | Backups | Created | `backups/father_departure/forest_prologue.gd.before_father_actor` and `backups/father_departure/forest_prologue.gd.before_father_spawn_wiring`. |
