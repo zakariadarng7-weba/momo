@@ -464,3 +464,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Corrected cinematic control ownership for both controller layouts: the mother controller is the CharacterBody3D script itself, while the puppy controller is a child node.
 - **Scope:** these are initial cinematic passes on the existing event triggers. Final authored animation, shot-by-shot coverage, environmental reaction choreography, audio mixing, performance capture and in-engine camera polish are still required before any event can be called Game-of-the-Year quality.
 - **Verification:** source-level review only; Godot runtime is unavailable here.
+
+
+## Storm Ridge cinematic trigger integration — 2026-12-23
+
+- Wired the reusable `CinematicDirector` into the actual `StormTrigger` path in `scenes/regions/storm_ridge.tscn` via `scripts/storm_ridge_encounter.gd`. This is the live 145 m approach trigger used by the streamed Storm Ridge, not only the legacy generic checkpoint hook.
+- The tornado still starts immediately and retains its 18-second wind ramp; the camera then holds a composed wide approach shot of the storm while letterbox bars animate in and out.
+- The player controller is paused only for the short shot and restored afterwards. Existing checkpoint save and storm audio calls remain intact.
+- **Verification:** source-level only. Confirm trigger overlap after region streaming, camera focus at the 145 m approach distance, no duplicate storm start, and input restoration in Godot 4.3.
