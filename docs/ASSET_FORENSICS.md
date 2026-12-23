@@ -208,6 +208,16 @@ The ZIP central directory and local entry headers were parsed from the repositor
 
 **Assessment:** this is a more promising semi-realistic branch candidate than the procedural fallback because the archive demonstrably includes a mesh file and separate PBR texture maps. The filename and archive layout do not prove the mesh's topology, UV quality, scale, texture resolution, material-slot assignments, collision suitability, or visual quality.
 
+**Additional binary-header inspection:** the FBX binary string table contains mesh-related records for `Geometry`, `Vertices`, `PolygonVertexIndex`, `LayerElementNormal`, `LayerElementUV`, and `LayerElementMaterial`. This supports that the file contains mesh geometry and normal/UV/material layer data, but it does not establish polygon count, manifold topology, UV seam quality, or whether the mesh is one clean connected asset. No skin/deformer/cluster strings were found, which is consistent with a static prop rather than a rigged character.
+
+All four JPEG maps were independently read for their image headers and are **4096 × 4096**:
+- Base Color: 7,275,798 bytes, 3 channels.
+- Normal: 9,867,830 bytes, 3 channels.
+- Roughness: 2,955,711 bytes, 1 channel.
+- Ambient Occlusion: 3,911,573 bytes, 3 channels.
+
+These dimensions and channel counts are verified from the JPEG headers; the maps have not been visually inspected, and the archive has not been extracted into Blender or imported into Godot.
+
 **Not approved for integration yet:** the FBX geometry has not been opened in Blender, the four textures have not been visually inspected or mapped, and no licence/readme was present among the five archive entries. The source page and licence terms still need independent verification before redistribution or commercial use. Godot FBX import and in-engine shading also remain untested.
 
 The archive remains preserved at its original path. Do not replace the reusable crawl obstacle with this asset until geometry, texture mapping, scale, licensing and Godot import are checked.
