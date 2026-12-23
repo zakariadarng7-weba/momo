@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="StormRidge" type="Node3D"]
+script = ExtResource("1")
+region_id = "storm_ridge"
+display_title = "Storm Ridge"
+description = "The exposed ridge overlooks the valley. The storm is strongest here."
+biome = "ridge"
+dimensions = Vector2(250, 150)
+terrain_amplitude = 11.0
+prop_count = 34
+ground_color = Color(0.20, 0.21, 0.19)
