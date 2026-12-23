@@ -43,6 +43,12 @@ func _build_petals() -> void:
 		_petal_pivots = authored_petals
 		return
 
+	# Never leave a partial authored set visible beneath the complete fallback
+	# rig. A model with (for example) eight named petals would otherwise render
+	# eight static petals plus twelve animated ones.
+	for authored_petal in authored_petals:
+		authored_petal.hide()
+
 	var bloom := _find_bloom_node(self)
 	var bloom_position := bloom.position if is_instance_valid(bloom) else Vector3(0.0, 0.76, 0.0)
 	for index in range(petal_count):
