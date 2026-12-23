@@ -45,6 +45,14 @@
 
 **Narrative constraint:** these are reusable technical building blocks only. They do not define when or where the visitor, truck or gang appear. Placement, number of gang members, exact reactions and capture staging must follow the user's original story document.
 
+## Twelve-petal milestone integrity — source implementation
+
+The flower countdown now accepts only one-petal advances carrying a non-empty, unique authored milestone ID. IDs are persisted alongside the petal count; re-entering the same trigger or reloading a save cannot consume that milestone twice. Anonymous legacy progress calls and multi-petal jumps are rejected. Existing saves retain their already-lost petal count; because older saves did not record event IDs, their historical milestone identities cannot be reconstructed.
+
+No twelve-event puppy chronology has been invented. The master prompt establishes the flower metaphor and the requirement for twelve meaningful events, but does not enumerate twelve puppy-chapter beats. Therefore, scene authors must leave `flower_milestone_id` blank until each corresponding event is confirmed against the original story source. The flower can remain at its current count until the user supplies or confirms the missing event mapping.
+
+Godot runtime validation remains outstanding.
+
 ## Remaining story and gameplay work
 
 | System | Status | Required completion |
