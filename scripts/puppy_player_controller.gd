@@ -21,6 +21,7 @@ var pause_layer: CanvasLayer
 var is_swimming := false
 var _water_surface: Node3D
 var _action_timer := 0.0
+var control_active := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -33,13 +34,20 @@ func _ready() -> void:
 	_visual_root = actor.get_node_or_null("DogVisual") as Node3D
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func set_control_active(active: bool) -> void:
+	control_active = active
+
 func _process(delta: float) -> void:
+	if not control_active:
+		return
 	_wind_camera_shake = move_toward(_wind_camera_shake, 0.0, delta * 0.9)
 	if is_instance_valid(camera_pivot):
 		var shake := sin(float(Time.get_ticks_msec()) * 0.035) * _wind_camera_shake
 		camera_pivot.rotation.z = lerpf(camera_pivot.rotation.z, shake, minf(delta * 7.0, 1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not control_active:
+		return
 	if event.is_action_pressed("pause"):
 		if get_tree().paused:
 			_resume_game()
@@ -61,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _physics_process(delta: float) -> void:
-	if get_tree().paused or not is_instance_valid(actor):
+	if not control_active or get_tree().paused or not is_instance_valid(actor):
 		return
 	if _action_timer > 0.0:
 		_action_timer = maxf(0.0, _action_timer - delta)
