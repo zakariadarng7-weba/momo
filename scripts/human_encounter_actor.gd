@@ -120,10 +120,27 @@ func _setup_human_ai() -> void:
 	_human_ai.connect("target_detected", _on_target_detected)
 	add_child(_human_ai)
 
+	# Hostile actors use the dedicated vision/cover system for the puppy chapter.
+	# The radius-only HumanAI above deliberately ignores playable puppies.
+	var puppy_observer := Node.new()
+	puppy_observer.name = "PuppyStealthObserver"
+	puppy_observer.set_script(load("res://scripts/stealth_observer.gd"))
+	puppy_observer.connect("puppy_spotted", _on_target_detected)
+	puppy_observer.connect("puppy_lost", _on_puppy_lost)
+	add_child(puppy_observer)
+
 
 func _on_target_detected(who: Node3D) -> void:
 	if profile == Profile.HOSTILE and _state != "chase":
 		activate_hostility(who)
+
+
+func _on_puppy_lost(who: Node3D) -> void:
+	if not is_instance_valid(who) or target != who or not who.is_in_group("playable_puppy"):
+		return
+	target = null
+	_state = "patrol"
+	_choose_patrol_target()
 
 
 func interact(_actor: Node3D) -> void:
