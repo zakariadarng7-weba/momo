@@ -49,4 +49,4 @@ func _start_encounter(actor: Node3D) -> void:
 		GameManager.last_checkpoint = checkpoint
 		GameManager.save_game()
 	if is_instance_valid(_cinematic_director) and is_instance_valid(actor):
-		await _cinematic_director.play_environmental_beat(actor, _storm_controller.global_position, 1.6)
+		await _cinematic_director.play_environmental_beat(actor, _storm_controller.global_position, 1.6, 0.022, 3)
