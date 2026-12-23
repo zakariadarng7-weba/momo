@@ -25,9 +25,9 @@ func _initialize_sequence() -> void:
 		_markers.append(marker)
 		marker.set_scent_available(false)
 		if marker.has_signal("scent_discovered"):
-			var callback := _on_marker_discovered.bind(_markers.size() - 1)
-			if not marker.scent_discovered.is_connected(callback):
-				marker.scent_discovered.connect(callback)
+			var callback := Callable(self, "_on_marker_discovered").bind(_markers.size() - 1)
+			if not marker.is_connected("scent_discovered", callback):
+				marker.connect("scent_discovered", callback)
 	_initialized = true
 	_current_index = 0
 	if not _markers.is_empty():
@@ -53,6 +53,7 @@ func reset_sequence() -> void:
 		return
 	_current_index = 0
 	for marker in _markers:
+		marker.reset_scent_discovery()
 		marker.set_scent_available(false)
 	if not _markers.is_empty():
 		_markers[0].set_scent_available(true)
