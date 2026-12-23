@@ -229,3 +229,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - **Scene integration boundary:** the storm controller remains reusable code and is still not instantiated by `scenes/regions/storm_ridge.tscn`. No unverified story location or chronology has been assigned.
 - **Narrative invariant:** the flood separates the mother from her four puppies; she wakes elsewhere and keeps trying to return. The tornado follows the flood. The player survives the natural disaster and never stops it. The cave/bridge placement relative to the tornado remains unrecovered.
 - **Verification:** source-reviewed checks only. Godot parsing, rigid-body contacts, particle rendering, camera response, performance and actual playable rerouting have not been runtime-tested in this environment. The debris shapes are prototype fragments, not final vehicle/tree assets.
+
+
+## Semi-realistic production acceptance standard — 2026-12-23
+
+- Added `docs/SEMI_REALISTIC_PRODUCTION_STANDARD.md` as the visual and technical acceptance gate for final assets.
+- The quality references are The Last of Us Part II and Resident Evil 4 Remake for fidelity only; the game's identity, characters, environments and assets must remain original.
+- The requirement applies to the entire connected world, not only the mother dog: puppies, father, humans, buildings, vegetation, terrain, props, weather, destruction, lighting, animation and audio must meet one coherent semi-realistic standard.
+- Procedural meshes, blockout houses, unverified Blender imports and untested effects remain prototype-only. They cannot be marked complete because they exist or render.
+- This commit records the user's reaffirmed quality bar. It does not itself replace any placeholder asset, create rigs/animations, integrate new licensed models or constitute Godot runtime verification.
