@@ -40,6 +40,13 @@
 | Dedicated CharacterSwitching module | Source-integrated | `scripts/character_switching.gd` now owns the mother-to-witness-puppy control-group transfer, puppy camera/controller creation, short fade, and post-handoff flower-countdown start. `scripts/forest_prologue.gd` retains story validation and delegates the handoff to this reusable module. The mother chapter still cannot start the countdown. Godot runtime verification remains outstanding. |
 
 
+## Shared interaction module
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Reusable InteractionController | Source-integrated | `scripts/interaction_controller.gd` owns the shared camera raycast, interactable validation, action dispatch and contextual label. Both `player_controller.gd` and `puppy_player_controller.gd` delegate interaction to it; the puppy now also supports the shared E interaction action. Runtime collision/UI testing remains outstanding. |
+
+
 ## Reusable encounter prototypes
 
 | Requirement | Status | Evidence / remaining work |
