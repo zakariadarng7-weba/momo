@@ -42,7 +42,7 @@ func respond_to_play(actor: Node3D) -> void:
 	_play_hop_timer = 0.0
 	_state = PuppyState.PLAY
 	_state_timer = _play_time
-	_face_toward(actor.global_position)
+	_face_toward(actor.global_position, get_physics_process_delta_time())
 	_play_pose("play", _play_time)
 
 func _physics_process(delta: float) -> void:
@@ -137,7 +137,7 @@ func _process_explore(delta: float) -> void:
 		return
 	var direction := offset.normalized()
 	_steer(direction * move_speed * 0.72, delta)
-	_face_toward(global_position + direction)
+	_face_toward(global_position + direction, delta)
 
 func _process_rest(delta: float) -> void:
 	_brake(delta)
