@@ -286,3 +286,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - **Verification:** source review and text-level structural checks only. Godot parsing, animation event delivery, camera transition, AI movement and end-to-end playthrough remain untested because Godot runtime is unavailable.
 
 - The hostile gang actor now enters a stationary post-capture state only if the capture callback successfully advances the story to `PUPPY_JOURNEY`. It no longer continues chasing/throwing after the handoff. This is an AI state guard, not a capture animation or restraint implementation.
+
+## Latest implementation increment — cinematic puppy handoff fade
+
+- Replaced the immediate visible camera cut at the mother-to-puppy handoff with a short full-screen fade to black, camera activation, then fade back in.
+- The puppy is assigned player input before the fade, but the flower countdown flag is now recorded only after the puppy camera is made current. This keeps the countdown behind the actual player/camera transition rather than firing at the start of the mother-capture callback.
+- The fade is technical presentation only: it does not add a new story event, movement sequence, dialogue, capture choreography or a new petal milestone.
+- The handoff has an in-progress guard to prevent duplicate transition overlays.
+- **Status:** source-integrated into the existing forest_prologue.tscn runtime path through scripts/forest_prologue.gd. Godot parser, tween property path, viewport fade, camera activation, input ownership, save persistence and reload behaviour remain runtime-unverified.
