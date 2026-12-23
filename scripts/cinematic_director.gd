@@ -86,6 +86,8 @@ func play_environmental_beat(
 			gameplay_camera.current = true
 		if is_instance_valid(actor):
 			_set_actor_control(actor, true)
+		if is_instance_valid(stage):
+			stage.queue_free()
 		_playing = false
 		return
 	if impact_shake_strength > 0.0:
