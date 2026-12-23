@@ -636,6 +636,6 @@ Additional open requirements remain: large connected world scale; mother fatigue
 ## Puppy stealth cover — automated Godot regression test (2026-12-23)
 
 - Added `tests/test_puppy_stealth_zone.gd`, a headless Godot SceneTree test that creates a puppy and two overlapping concealment Areas at runtime.
-- The test checks five outcomes: initial concealment, remaining hidden after leaving one overlapping volume, only one cover source remaining, standing up cancels concealment, sneaking restores it, and removing the final volume clears it. (The source prints the assertion count; each condition is checked independently.)
+- The test checks six assertions: initial concealment, remaining hidden after leaving one overlapping volume, only one cover source remaining, standing up cancels concealment, sneaking restores it, and removing the final volume clears it.
 - Added the test to `.github/workflows/godot-validation.yml` after import and startup smoke checks.
 - This is the first automated runtime regression check for the cover ownership fix. Its result is pending until the latest GitHub Actions run completes; do not mark the test passed based on source review alone.
