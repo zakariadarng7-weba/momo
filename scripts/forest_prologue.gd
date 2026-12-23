@@ -7,6 +7,12 @@ var message_label: Label
 var _puppies: Array[CharacterBody3D] = []
 @export_range(1, 4, 1) var playable_puppy_number := 1
 
+const FAMILY_HOME_POSITION := Vector3(0.0, 1.1, 7.0)
+const FAMILY_RETURN_VISIBILITY_DISTANCE := 28.0
+var _family_puppies_revealed := false
+var _flower_node: Node3D
+var _flower_asset: Node3D
+
 func _ready() -> void:
 	rng.randomize()
 	_setup_environment()
@@ -24,8 +30,22 @@ func _ready() -> void:
 	_setup_hud()
 	if not GameManager.puppy_journey_started.is_connected(_begin_puppy_journey):
 		GameManager.puppy_journey_started.connect(_begin_puppy_journey)
+	if not GameManager.story_phase_changed.is_connected(_on_story_phase_changed):
+		GameManager.story_phase_changed.connect(_on_story_phase_changed)
+	_apply_family_story_state()
 	if GameManager.story_phase >= GameManager.StoryPhase.PUPPY_JOURNEY:
 		_begin_puppy_journey()
+
+func _process(_delta: float) -> void:
+	if _family_puppies_revealed or GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
+		return
+	var mother := get_tree().get_first_node_in_group("player") as Node3D
+	if is_instance_valid(mother) and mother.global_position.distance_to(FAMILY_HOME_POSITION) <= FAMILY_RETURN_VISIBILITY_DISTANCE:
+		_reveal_family_puppies()
+
+func _on_story_phase_changed(_previous_phase: int, current_phase: int) -> void:
+	if current_phase >= GameManager.StoryPhase.MOTHER_SEARCH:
+		_apply_family_story_state()
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -233,26 +253,63 @@ func _spawn_companion() -> void:
 func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: Vector3) -> void:
 	var puppy := CharacterBody3D.new()
 	puppy.name = "Puppy_%02d" % puppy_number
-	puppy.position = mother.position + formation_offset
-	var flood_separation_recorded := bool(GameManager.story_flags.get("flood_puppies_left_behind", false))
-	var saved_puppy_positions: Variant = GameManager.story_flags.get("flood_puppy_positions", {})
-	if flood_separation_recorded and saved_puppy_positions is Dictionary and saved_puppy_positions.has(puppy.name):
-		var saved_position: Variant = saved_puppy_positions[puppy.name]
-		if saved_position is Vector3:
-			puppy.position = saved_position
+	var family_anchor := FAMILY_HOME_POSITION + formation_offset
+	puppy.position = mother.position + formation_offset if GameManager.story_phase < GameManager.StoryPhase.MOTHER_SEARCH else family_anchor
 	puppy.add_to_group("companion")
 	puppy.add_to_group("dog_pack")
 	puppy.add_to_group("wind_reactive")
 	_add_dog_collision(puppy, 0.22, 0.58)
 	_add_fallback_puppy(puppy, puppy_number)
 	puppy.set_script(load("res://scripts/dog_pack_member.gd"))
-	puppy.set("follow_target", mother)
+	puppy.set("follow_target", mother if GameManager.story_phase < GameManager.StoryPhase.MOTHER_SEARCH else null)
 	puppy.set("formation_offset", formation_offset)
 	puppy.set("move_speed", 2.65 + float(puppy_number % 2) * 0.2)
 	add_child(puppy)
-	if flood_separation_recorded and puppy.has_method("stay_behind_after_flood_separation"):
-		puppy.call("stay_behind_after_flood_separation")
 	_puppies.append(puppy)
+	if GameManager.story_phase >= GameManager.StoryPhase.MOTHER_SEARCH:
+		if puppy.has_method("stay_at_family_location"):
+			puppy.stay_at_family_location(family_anchor)
+		puppy.visible = false
+		puppy.collision_layer = 0
+		puppy.collision_mask = 0
+
+## Lock all four puppies to their original home once the mother leaves to search.
+## They are hidden during the long journey and revealed only as she returns.
+func _apply_family_story_state() -> void:
+	if GameManager.story_phase < GameManager.StoryPhase.MOTHER_SEARCH:
+		return
+	var mother := get_tree().get_first_node_in_group("player") as Node3D
+	var reveal_now := GameManager.story_phase >= GameManager.StoryPhase.PUPPY_JOURNEY
+	if is_instance_valid(mother):
+		reveal_now = reveal_now or mother.global_position.distance_to(FAMILY_HOME_POSITION) <= FAMILY_RETURN_VISIBILITY_DISTANCE
+	for i in range(_puppies.size()):
+		var puppy := _puppies[i]
+		if not is_instance_valid(puppy):
+			continue
+		var offsets := [
+			Vector3(-1.15, 0.0, 1.8),
+			Vector3(1.15, 0.0, 1.8),
+			Vector3(-1.15, 0.0, 3.5),
+			Vector3(1.15, 0.0, 3.5)
+		]
+		var anchor := FAMILY_HOME_POSITION + offsets[i]
+		if puppy.has_method("stay_at_family_location"):
+			puppy.stay_at_family_location(anchor)
+		if reveal_now:
+			_reveal_family_puppies()
+		else:
+			puppy.visible = false
+			puppy.collision_layer = 0
+			puppy.collision_mask = 0
+
+func _reveal_family_puppies() -> void:
+	_family_puppies_revealed = true
+	for puppy in _puppies:
+		if not is_instance_valid(puppy):
+			continue
+		puppy.visible = true
+		puppy.collision_layer = 1
+		puppy.collision_mask = 1
 
 ## Called by the authored capture sequence after the gang has taken the mother.
 ## The phase gate prevents the puppy chapter/countdown from starting early.
@@ -281,9 +338,14 @@ func _begin_puppy_journey() -> void:
 		return
 	var index := clampi(playable_puppy_number - 1, 0, _puppies.size() - 1)
 	var puppy := _puppies[index]
+	_reveal_family_puppies()
 	if not is_instance_valid(puppy) or puppy.has_node("PuppyPlayerController"):
 		return
 	_puppy_handoff_in_progress = true
+	if is_instance_valid(_flower_node):
+		_flower_node.visible = true
+	if is_instance_valid(_flower_asset):
+		_flower_asset.visible = true
 	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if is_instance_valid(mother) and mother != puppy:
 		mother.remove_from_group("player")
@@ -309,9 +371,11 @@ func _begin_puppy_journey() -> void:
 	ai_controller.set_script(load("res://scripts/puppy_player_controller.gd"))
 	ai_controller.set("camera_pivot", camera_pivot)
 	puppy.add_child(ai_controller)
+	# The other three puppies remain at the family home. Only the witnessed
+	# puppy becomes playable; the family does not form a travelling follower pack.
 	for member in _puppies:
-		if member != puppy and is_instance_valid(member):
-			member.set("follow_target", puppy)
+		if member != puppy and is_instance_valid(member) and member.has_method("stay_at_family_location"):
+			member.stay_at_family_location(member.global_position)
 	GameManager.set_message("You are now guiding one of the puppies.")
 	_play_puppy_handoff_transition(camera, ai_controller)
 
@@ -505,6 +569,8 @@ func _spawn_flower() -> void:
 	var flower := StaticBody3D.new()
 	flower.name = "FirstFlower"
 	flower.position = Vector3(2.6, 0.0, -5.0)
+	flower.visible = false
+	_flower_node = flower
 	flower.set_script(load("res://scripts/flower_progress.gd"))
 	var stem := MeshInstance3D.new()
 	var stem_mesh := CylinderMesh.new()
@@ -536,6 +602,8 @@ func _spawn_flower() -> void:
 	if flower_asset:
 		flower_asset.position = Vector3(2.6, 0, -5)
 		flower_asset.scale = Vector3.ONE * 0.3
+		flower_asset.visible = false
+		_flower_asset = flower_asset
 		add_child(flower_asset)
 
 func _add_box(pos: Vector3, size: Vector3, tint: Color, node_name: String, solid: bool) -> void:
