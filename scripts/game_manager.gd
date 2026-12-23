@@ -99,8 +99,10 @@ func advance_story_phase(next_phase: int) -> bool:
 		puppy_journey_started.emit()
 	return true
 
+## The flower countdown belongs only to the playable puppy chapter.
+## ENDING is deliberately excluded so no late trigger can remove another petal.
 func can_start_flower_countdown() -> bool:
-	return story_phase >= StoryPhase.PUPPY_JOURNEY
+	return story_phase == StoryPhase.PUPPY_JOURNEY
 
 ## The phase gate only permits the countdown; this method records its actual start.
 func start_flower_countdown() -> bool:
