@@ -4,6 +4,16 @@
 **Branch:** `ai/the-last-petal-foundation`  
 **Policy:** A task is not complete because a script or placeholder exists. Mark it complete only after scene integration and Godot runtime verification.
 
+## Story phase progression — opening exploration wiring (source-integrated)
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Family opening can advance to father-missing phase | Source-integrated | `scripts/forest_prologue.gd`: when the active mother explores beyond the opening-home radius (45 m), `GameManager` advances from `FAMILY_OPENING` to `FATHER_MISSING`. |
+| Mother-search phase becomes reachable | Source-integrated | Continuing beyond 1.75 × that radius advances to `MOTHER_SEARCH`; this unlocks the existing family-home lock/reveal logic and satisfies the phase prerequisite used by the capture handoff. |
+| Pre-change backup | Created | `backups/story_progression/forest_prologue.gd.pre_story_phase_wiring` preserves the previous prologue script. |
+
+**Important boundary:** these distance gates repair the missing ordered phase transitions. They do not implement the father's departure actor, departure animation, scent trail, or a cinematic explaining his disappearance. Those remain incomplete and must be authored from the original story sequence. Trigger distances are provisional gameplay thresholds and need in-engine level-design tuning. No petal milestone IDs or final-arrival coordinates were invented.
+
 ## Current milestone: opening farm + reusable encounter prototypes
 
 | Requirement | Status | Evidence / remaining work |
