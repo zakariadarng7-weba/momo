@@ -20,6 +20,7 @@ var _cinematic_director: Node
 var _father: CharacterBody3D
 var _opening_elapsed := 0.0
 var _father_departure_started := false
+var _father_scent_clues_created := false
 @export_range(15.0, 300.0, 1.0) var father_departure_minimum_opening_seconds := 75.0
 @export_range(5.0, 50.0, 1.0) var father_departure_observation_radius := 26.0
 const FATHER_DEPARTURE_DESTINATION := Vector3(-5.0, 1.1, -31.0)
@@ -136,12 +137,13 @@ func _on_story_phase_changed(_previous_phase: int, current_phase: int) -> void:
 ## The father's departure route becomes a discoverable scent trail only after
 ## he has left. These are reusable gameplay clues, not additional story events.
 func _activate_father_scent_clues() -> void:
-	if get_tree().get_nodes_in_group("scent_marker").size() > 0:
+	if _father_scent_clues_created:
 		return
 	var marker_scene := load("res://scenes/interactables/scent_marker.tscn") as PackedScene
 	if marker_scene == null:
 		push_warning("THE LAST PETAL: scent marker scene could not be loaded.")
 		return
+	_father_scent_clues_created = true
 	var clue_positions := [
 		Vector3(-2.4, 0.06, -7.5),
 		Vector3(-3.3, 0.06, -18.5),
