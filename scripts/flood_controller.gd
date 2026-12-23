@@ -1,9 +1,22 @@
 extends MeshInstance3D
 
 @export var drift_speed := 0.85
+@export var current_velocity := Vector3(2.15, 0.0, 0.12)
+@export var flood_rise_speed := 0.22
+@export var maximum_flood_rise := 2.2
+
 var elapsed := 0.0
+var _flood_active := false
+var _flood_rise := 0.0
+var _water_area: Area3D
+var _water_collision: CollisionShape3D
 
 func _ready() -> void:
+	add_to_group("water_current")
+	_setup_water_shader()
+	_setup_water_volume()
+
+func _setup_water_shader() -> void:
 	var water_shader := Shader.new()
 	water_shader.code = """
 shader_type spatial;
@@ -29,8 +42,48 @@ void fragment() {
 	water_material.shader = water_shader
 	material_override = water_material
 
+func _setup_water_volume() -> void:
+	_water_area = Area3D.new()
+	_water_area.name = "SwimmableWaterVolume"
+	_water_area.collision_layer = 0
+	_water_area.collision_mask = 1
+	_water_area.monitoring = true
+	_water_collision = CollisionShape3D.new()
+	var volume_shape := BoxShape3D.new()
+	volume_shape.size = Vector3(110.0, 2.8, 10.0)
+	_water_collision.shape = volume_shape
+	_water_collision.position.y = -0.45
+	_water_area.add_child(_water_collision)
+	_water_area.body_entered.connect(_on_water_body_entered)
+	_water_area.body_exited.connect(_on_water_body_exited)
+	add_child(_water_area)
+
+func _on_water_body_entered(body: Node3D) -> void:
+	if body.is_in_group("player") and body.has_method("set_water_state"):
+		body.set_water_state(true, self)
+
+func _on_water_body_exited(body: Node3D) -> void:
+	if body.is_in_group("player") and body.has_method("set_water_state"):
+		body.set_water_state(false, null)
+
+func get_current_at(_world_position: Vector3) -> Vector3:
+	return current_velocity
+
+func get_surface_height() -> float:
+	return global_position.y
+
+func start_flood() -> void:
+	_flood_active = true
+
+func stop_flood() -> void:
+	_flood_active = false
+
 func _process(delta: float) -> void:
 	elapsed += delta
+	if _flood_active and _flood_rise < maximum_flood_rise:
+		var rise := minf(flood_rise_speed * delta, maximum_flood_rise - _flood_rise)
+		_flood_rise += rise
+		position.y += rise
 	for debris in get_tree().get_nodes_in_group("flood_debris"):
 		var debris_node := debris as Node3D
 		if debris_node == null or debris_node.get_parent() != self:
@@ -41,6 +94,6 @@ func _process(delta: float) -> void:
 		local_position.x += drift_speed_for_log * delta
 		if local_position.x > 55.0:
 			local_position.x = -55.0
-		local_position.y = 0.16 + sin(elapsed * 1.7 + drift_phase) * 0.045
+		local_position.y = 0.16 + _flood_rise + sin(elapsed * 1.7 + drift_phase) * 0.045
 		debris_node.position = local_position
 		debris_node.rotation.y += delta * 0.12
