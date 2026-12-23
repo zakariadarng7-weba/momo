@@ -14,6 +14,21 @@
 
 **Important boundary:** these distance gates repair the missing ordered phase transitions. They do not implement the father's departure actor, departure animation, scent trail, or a cinematic explaining his disappearance. Those remain incomplete and must be authored from the original story sequence. Trigger distances are provisional gameplay thresholds and need in-engine level-design tuning. No petal milestone IDs or final-arrival coordinates were invented.
 
+## Father actor and departure beat — source-integrated prototype
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Separate father actor in the opening scene | Source-integrated prototype | `scripts/forest_prologue.gd` spawns `FatherDog` separately from the mother and four puppies. |
+| Distinct visual identity | Blockout | Reuses the existing dog model/fallback with a warm sable material overlay. This is not a final father-specific rig or model. |
+| Physical departure | Source-integrated prototype | `scripts/father_dog.gd` moves the father through the forest toward a departure waypoint, then hides/disables his collision and emits `departure_completed`. |
+| Departure timing | Provisional | The departure becomes eligible after 75 seconds of opening play, when the mother is within 26 m of the family home. Both values are exported for level-design tuning. |
+| Ordered phase progression | Source-integrated | `FATHER_MISSING` is entered only after the father completes his departure. The mother-search phase still requires the mother to explore farther into the world. |
+| Backups | Created | `backups/father_departure/forest_prologue.gd.before_father_actor` and `backups/father_departure/forest_prologue.gd.before_father_spawn_wiring`. |
+
+**Not yet complete:** a final father-specific Blender model/rig, verified departure animation, authored farewell interaction/cinematic, scent trail, and an in-engine pacing review. The actor uses the existing shared dog asset and procedural fallback where needed. No new story event has been added beyond the father's departure already specified by the user.
+
+**Verification:** source changes only. Do not mark this as runtime-tested until the Godot 4.3 import and headless startup checks pass and the departure is played in-engine.
+
 ## Current milestone: opening farm + reusable encounter prototypes
 
 | Requirement | Status | Evidence / remaining work |
