@@ -22,6 +22,7 @@ var is_swimming := false
 var _water_surface: Node3D
 var _action_timer := 0.0
 var control_active := false
+var _interaction_controller: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,7 +33,20 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	_visual_root = actor.get_node_or_null("DogVisual") as Node3D
+	_setup_interaction_controller()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _setup_interaction_controller() -> void:
+	var view_camera := camera_pivot.get_node_or_null("PuppyCamera") as Camera3D if is_instance_valid(camera_pivot) else null
+	if not is_instance_valid(view_camera):
+		push_warning("Puppy interaction controller has no active view camera.")
+		return
+	_interaction_controller = Node.new()
+	_interaction_controller.name = "InteractionController"
+	_interaction_controller.set_script(load("res://scripts/interaction_controller.gd"))
+	_interaction_controller.set("actor", actor)
+	_interaction_controller.set("view_camera", view_camera)
+	add_child(_interaction_controller)
 
 func set_control_active(active: bool) -> void:
 	control_active = active
@@ -67,6 +81,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("dog_sniff") and not get_tree().paused:
 		_sniff_for_clues()
 		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("interact") and not get_tree().paused:
+		if is_instance_valid(_interaction_controller):
+			var target := _interaction_controller.get_target() as Node
+			_interaction_controller.interact_with(target)
+		get_viewport().set_input_as_handled()
+		return
 
 func _physics_process(delta: float) -> void:
 	if not control_active or get_tree().paused or not is_instance_valid(actor):
