@@ -152,7 +152,7 @@ func _add_tree(pos: Vector3, scale_value: float) -> void:
 	var wind_receiver := Node3D.new()
 	wind_receiver.name = "WindResponse"
 	wind_receiver.set_script(load("res://scripts/wind_reactive_prop.gd"))
-	root.add_child(wind_receiver)
+	crown.add_child(wind_receiver)
 	add_child(root)
 
 func _add_rock(pos: Vector3, size: float) -> void:
