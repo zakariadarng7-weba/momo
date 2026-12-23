@@ -331,3 +331,13 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - If the Blender asset cannot be imported, the old simple procedural stem/bloom fallback is retained so the scene does not lose its flower entirely.
 - **Important inspection limit:** the Blender binary could not be opened in Blender in this environment. The asset's internal object names, exact petal count, materials and shape are therefore not confirmed. If its petals are not named with “petal”, the controller will use the temporary rig; inspect and rename the authored meshes in Blender to let the real model drive the animation.
 - **Verification:** source-reviewed only. Godot import, hierarchy discovery, actual model appearance, petal transforms, save/load and audio playback still require a Godot 4.3 runtime pass.
+
+## Final reveal cinematic pass — 2026-12-23
+
+- Expanded `scripts/final_reveal_sequence.gd` from a signal-only hook into a staged cinematic sequence. It still waits for both required conditions: the final petal's fall animation has completed and the witness puppy reaches the final-arrival trigger.
+- The controller locks puppy input, creates a dedicated cinematic camera, fades into letterboxed framing, pushes the camera toward the distant scene, and animates a restrained gang/mother silhouette beat.
+- The decisive action is hidden behind a full cut to black. The staging communicates the gang's beheading without showing injury, a severed head or gore. It then cuts to a close view of the puppy and gradually changes the eye materials to red emission; the story phase advances to ENDING after the transformation.
+- Optional authored mother/gang silhouette scenes and an optional reveal audio player can replace the generated fallback silhouettes. The current fallback is deliberately only a blocking/lighting guide; it is not a final character model, rig, mocap performance or AAA-quality environment.
+- The existing danger score is lowered during the reveal so the visual beat can take focus. No unverified sound effect or dialogue has been invented.
+- **Still required for production quality:** author/assign the final mother and gang character scenes, rigged action/reaction animations, a confirmed final location and its Area3D trigger, final camera/lighting polish, and a properly licensed/auditioned sound cue. The trigger helper remains unplaced because the final location is not yet confirmed by the source story.
+- **Verification:** source checks only. Godot is not installed in this environment, so parser/import, runtime tweening, camera ownership, animation, materials, audio playback and end-to-end story timing remain untested.
