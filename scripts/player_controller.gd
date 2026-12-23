@@ -8,6 +8,7 @@ extends CharacterBody3D
 @export var maximum_stamina := 100.0
 @export var stamina_drain_rate := 22.0
 @export var stamina_recovery_rate := 15.0
+@export var max_wind_drift_speed := 7.0
 @onready var pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 
@@ -167,6 +168,12 @@ func get_stamina_ratio() -> float:
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
+	var horizontal := Vector2(_external_wind_velocity.x, _external_wind_velocity.z)
+	if horizontal.length() > max_wind_drift_speed:
+		horizontal = horizontal.normalized() * max_wind_drift_speed
+	_external_wind_velocity.x = horizontal.x
+	_external_wind_velocity.z = horizontal.y
+	_external_wind_velocity.y = clampf(_external_wind_velocity.y, -2.0, 2.0)
 
 func _update_visual_facing(delta: float) -> void:
 	if not is_instance_valid(visual_root):
