@@ -20,6 +20,7 @@ var patrol_target := Vector3.ZERO
 var _stone_timer := 0.0
 var _model: Node3D
 var _state := "patrol"
+var _capture_completed := false
 
 func _ready() -> void:
 	add_to_group("human_encounter")
@@ -69,6 +70,13 @@ func _build_placeholder() -> void:
 		_model.add_child(limb)
 
 func _physics_process(delta: float) -> void:
+	if _capture_completed:
+		velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
+		velocity.y = -0.5 if is_on_floor() else velocity.y - 19.0 * delta
+		move_and_slide()
+		return
+
 	_stone_timer = maxf(0.0, _stone_timer - delta)
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if profile == Profile.HOSTILE and _state != "chase" and is_instance_valid(player):
@@ -153,8 +161,14 @@ func _throw_warning_stone(victim: Node3D) -> void:
 ## Called by the authored gang capture animation/event once the mother has
 ## actually been restrained. Ordinary hostile encounters do not trigger this.
 func complete_mother_capture() -> void:
-	if profile != Profile.HOSTILE:
+	if profile != Profile.HOSTILE or _capture_completed:
 		return
 	var capture_sequence := get_node_or_null("MotherCaptureSequence")
-	if is_instance_valid(capture_sequence) and capture_sequence.has_method("complete_capture"):
-		capture_sequence.complete_capture()
+	if not is_instance_valid(capture_sequence) or not capture_sequence.has_method("complete_capture"):
+		push_warning("THE LAST PETAL: hostile actor has no mother-capture sequence.")
+		return
+	capture_sequence.complete_capture()
+	if GameManager.story_phase == GameManager.StoryPhase.PUPPY_JOURNEY:
+		_capture_completed = true
+		target = null
+		_state = "capture_complete"
