@@ -313,11 +313,11 @@ func _begin_puppy_journey() -> void:
 		if member != puppy and is_instance_valid(member):
 			member.set("follow_target", puppy)
 	GameManager.set_message("You are now guiding one of the puppies.")
-	_play_puppy_handoff_transition(camera)
+	_play_puppy_handoff_transition(camera, ai_controller)
 
 ## A short fade masks the camera/player change without adding story choreography.
-## The flower countdown is recorded only after the puppy camera becomes active.
-func _play_puppy_handoff_transition(target_camera: Camera3D) -> void:
+## Input and the flower countdown begin only after the puppy camera becomes active.
+func _play_puppy_handoff_transition(target_camera: Camera3D, puppy_controller: Node) -> void:
 	var transition_layer := CanvasLayer.new()
 	transition_layer.name = "PuppyHandoffFade"
 	transition_layer.layer = 100
@@ -340,6 +340,8 @@ func _play_puppy_handoff_transition(target_camera: Camera3D) -> void:
 		return
 
 	target_camera.current = true
+	if is_instance_valid(puppy_controller) and puppy_controller.has_method("set_control_active"):
+		puppy_controller.set_control_active(true)
 	GameManager.start_flower_countdown()
 	var fade_back := create_tween()
 	fade_back.tween_property(fade, "color:a", 0.0, 0.72)
