@@ -13,6 +13,8 @@ var flash_time := 0.0
 var flash_light: OmniLight3D
 var funnel: Node3D
 var _wind_audio: AudioStreamPlayer3D
+var _rain_particles: CPUParticles3D
+var _debris_particles: CPUParticles3D
 
 func _ready() -> void:
 	add_to_group("tornado_controller")
@@ -60,8 +62,68 @@ func _ready() -> void:
 		layer.position.y = 1.6 + i * 2.45
 		layer.position.x = sin(i * 0.8) * 1.5
 		funnel.add_child(layer)
+	_setup_storm_particles()
+	_set_storm_particles_active(active)
 	if active:
 		_start_wind_audio()
+
+func _setup_storm_particles() -> void:
+	# Reusable environmental VFX only; this does not assign a story location or sequence.
+	_rain_particles = CPUParticles3D.new()
+	_rain_particles.name = "StormRain"
+	_rain_particles.amount = 220
+	_rain_particles.lifetime = 1.35
+	_rain_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_rain_particles.emission_box_extents = Vector3(34.0, 13.0, 34.0)
+	_rain_particles.position = Vector3(0.0, 13.0, 0.0)
+	_rain_particles.direction = Vector3(0.12, -1.0, 0.0)
+	_rain_particles.spread = 7.0
+	_rain_particles.gravity = Vector3(0.0, -19.0, 0.0)
+	_rain_particles.initial_velocity_min = 22.0
+	_rain_particles.initial_velocity_max = 31.0
+	_rain_particles.scale_amount_min = 0.75
+	_rain_particles.scale_amount_max = 1.25
+	var rain_mesh := QuadMesh.new()
+	rain_mesh.size = Vector2(0.025, 0.72)
+	var rain_material := StandardMaterial3D.new()
+	rain_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rain_material.albedo_color = Color(0.58, 0.68, 0.76, 0.48)
+	rain_material.no_depth_test = true
+	rain_mesh.material = rain_material
+	_rain_particles.mesh = rain_mesh
+	add_child(_rain_particles)
+
+	_debris_particles = CPUParticles3D.new()
+	_debris_particles.name = "StormDebris"
+	_debris_particles.amount = 72
+	_debris_particles.lifetime = 3.2
+	_debris_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_debris_particles.emission_box_extents = Vector3(22.0, 8.0, 22.0)
+	_debris_particles.position = Vector3(0.0, 3.0, 0.0)
+	_debris_particles.direction = Vector3(1.0, 0.12, 0.0)
+	_debris_particles.spread = 165.0
+	_debris_particles.gravity = Vector3(0.0, -2.8, 0.0)
+	_debris_particles.initial_velocity_min = 4.0
+	_debris_particles.initial_velocity_max = 12.0
+	_debris_particles.angular_velocity_min = -240.0
+	_debris_particles.angular_velocity_max = 240.0
+	_debris_particles.scale_amount_min = 0.12
+	_debris_particles.scale_amount_max = 0.42
+	var debris_mesh := BoxMesh.new()
+	debris_mesh.size = Vector3(0.16, 0.07, 0.035)
+	var debris_material := StandardMaterial3D.new()
+	debris_material.albedo_color = Color(0.24, 0.20, 0.14)
+	debris_material.roughness = 1.0
+	debris_mesh.material = debris_material
+	_debris_particles.mesh = debris_mesh
+	add_child(_debris_particles)
+
+func _set_storm_particles_active(enabled: bool) -> void:
+	if is_instance_valid(_rain_particles):
+		_rain_particles.emitting = enabled
+	if is_instance_valid(_debris_particles):
+		_debris_particles.emitting = enabled
 
 func _physics_process(delta: float) -> void:
 	if active:
@@ -95,6 +157,7 @@ func start_storm() -> void:
 	active = true
 	elapsed = 0.0
 	flash_time = 0.0
+	_set_storm_particles_active(true)
 	_start_wind_audio()
 
 func _start_wind_audio() -> void:
@@ -120,6 +183,7 @@ func stop_storm() -> void:
 	active = false
 	elapsed = 0.0
 	flash_time = 0.0
+	_set_storm_particles_active(false)
 	if is_instance_valid(flash_light):
 		flash_light.light_energy = 0.0
 	if is_instance_valid(_wind_audio):
