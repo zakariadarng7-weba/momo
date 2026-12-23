@@ -17,6 +17,8 @@ var stamina := 100.0
 var _external_wind_velocity := Vector3.ZERO
 var _wind_camera_shake := 0.0
 var _visual_root: Node3D
+var _collision_shape: CollisionShape3D
+var _standing_capsule_height := 0.58
 var pause_layer: CanvasLayer
 var is_swimming := false
 var _water_surface: Node3D
@@ -35,6 +37,9 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	_visual_root = actor.get_node_or_null("DogVisual") as Node3D
+	_collision_shape = actor.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if is_instance_valid(_collision_shape) and _collision_shape.shape is CapsuleShape3D:
+		_standing_capsule_height = (_collision_shape.shape as CapsuleShape3D).height
 	_setup_camera_controller()
 	_setup_interaction_controller()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -147,6 +152,11 @@ func _set_sneaking(active: bool) -> void:
 	else:
 		actor.remove_from_group("puppy_sneaking")
 		actor.remove_from_group("puppy_hidden")
+	if is_instance_valid(_collision_shape) and _collision_shape.shape is CapsuleShape3D:
+		var capsule := _collision_shape.shape as CapsuleShape3D
+		capsule.height = maxf(capsule.radius * 2.0, minf(_standing_capsule_height, 0.46)) if active else _standing_capsule_height
+	if is_instance_valid(camera_pivot):
+		camera_pivot.position.y = 0.25 if active else 0.38
 
 func set_water_state(active: bool, water_surface: Node3D) -> void:
 	if not is_instance_valid(actor):
