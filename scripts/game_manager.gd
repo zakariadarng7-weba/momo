@@ -21,6 +21,7 @@ func _setup_input() -> void:
 	_add_key_action("interact", [KEY_E])
 	_add_key_action("pause", [KEY_ESCAPE])
 	_add_key_action("sprint", [KEY_SHIFT])
+	_add_key_action("jump", [KEY_SPACE])
 
 func _add_key_action(action: String, keys: Array) -> void:
 	if not InputMap.has_action(action):
