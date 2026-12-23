@@ -238,3 +238,15 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The requirement applies to the entire connected world, not only the mother dog: puppies, father, humans, buildings, vegetation, terrain, props, weather, destruction, lighting, animation and audio must meet one coherent semi-realistic standard.
 - Procedural meshes, blockout houses, unverified Blender imports and untested effects remain prototype-only. They cannot be marked complete because they exist or render.
 - This commit records the user's reaffirmed quality bar. It does not itself replace any placeholder asset, create rigs/animations, integrate new licensed models or constitute Godot runtime verification.
+
+
+## Storm Ridge scene integration — 2026-12-23
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Storm controller instantiated in streamed Storm Ridge | Source-integrated | `scenes/regions/storm_ridge.tscn` now owns a `StormController` node using `scripts/storm_controller.gd`; the controller is part of the actual region scene rather than an unattached script. |
+| Player-triggered storm start | Source-integrated | `scripts/storm_ridge_encounter.gd` is attached to an Area3D encounter volume (62 m radius); it starts the sibling controller when the active player enters. |
+| Gradual storm ramp | Configured, runtime unverified | Ridge controller uses a 12-second ramp-up and 52 m wind radius. Existing controller handles wind, tornado asset animation, rain/debris particles, physical debris, lightning and 3D wind audio. |
+| Runtime validation | Not complete | Godot executable is unavailable in this environment. Verify scene import, Area3D overlap, tornado GLB animation, physics, audio and streamed-region unload/reload in Godot 4.3. Check that the trigger does not retrigger unexpectedly after region reload and that storm-state persistence matches the intended story checkpoint. |
+
+**Important:** This integration fixes the previous missing scene attachment, but does not create final-quality vehicle/tree destruction, route blockages, shelter gameplay or authored alternate paths. Those remain separate tasks. It is source-integrated, not runtime-tested or production-complete.
