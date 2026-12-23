@@ -25,7 +25,11 @@ func _ready() -> void:
 	_build_long_trails()
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_stream_player):
+	# The controlled character changes from the mother to a puppy during the
+	# story. A cached Node can remain valid after leaving the "player" group,
+	# so validity alone is not enough to keep world streaming attached to the
+	# currently controlled character.
+	if not is_instance_valid(_stream_player) or not _stream_player.is_in_group("player"):
 		_stream_player = get_tree().get_first_node_in_group("player") as Node3D
 	if is_instance_valid(_stream_player):
 		_update_region_streaming()
