@@ -38,10 +38,6 @@ func complete_capture() -> void:
 	if not is_instance_valid(witness):
 		push_warning("THE LAST PETAL: configured witness puppy was not found: " + selected_name)
 		return
-	if not witness.has_method("follow_mother_during_capture"):
-		push_warning("THE LAST PETAL: witness puppy has no capture-follow behaviour.")
-		return
-
 	# Advance the chapter first. The scene's phase handler switches the camera
 	# and player group synchronously; no character is stranded if that gate fails.
 	if not scene_root.begin_puppy_journey_after_capture(selected_number):
@@ -49,12 +45,10 @@ func complete_capture() -> void:
 		return
 
 	_capture_completed = true
-	# Only the witnessing puppy follows the captured mother. The other three
-	# remain together at the reunion point after the player/camera handoff.
+	# The witness stays at its established family-home/hiding position. The
+	# other three siblings also remain at home; no puppy follows the captured mother.
 	for puppy in puppies:
 		if not is_instance_valid(puppy) or puppy == witness:
 			continue
-		if puppy.has_method("stay_behind_after_flood_separation"):
-			puppy.stay_behind_after_flood_separation()
-
-	witness.follow_mother_during_capture(mother)
+		if puppy.has_method("stay_at_family_location"):
+			puppy.stay_at_family_location(puppy.global_position)
