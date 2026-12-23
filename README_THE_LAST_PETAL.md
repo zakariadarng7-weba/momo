@@ -40,6 +40,15 @@ This is a **prototype gameplay implementation**, not the finished farm chapter:
 
 See `docs/IMPLEMENTATION_BACKLOG.md` for the complete feature-by-feature status and acceptance gates.
 
+## Park visitor, truck and gang foundations
+
+Reusable scene prototypes are now available:
+- `scenes/characters/park_visitor.tscn`: neutral human actor.
+- `scenes/characters/gang_member.tscn`: hostile human actor with basic detection/chase and a non-graphic warning-stone reaction.
+- `scenes/props/truck_blockout.tscn`: parked truck blockout prop.
+
+These are not yet placed in the story world. The actor visuals are procedural placeholders, movement is simple direct pursuit/patrol rather than navigation-mesh AI, the truck is not drivable, and no capture/cinematic sequence is implemented. Exact placement and chronology remain gated on the original story source.
+
 ## Expanded world layout (new blockout pass)
 
 The region names and order below are technical blockout labels only, not canonical story geography or scene order. The exact family-farm/park/truck/gang/cave/flower route is not yet recovered.
