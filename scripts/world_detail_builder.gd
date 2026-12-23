@@ -200,10 +200,10 @@ func _build_cave_bridge(parent: Node3D) -> void:
 		plank.add_to_group("cave_bridge_piece")
 		plank.mass = 14.0
 		plank.freeze = true
-		plank.position = Vector3(0, 0.0, -3.25 + float(i) * 0.59)
+		plank.position = Vector3(0, 0.0, -3.74 + float(i) * 0.68)
 		var plank_mesh := MeshInstance3D.new()
 		var plank_box := BoxMesh.new()
-		plank_box.size = Vector3(3.55, 0.18, 0.55)
+		plank_box.size = Vector3(3.55, 0.18, 0.70)
 		plank_mesh.mesh = plank_box
 		plank_mesh.material_override = timber
 		plank.add_child(plank_mesh)
@@ -220,7 +220,7 @@ func _build_cave_bridge(parent: Node3D) -> void:
 			post.add_to_group("cave_bridge_piece")
 			post.mass = 9.0
 			post.freeze = true
-			post.position = Vector3(side * 1.72, 0.65, -3.0 + float(i) * 1.48)
+			post.position = Vector3(side * 1.72, 0.65, -3.6 + float(i) * 1.8)
 			var post_mesh := MeshInstance3D.new()
 			var post_box := BoxMesh.new()
 			post_box.size = Vector3(0.14, 1.3, 0.14)
@@ -241,7 +241,7 @@ func _build_cave_bridge(parent: Node3D) -> void:
 		rail.position = Vector3(side * 1.72, 1.2, 0.0)
 		var rail_mesh := MeshInstance3D.new()
 		var rail_box := BoxMesh.new()
-		rail_box.size = Vector3(0.14, 0.16, 7.5)
+		rail_box.size = Vector3(0.14, 0.16, 8.2)
 		rail_mesh.mesh = rail_box
 		rail_mesh.material_override = rail_mat
 		rail.add_child(rail_mesh)
