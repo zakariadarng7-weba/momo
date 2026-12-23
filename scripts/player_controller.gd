@@ -54,7 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_pause_game()
 		get_viewport().set_input_as_handled()
-	if event.keycode == KEY_F2 and event.pressed and not event.echo:
+	if event is InputEventKey and event.keycode == KEY_F2 and event.pressed and not event.echo:
 		_ui_cursor_mode = not _ui_cursor_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _ui_cursor_mode else Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
