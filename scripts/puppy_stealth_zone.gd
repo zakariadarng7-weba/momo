@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 			var puppy := body as Node3D
 			if not _inside_puppies.has(puppy):
 				_inside_puppies.append(puppy)
-		_update_concealment(puppy)
+			_update_concealment(puppy)
 	for puppy in _inside_puppies.duplicate():
 		if not is_instance_valid(puppy):
 			_inside_puppies.erase(puppy)
