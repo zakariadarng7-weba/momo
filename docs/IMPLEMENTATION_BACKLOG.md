@@ -647,3 +647,10 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The `StealthObserver` reads the actor root's forward axis (`-global_basis.z`), so the vision cone now follows the direction the hostile actor is actually facing instead of remaining fixed to its original world orientation.
 - Corrected the yaw target for Godot's -Z forward convention. This aligns visual facing and perception for the procedural actor while preserving its existing movement and state transitions.
 - **Verification:** source-level change only. Godot 4.3 import/startup and in-engine vision-cone tests remain required; do not mark runtime verified until CI and scene playtests complete.
+
+
+## Stealth cover overlap filtering — 2026-12-23
+
+- Corrected the periodic overlap refresh so it updates concealment only for bodies that are actually in the `playable_puppy` group.
+- Previously, the refresh call sat outside that guard and could attempt to use the puppy variable for an unrelated overlapping physics body.
+- The existing six-assertion overlapping-cover regression test remains the runtime check for cover ownership. Godot 4.3 CI must still complete successfully before this fix is marked verified.
