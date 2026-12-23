@@ -422,14 +422,16 @@ func _apply_material_overlay_recursive(node: Node, overlay: Material) -> void:
 func _on_father_departure_completed() -> void:
 	if GameManager.story_phase != GameManager.StoryPhase.FAMILY_OPENING:
 		return
-	var abduction := Node.new()
-	abduction.name = "FatherAbductionCinematic"
-	abduction.set_script(load("res://scripts/father_abduction_cinematic.gd"))
-	add_child(abduction)
-	await abduction.play_abduction(_father)
-	if GameManager.story_phase == GameManager.StoryPhase.FAMILY_OPENING:
-		if GameManager.advance_story_phase(GameManager.StoryPhase.FATHER_MISSING):
-			GameManager.set_message("The father went out to find food. A large vehicle took him, and he never came home.")
+	# The father leaves to search for food and disappears from the family's
+	# view. His fate is intentionally not revealed here; the original story
+	# source does not confirm an abduction or explain what happened to him.
+	if is_instance_valid(_father):
+		_father.visible = false
+		_father.collision_layer = 0
+		_father.collision_mask = 0
+		_father.set_physics_process(false)
+	if GameManager.advance_story_phase(GameManager.StoryPhase.FATHER_MISSING):
+		GameManager.set_message("The father left to search for food. He has not returned.")
 func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: Vector3) -> void:
 	var puppy := CharacterBody3D.new()
 	puppy.name = "Puppy_%02d" % puppy_number
