@@ -19,16 +19,18 @@ This branch adds the first playable Godot foundation while preserving all origin
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
 - The playable character is the mother dog; the four puppies follow her in a loose formation with basic separation behavior.
-- Interactable symbolic flower and persistent story flags.
+- A generic interactable flower prototype and persistent flags; this is **not** the final red-rose petal countdown. The rose must remain complete throughout the mother's chapter, and the petal sequence must begin only after the puppy character switch. That final rose system is not yet implemented.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
 - Animated river shader with a real water Area3D, current-driven swimming for the mother dog, checkpoint-triggered gradual flood rise, drifting timber visuals and positional river/flood audio. Buoyancy and full fluid simulation are still outstanding.
 - Hillside village with six walkable house shells, hinged contextual doors, window openings, simple interior furniture, a market shelter, well, fence and warm practical lights. Architecture remains a procedural blockout, not finished realistic house assets.
 - Expanded cave blockout with a traversable floor, repeated rock arches, wall boulders, stalactite/stalagmite shapes, torch lighting, positional cave ambience and a small abandoned camp. A physics-driven bridge spans a floor gap and collapses after the player reaches the far-side trigger.
 - Cave landmark and a distant tornado using the original animated GLB rig, lightning flashes, story-gated wind forces, vegetation sway and positional tornado audio.
-- Story trigger zones introduce the missing father, the flooded crossing, cave tracks, and approaching storm.
+- Prototype trigger/checkpoint zones currently label the missing-father, flooded-crossing, cave-track and storm beats. These are technical placeholders, not a verified chronological scene sequence or final narrative dialogue; exact ordering must follow `docs/STORY_BIBLE.md` and the recovered original script.
 
 ## Expanded world layout (new blockout pass)
+
+The region names and order below are technical blockout labels only, not canonical story geography or scene order. The exact family-farm/park/truck/gang/cave/flower route is not yet recovered.
 - The walkable ground footprint is extended to cover a much larger north-south route instead of ending around the first forest set piece.
 - Added connected regional foundations: Pinewood Expanse, Floodplain Valley, Old Quarry, Overgrown Farmland, Riverside Ruins and Storm Ridge.
 - Added long connecting trails, quarry rock faces and abandoned conveyor supports, crop rows and farmhouse, ruined settlement shells, and ridge landmarks.
@@ -53,6 +55,7 @@ This is an expanding prototype, not a finished AAA game. The new story route and
 
 
 ## Canon and asset records
+- Story bible and chronology ledger: `docs/STORY_BIBLE.md` (source audit, confirmed scene constraints and explicit unknowns; do not invent missing events).
 - Story guardrails: `docs/STORY_CANON.md` (only user-confirmed canon; unrecovered details are marked explicitly).
 - Asset inventory and licence status: `docs/ASSET_FORENSICS.md`.
 - Verified third-party attribution: `CREDITS.md`.
