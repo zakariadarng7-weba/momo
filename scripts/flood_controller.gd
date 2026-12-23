@@ -132,6 +132,6 @@ func _process(delta: float) -> void:
 		local_position.x += drift_speed_for_log * delta
 		if local_position.x > 55.0:
 			local_position.x = -55.0
-		local_position.y = 0.16 + _flood_rise + sin(elapsed * 1.7 + drift_phase) * 0.045
+		local_position.y = 0.16 + sin(elapsed * 1.7 + drift_phase) * 0.045
 		debris_node.position = local_position
 		debris_node.rotation.y += delta * 0.12
