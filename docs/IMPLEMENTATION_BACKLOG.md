@@ -559,3 +559,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Mother-player input and gameplay camera control are disabled while the cinematic owns the shot, then restored when the stage is cleaned up. The father is hidden only during the non-graphic cutaway that implies the abduction.
 - **Art boundary:** the vehicle, hinged doors, people and lighting are procedural staging proxies. They are not final vehicle/character assets, authored door/locomotion animations, facial performances, or a final sound mix.
 - **Verification:** source-level review only. The earlier GitHub Actions run was cancelled during import/parse, and no successful Godot 4.3 import/startup result has yet been observed for this refinement.
+
+## Campaign length and anti-boredom target — 2026-12-23
+
+- Added `docs/CAMPAIGN_PACING_4_TO_5_HOURS.md` as the campaign-wide duration and engagement standard.
+- Main-story target: **285 minutes (4 h 45 min)**. Meaningful optional exploration target: another **30–45 minutes**, giving roughly 5 h 15–5 h 30 min for players who explore.
+- The document budgets time across the already-established story sections and defines variety, pacing, player-agency, region-identity, checkpoint and playtest acceptance rules.
+- It explicitly rejects padding through empty walking, repeated chores, forced waiting, generic collectible grind or unconfirmed flower milestones.
+- **Status:** design target documented; this is not evidence that the current build already contains 4–5 hours of playable content. Duration must be demonstrated by a complete, measured Godot playthrough.
+- **Verification:** documentation-only change; no Godot runtime or campaign playtest was run.
