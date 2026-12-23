@@ -20,7 +20,7 @@ The recursive Git tree currently contains 744 files:
 | MP3 audio | 41 | Sound/music candidates; not all auditioned |
 | VDB caches | 617 | Explosion/smoke simulation caches |
 | Ember cache | 1 | Explosion package |
-| Markdown | 3 | README, world layout, audit docs (this file adds more docs) |
+| Markdown | 5 | README, world layout, audit, asset forensics and story canon |
 
 The root `.gitattributes` only enables text normalization. It contains no Git LFS tracking rules. No LFS pointer was identified in the repository inventory.
 
@@ -82,3 +82,95 @@ No licence/readme file appeared in the inspected ZIP central directories. This d
 - No unverified asset is described as production-ready.
 - No licence is inferred from a filename or source website name.
 - Godot/Blender import, animation playback, physics, audio audition and runtime performance remain unverified until the project is run with the required tools.
+
+## Complete ZIP archive filename inventory
+
+All 38 ZIP files and their repository sizes were enumerated. Only the selected archives in the table above had their central directories opened.
+
+**Human packages (4):**
+- `human/chicken.zip` — 12,226,676 bytes
+- `human/farmer.zip` — 79,584,125 bytes
+- `human/human.zip` — 53,640,351 bytes
+- `human/kara-detroit-become-human.zip` — 29,467,584 bytes
+
+**Environment and prop packages (34):**
+- `other model/40-rocks.zip` — 6,705,571 bytes
+- `other model/beach-002.zip` — 46,971,041 bytes
+- `other model/bridges.zip` — 3,263,532 bytes
+- `other model/cave.zip` — 15,504,823 bytes
+- `other model/damaged-wall-realityscan.zip` — 78,086,096 bytes
+- `other model/downtown-buildings-set-low-poly-model.zip` — 44,845,676 bytes
+- `other model/fence-psx.zip` — 145,189 bytes
+- `other model/forest-wooden-path-bridge-tile-broken-2.zip` — 19,981,009 bytes
+- `other model/free-skybox-uncanny-forest.zip` — 2,925,773 bytes
+- `other model/generic-passenger-car-pack.zip` — 26,675,008 bytes
+- `other model/grass-pack-of-9-vars-lowpoly-game-ready.zip` — 2,692,300 bytes
+- `other model/industrial-asset-pack-free.zip` — 79,962,273 bytes
+- `other model/industrial-wasteland-pack.zip` — 71,565,478 bytes
+- `other model/ivy-pack-12-variations-lowpoly-lods.zip` — 21,646,892 bytes
+- `other model/low-poly-trees-free.zip` — 18,798,801 bytes
+- `other model/old-rusty-car.zip` — 14,779,678 bytes
+- `other model/pine-trees-pack-lowpoly-game-ready-lods.zip` — 90,031,279 bytes
+- `other model/pit-kiln-anasazi.zip` — 28,924,054 bytes
+- `other model/psx-style-vintage-wall-clocks.zip` — 226,454 bytes
+- `other model/rain-drops-circles-download-like-please.zip` — 12,953,758 bytes
+- `other model/realistic-scene-3d.zip` — 56,934,237 bytes
+- `other model/rigged-animated-weeping-willows.zip` — 73,014,597 bytes
+- `other model/rocks-variants.zip` — 50,495,429 bytes
+- `other model/salt-domes-13-14-iran.zip` — 74,238,159 bytes
+- `other model/stylised-rocks-asset-pack.zip` — 58,594,272 bytes
+- `other model/sutton-hoo-ship-archaeology-site-suffolk-england.zip` — 90,133,050 bytes
+- `other model/tornado-2.zip` — 7,002,830 bytes
+- `other model/tree-animate.zip` — 7,234,970 bytes
+- `other model/tree-broken-mossy-branch-pbr-photogrammetry-free.zip` — 24,530,906 bytes
+- `other model/tree-wind-system.zip` — 15,962,025 bytes
+- `other model/trees.zip` — 26,911,821 bytes
+- `other model/unreal-engine-4-sky.zip` — 2,435,800 bytes
+- `other model/wip-lowpoly-people-2.zip` — 4,690,911 bytes
+- `other model/zhiguli-soviet-cars.zip` — 30,439,998 bytes
+
+## Complete MP3 filename inventory
+
+All 41 MP3 files were enumerated. Filenames are useful for search categorization only; they are not proof of actual audio content or quality.
+
+- `alexzavesa-breaking-glass-1-468383.mp3`
+- `alexzavesa-breaking-glass-6-468382.mp3`
+- `allyinnature-running-stream-water-sound-239612.mp3`
+- `audiopapkin-barking-two-large-dogs-296527.mp3`
+- `dragon-studio-air-conditioner-584740.mp3`
+- `dragon-studio-car-crash-sound-effect-376874.mp3`
+- `dragon-studio-car-drive-by-whoosh-450445.mp3`
+- `dragon-studio-car-honk-386166.mp3`
+- `dragon-studio-dog-barking-406629.mp3`
+- `dragon-studio-dogs-barking-01-494305.mp3`
+- `dragon-studio-droplets-in-a-cave-482871.mp3`
+- `dragon-studio-explosion-with-debris-494320.mp3`
+- `dragon-studio-falling-tree-356127.mp3`
+- `dragon-studio-nuclear-explosion-386181.mp3`
+- `ezanarini-air-ambience-234180.mp3`
+- `floraphonic-exploding-building-1-185114.mp3`
+- `floraphonic-exploding-building-2-190092.mp3`
+- `fnx_sound-animated-dog-panting-287307.mp3`
+- `freesound_community-crowd-screaming-6850.mp3`
+- `freesound_community-crowdpanic-6442.mp3`
+- `freesound_community-explosion-42132.mp3`
+- `freesound_community-falling-rock-105396.mp3`
+- `freesound_community-papers-falling-87437.mp3`
+- `freesound_community-rain-falling-inside-the-courtyard-34468.mp3`
+- `freesound_community-running-in-grass-6237.mp3`
+- `freesound_community-running-sounds-6003.mp3`
+- `freesound_community-scary-siren-air-raid-tornado-nuke-7010.mp3`
+- `freesound_community-tornado-sound-better-quality-68141.mp3`
+- `freesound_community-trash-can-falling-41919.mp3`
+- `freesound_community-water_flood_enhanced-31196.mp3`
+- `mollyroselee-falling-tree-ai-generated-431321.mp3`
+- `nastelbom-action-440170.mp3`
+- `nastelbom-dramatic-647446.mp3`
+- `nastelbom-intense-453507.mp3`
+- `nastelbom-thriller-451589.mp3`
+- `sound_garage-dogs-growling-3-309525.mp3`
+- `soundreality-birds-576540.mp3`
+- `spinopel-passing-car-393073.mp3`
+- `tanweraman-car-pass-by-337871.mp3`
+- `wings_of_freedom-broken-glass-403772.mp3`
+- `wings_of_freedom-chicken-sound-402826.mp3`
