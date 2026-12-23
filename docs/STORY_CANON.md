@@ -15,7 +15,8 @@ This file records only story facts explicitly established by the user. It is a p
 - The puppies are shown again only when the mother approaches their original location near the end of her return journey. The gang captures her before she can reach them; one puppy witnesses the capture.
 - The approved journey order is **flood → broad post-flood traversal → cave and its internal wooden bridge → broad exterior traversal → tornado**. The cave is deliberately not adjacent to either disaster; the player must have substantial playable exploration between the major events.
 - The story later shifts to a puppy perspective.
-- Red eyes are an established story element.
+- Red eyes are an established story element with an explicit cause: when the witness puppy finally arrives too late, he witnesses the gang beheading his mother. The shock and grief of witnessing her death trigger the gradual red transformation. Stage the killing non-graphically (silhouette/off-screen action, sound and the puppy's reaction); never show gore.
+- The final petal must fall as part of the too-late final reveal; the puppy does not rescue the mother.
 - The flower and its ending are symbolic and must retain their original meaning.
 - The established family relationships, important events and ending must not be replaced.
 
