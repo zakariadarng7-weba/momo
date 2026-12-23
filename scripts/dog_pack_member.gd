@@ -8,6 +8,9 @@ extends CharacterBody3D
 @export var separation_radius := 0.85
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+func _ready() -> void:
+	add_to_group("wind_reactive")
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(follow_target):
 		velocity.x = move_toward(velocity.x, 0.0, 6.0 * delta)
