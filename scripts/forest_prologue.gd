@@ -315,6 +315,7 @@ func _begin_puppy_journey() -> void:
 	for member in _puppies:
 		if member != puppy and is_instance_valid(member):
 			member.set("follow_target", puppy)
+	GameManager.start_flower_countdown()
 	GameManager.set_message("You are now guiding one of the puppies.")
 
 func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> void:
