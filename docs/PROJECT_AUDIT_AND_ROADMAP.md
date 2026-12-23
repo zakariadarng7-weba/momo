@@ -57,17 +57,14 @@ These are implementation observations from source inspection, **not claims of su
 - Texture images are embedded in ZIP/GLB payloads; the tornado GLB's embedded metadata identifies CC-BY-4.0 and its author. Licences for the other packages are still unknown. `.gitattributes` has no Git LFS tracking rules.
 - Godot was not available for headless import, parse checks, scene execution or physics testing in this environment.
 
-## 4. Changes made during this audit pass\n\n- Added a mother dog and four puppy followers to the forest prologue, using the existing dog asset when imported and distinct fallback coat tones otherwise.\n- Added formation-follow movement and basic separation between puppies.\n- Replaced the flat tinted river material with a time-driven wave shader and four drifting timber pieces to give the flooded crossing visible motion.\n
+## 4. Changes made during the initial foundation pass
 
-- Set the desktop renderer target to Godot Forward+ (retaining GL Compatibility as the mobile fallback) to align the project baseline with the requested high-fidelity visual target.
-- Added `scripts/audio_director.gd` and registered it as the `AudioDirector` autoload.
-- Connected forest ambience and river ambience on forest entry; switches to rain and tornado audio at the storm-front trigger.
-- Added a checkpoint-to-spawn mapping in `scripts/game_manager.gd`.
-- New Game now resets story flags and checkpoint consistently; Continue now restores the saved checkpoint spawn instead of silently resetting it.
-- Removed the unconditional checkpoint reset from forest startup; checkpoint spawns now avoid immediately re-triggering the checkpoint volumes and display the correct chapter context.
-- Persisted flower visibility across reloads so a collected flower does not reappear as uncollected.
-- Kept Escape input available while paused so it can resume the game.
-- Updated the README with the new integrations and added this audit/roadmap document.
+- Added the Godot 4 project structure, main menu, forest prologue, player controller, story triggers, save manager and symbolic flower interaction.
+- Added the first mother/puppy follower implementation, then later corrected the prologue so the mother dog is the playable protagonist.
+- Added checkpoint-aware Continue spawning and persistent story flags.
+- Added the first audio director and the original six-region world expansion.
+- Added independent region PackedScenes, procedural heightfields, a water-volume/flood prototype, tornado force response, village interiors, contextual doors and a physics-driven cave bridge. Later details are recorded in Sections 9–12.
+- Preserved the original Blender, ZIP, GLB, MP3, VDB and Ember files; no original binary asset was overwritten or deleted.
 
 ## 5. Prioritized development roadmap
 
@@ -105,11 +102,11 @@ These are implementation observations from source inspection, **not claims of su
 
 ## 6. Verification status
 
-- Repository tree and all text-based Godot source files in the current branch were inspected.
-- Binary Blender, GLB, MP3, VDB and ZIP payloads were inventoried by path and size, but their internal contents were not independently verified.
-- The code changes in this audit pass have not been run in Godot because the Godot executable is unavailable in the current environment.
-- This pass improves persistence and adds audio wiring; it does not claim to deliver the requested final-quality game.
-
+- The recursive Git tree and all text-based Godot scripts/scenes were inspected. The current tree contains 746 files and 782 entries.
+- Selected ZIP central directories were inspected, and the tornado GLB's glTF metadata was parsed. The remaining Blender/ZIP binaries have not been fully opened or converted.
+- The 41 MP3 filenames were inventoried, but audio has not been auditioned.
+- Source-level checks were performed for the mother-player spawn, four puppy spawns, flood/storm checkpoint hooks, cave bridge physics pieces, region scene references and selected audio/asset paths.
+- Godot and Blender executables are unavailable in this environment. No project import, parser, scene launch, physics, animation, audio playback or performance test has been performed.
 
 ## 7. Expanded world blockout update (2026-12-23)
 
