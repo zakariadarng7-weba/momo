@@ -16,6 +16,9 @@ var stamina := 100.0
 var _external_wind_velocity := Vector3.ZERO
 var _visual_root: Node3D
 var pause_layer: CanvasLayer
+var is_swimming := false
+var _water_surface: Node3D
+var _action_timer := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -44,10 +47,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("dog_sniff") and not get_tree().paused:
+		_sniff_for_clues()
+		get_viewport().set_input_as_handled()
 
 func _physics_process(delta: float) -> void:
 	if get_tree().paused or not is_instance_valid(actor):
 		return
+	if _action_timer > 0.0:
+		_action_timer = maxf(0.0, _action_timer - delta)
+		if _action_timer <= 0.0 and is_instance_valid(_visual_root) and _visual_root.has_method("clear_action_pose"):
+			_visual_root.clear_action_pose()
+	if is_swimming and is_instance_valid(_water_surface):
+		_process_swimming(delta)
+		return
+	if is_swimming and not is_instance_valid(_water_surface):
+		is_swimming = false
 	if not actor.is_on_floor():
 		actor.velocity.y -= gravity * delta
 	else:
@@ -65,6 +81,63 @@ func _physics_process(delta: float) -> void:
 	_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 2.8 * delta)
 	actor.move_and_slide()
 	_update_visual_facing(delta)
+
+
+func set_water_state(active: bool, water_surface: Node3D) -> void:
+	is_swimming = active
+	_water_surface = water_surface
+	if active:
+		actor.add_to_group("swimming")
+	else:
+		actor.remove_from_group("swimming")
+
+func _process_swimming(delta: float) -> void:
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := (actor.global_transform.basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
+	var current := Vector3.ZERO
+	if _water_surface.has_method("get_current_at"):
+		current = _water_surface.get_current_at(actor.global_position)
+	var target_horizontal := direction * walk_speed * 0.62 + current + _external_wind_velocity
+	actor.velocity.x = move_toward(actor.velocity.x, target_horizontal.x, acceleration * 0.55 * delta)
+	actor.velocity.z = move_toward(actor.velocity.z, target_horizontal.z, acceleration * 0.55 * delta)
+	_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 1.8 * delta)
+	var vertical_input := 0.0
+	if Input.is_key_pressed(KEY_SPACE):
+		vertical_input += 1.0
+	if Input.is_key_pressed(KEY_CTRL):
+		vertical_input -= 1.0
+	var surface_height := actor.global_position.y
+	if _water_surface.has_method("get_surface_height"):
+		surface_height = _water_surface.get_surface_height()
+	var target_depth := surface_height + 0.05 + vertical_input * 0.55
+	actor.velocity.y = move_toward(actor.velocity.y, (target_depth - actor.global_position.y) * 2.8, 5.0 * delta)
+	actor.move_and_slide()
+	_update_visual_facing(delta)
+
+func _sniff_for_clues() -> void:
+	if not is_instance_valid(actor):
+		return
+	if is_instance_valid(_visual_root) and _visual_root.has_method("play_action_pose"):
+		_visual_root.play_action_pose("sniff", 1.8)
+	_action_timer = 1.8
+	var nearest_clue: Node3D
+	var clue_distance := 99999.0
+	for group_name in ["scent_marker", "scent_clue", "scent_trail"]:
+		for clue in get_tree().get_nodes_in_group(group_name):
+			if clue is Node3D:
+				var distance := actor.global_position.distance_to(clue.global_position)
+				if distance < clue_distance:
+					clue_distance = distance
+					nearest_clue = clue
+	if is_instance_valid(nearest_clue) and clue_distance <= 24.0:
+		var local_direction := actor.global_transform.basis.inverse() * (nearest_clue.global_position - actor.global_position).normalized()
+		var direction_text := "ahead" if local_direction.z < -0.35 else ("behind" if local_direction.z > 0.35 else ("to your left" if local_direction.x < 0.0 else "to your right"))
+		if nearest_clue.has_method("reveal_scent"):
+			nearest_clue.reveal_scent(actor)
+		var clue_hint := str(nearest_clue.get_scent_hint()) if nearest_clue.has_method("get_scent_hint") else "You catch a scent"
+		GameManager.set_message("%s %s, about %.0f metres away." % [clue_hint, direction_text, clue_distance])
+	else:
+		GameManager.set_message("You search the air, but there is no authored scent trail nearby yet.")
 
 func _update_visual_facing(delta: float) -> void:
 	if not is_instance_valid(_visual_root):
