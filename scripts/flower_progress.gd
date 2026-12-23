@@ -1,4 +1,6 @@
 extends Node3D
+
+signal final_petal_fallen
 ## Twelve-petal story flower. Progress is event-driven and starts only after
 ## the puppy handoff; every lost petal gets a deliberate cinematic beat.
 
@@ -12,6 +14,7 @@ var _applied_progress := 0
 var _camera_tween: Tween
 var _active_camera: Camera3D
 var _camera_rest_rotation := Vector3.ZERO
+var _final_petal_signal_emitted := false
 
 func _ready() -> void:
 	_build_petals()
@@ -20,6 +23,8 @@ func _ready() -> void:
 	for index in range(restored_progress):
 		_petal_pivots[index].hide()
 	_applied_progress = restored_progress
+	if restored_progress >= petal_count:
+		call_deferred("_emit_final_petal_fallen")
 	if not GameManager.flower_progress_changed.is_connected(_on_flower_progress_changed):
 		GameManager.flower_progress_changed.connect(_on_flower_progress_changed)
 
@@ -111,7 +116,19 @@ func _drop_petal(index: int) -> void:
 	tween.tween_property(pivot, "rotation:z", randf_range(-1.35, 1.35), petal_drop_duration)
 	tween.tween_property(pivot, "scale", Vector3.ZERO, petal_drop_duration)
 	tween.set_parallel(false)
-	tween.tween_callback(pivot.hide)
+	tween.tween_callback(_on_petal_drop_finished.bind(index, pivot))
+
+func _on_petal_drop_finished(index: int, pivot: Node3D) -> void:
+	if is_instance_valid(pivot):
+		pivot.hide()
+	if index == petal_count - 1:
+		_emit_final_petal_fallen()
+
+func _emit_final_petal_fallen() -> void:
+	if _final_petal_signal_emitted:
+		return
+	_final_petal_signal_emitted = true
+	final_petal_fallen.emit()
 
 func _spawn_fall_flash(world_position: Vector3) -> void:
 	var flash := OmniLight3D.new()
