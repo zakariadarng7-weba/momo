@@ -36,7 +36,7 @@ func _build_cave_shell() -> void:
 	_add_static_box("CaveLeftWall", Vector3(-7.4, 4.0, -10.0), Vector3(2.2, 9.0, 78.0), _dark_stone_material)
 	_add_static_box("CaveRightWall", Vector3(7.4, 4.0, -10.0), Vector3(2.2, 9.0, 78.0), _dark_stone_material)
 	_add_static_box("CaveCeilingMass", Vector3(0.0, 10.0, -10.0), Vector3(15.0, 2.4, 78.0), _dark_stone_material)
-	_add_static_box("CaveFloorEntry", Vector3(0.0, -0.55, 6.0), Vector3(12.2, 1.1, 25.0), _stone_material)
+	_add_static_box("CaveFloorEntry", Vector3(0.0, -0.55, 6.0), Vector3(12.2, 1.1, 32.0), _stone_material)
 	_add_static_box("CaveFloorExit", Vector3(0.0, -0.55, -39.0), Vector3(12.2, 1.1, 21.0), _stone_material)
 
 	# Irregular arch ribs and outcroppings break up the silhouette along the tunnel.
@@ -80,15 +80,15 @@ func _build_bridge() -> void:
 		return
 
 	# A single wooden bridge spans a deep gap inside this same cave.
-	for i in range(12):
+	for i in range(16):
 		var plank := RigidBody3D.new()
 		plank.name = "BridgePlank_%02d" % i
-		plank.position = Vector3(0.0, 0.15, -10.5 - float(i) * 1.25)
+		plank.position = Vector3(0.0, 0.15, -9.4 - float(i) * 1.2)
 		plank.mass = 16.0
 		plank.freeze = true
 		plank.continuous_cd = true
 		plank.add_to_group("cave_bridge_piece")
-		plank.set_meta("collapse_order", i)
+		plank.set_meta("collapse_order", 15 - i)
 		var mesh_instance := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(5.5, 0.24, 1.18)
@@ -104,9 +104,9 @@ func _build_bridge() -> void:
 
 	# Side ropes and their posts are fixed to the cave ledges; the walking deck collapses in stages.
 	for side in [-1.0, 1.0]:
-		_add_cylinder("BridgeRope", Vector3(side * 2.65, 1.45, -17.4), 0.075, 15.0, _rope_material, Vector3(PI * 0.5, 0.0, 0.0))
-		for i in range(5):
-			var z := -10.5 - float(i) * 3.1
+		_add_cylinder("BridgeRope", Vector3(side * 2.65, 1.45, -18.4), 0.075, 18.0, _rope_material, Vector3(PI * 0.5, 0.0, 0.0))
+		for i in range(6):
+			var z := -9.4 - float(i) * 3.4
 			_add_cylinder("RopePost", Vector3(side * 2.65, 0.85, z), 0.11, 1.6, _wood_material)
 
 func _build_rockfall() -> void:
