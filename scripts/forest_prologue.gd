@@ -235,9 +235,9 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	puppy.name = "Puppy_%02d" % puppy_number
 	puppy.position = mother.position + formation_offset
 	var flood_separation_recorded := bool(GameManager.story_flags.get("flood_puppies_left_behind", false))
-	var saved_puppy_positions: Variant = GameManager.story_flags.get("flood_puppy_positions", [])
-	if flood_separation_recorded and saved_puppy_positions is Array and puppy_number - 1 < saved_puppy_positions.size():
-		var saved_position: Variant = saved_puppy_positions[puppy_number - 1]
+	var saved_puppy_positions: Variant = GameManager.story_flags.get("flood_puppy_positions", {})
+	if flood_separation_recorded and saved_puppy_positions is Dictionary and saved_puppy_positions.has(puppy.name):
+		var saved_position: Variant = saved_puppy_positions[puppy.name]
 		if saved_position is Vector3:
 			puppy.position = saved_position
 	puppy.add_to_group("companion")
