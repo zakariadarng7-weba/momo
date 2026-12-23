@@ -148,3 +148,13 @@ func _throw_warning_stone(victim: Node3D) -> void:
 	# Spawn beyond the actor capsule so the projectile does not immediately collide with its owner.
 	stone.global_position = global_position + Vector3(0, 1.25, 0) + horizontal_heading * 0.75
 	stone.launch(heading)
+
+
+## Called by the authored gang capture animation/event once the mother has
+## actually been restrained. Ordinary hostile encounters do not trigger this.
+func complete_mother_capture() -> void:
+	if profile != Profile.HOSTILE:
+		return
+	var capture_sequence := get_node_or_null("MotherCaptureSequence")
+	if is_instance_valid(capture_sequence) and capture_sequence.has_method("complete_capture"):
+		capture_sequence.complete_capture()
