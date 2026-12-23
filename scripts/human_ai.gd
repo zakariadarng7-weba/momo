@@ -38,6 +38,10 @@ func get_detected_targets() -> Array[Node3D]:
 func _on_body_entered(body: Node3D) -> void:
 	if not is_instance_valid(body) or not body.is_in_group(actor_group) or _targets.has(body):
 		return
+	# Puppy-chapter detection is owned by StealthObserver so cover, crouching,
+	# facing and line-of-sight are respected instead of this radius-only area.
+	if body.is_in_group("playable_puppy"):
+		return
 	_targets.append(body)
 	target_detected.emit(body)
 
