@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/forest_prologue.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world_detail_builder.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/world_expansion_builder.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/farm_activity.gd" id="4"]
 
 [node name="ForestPrologue" type="Node3D"]
 script = ExtResource("1")
