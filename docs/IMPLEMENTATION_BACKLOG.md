@@ -119,3 +119,12 @@ Do not remove these distinctions from the PR or README. The PR must remain Draft
 - The sequence can be reset for replay/testing and emits progress/completion signals for later objective/UI wiring.
 - No marker locations, clue text, father-search events, branch choices or chronology were authored. The system remains reusable and deliberately unplaced until the original story source confirms those details.
 - Verification boundary: source-reviewed only. The Godot parser, signal binding, NodePath setup, save persistence and in-game progression still require runtime tests; this is not a completed father-search chapter.
+
+
+## Latest implementation increment — streamed prop collision
+
+- Procedural trees in streamed regions are now StaticBody3D obstacles with capsule collision around the trunk; the visual trunk/canopy remain attached to the same body.
+- Procedural rocks now use a StaticBody3D with a sphere collision shape, matching the visual rock's scaled placement.
+- Farmland crop rows now use StaticBody3D box collision so they are no longer purely decorative, non-physical meshes.
+- This improves physical consistency during dog traversal, but it does not add navigation/pathfinding, breakable vegetation, final art, or authored obstacle interactions.
+- Verification boundary: source-level edit and structural checks only. Godot parsing, collision shape behavior, dog traversal and performance still require runtime testing; this is not runtime-verified.
