@@ -4,6 +4,8 @@ extends Node3D
 @export var forest_radius := 48.0
 var rng := RandomNumberGenerator.new()
 var message_label: Label
+var _puppies: Array[CharacterBody3D] = []
+var playable_puppy_number := 1
 
 func _ready() -> void:
 	rng.randomize()
@@ -21,6 +23,10 @@ func _ready() -> void:
 	_spawn_companion()
 	_spawn_flower()
 	_setup_hud()
+	if not GameManager.puppy_journey_started.is_connected(_begin_puppy_journey):
+		GameManager.puppy_journey_started.connect(_begin_puppy_journey)
+	if GameManager.story_phase >= GameManager.StoryPhase.PUPPY_JOURNEY:
+		_begin_puppy_journey()
 
 func _setup_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -268,6 +274,48 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	puppy.set("formation_offset", formation_offset)
 	puppy.set("move_speed", 2.65 + float(puppy_number % 2) * 0.2)
 	add_child(puppy)
+	_puppies.append(puppy)
+
+func _begin_puppy_journey() -> void:
+	if _puppies.is_empty():
+		push_warning("THE LAST PETAL: puppy handoff requested before puppies were spawned.")
+		return
+	var index := clampi(playable_puppy_number - 1, 0, _puppies.size() - 1)
+	var puppy := _puppies[index]
+	if not is_instance_valid(puppy):
+		return
+	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if is_instance_valid(mother) and mother != puppy:
+		mother.remove_from_group("player")
+		mother.remove_from_group("dog_pack_leader")
+		var mother_controller := mother.get_script()
+		if mother_controller != null and mother.has_method("set_control_enabled"):
+			mother.set_control_enabled(false)
+	puppy.add_to_group("player")
+	puppy.add_to_group("dog_pack_leader")
+	if puppy.has_method("set_process"):
+		puppy.set_process(false)
+		puppy.set_physics_process(false)
+	var ai_controller := Node.new()
+	ai_controller.name = "PuppyPlayerController"
+	ai_controller.set_script(load("res://scripts/puppy_player_controller.gd"))
+	puppy.add_child(ai_controller)
+	var camera_pivot := Node3D.new()
+	camera_pivot.name = "PuppyCameraPivot"
+	camera_pivot.position.y = 0.38
+	puppy.add_child(camera_pivot)
+	var camera := Camera3D.new()
+	camera.name = "PuppyCamera"
+	camera.position = Vector3(0, 0.10, 3.7)
+	camera.rotation.y = PI
+	camera.fov = 78.0
+	camera_pivot.add_child(camera)
+	camera.current = true
+	ai_controller.set("camera_pivot", camera_pivot)
+	for member in _puppies:
+		if member != puppy and is_instance_valid(member):
+			member.set("follow_target", puppy)
+	GameManager.set_message("You are now guiding one of the puppies.")
 
 func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> void:
 	var collision := CollisionShape3D.new()
