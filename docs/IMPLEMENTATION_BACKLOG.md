@@ -454,3 +454,13 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The module locates the active mother/puppy controller and uses its existing control-enable API, then restores gameplay camera ownership and input after the shot.
 - This is an initial reusable cinematic layer, not a claim that every story event is now fully cinematic. The flood, tornado, reunion/capture, chapter handoff and final reveal still need authored shot design, animation timing, audio mix and in-engine iteration at their confirmed story beats.
 - **Verification:** source-level integration only. Godot is unavailable in this environment; verify camera ownership, controller discovery, tween properties, overlay sizing, scene teardown and uninterrupted physics in Godot 4.3.
+
+
+## Cinematic event coverage — flood and tornado triggers (2026-12-23)
+
+- Reused `CinematicDirector` from the existing `story_trigger.gd` event path for the already-authored `flooded_crossing` and `storm_front` checkpoints.
+- The flood sequence starts its existing water rise/audio first, then briefly frames the water event with eased camera movement and letterbox bars. The puppies remain locked at the family home; this camera pass does not move them or add a new flood story beat.
+- The storm checkpoint starts the existing tornado/wind event and storm audio, then frames the existing tornado controller. It does not change the approach distance, ramp-up timing or story progression.
+- Corrected cinematic control ownership for both controller layouts: the mother controller is the CharacterBody3D script itself, while the puppy controller is a child node.
+- **Scope:** these are initial cinematic passes on the existing event triggers. Final authored animation, shot-by-shot coverage, environmental reaction choreography, audio mixing, performance capture and in-engine camera polish are still required before any event can be called Game-of-the-Year quality.
+- **Verification:** source-level review only; Godot runtime is unavailable here.
