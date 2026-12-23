@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/human_encounter_actor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/mother_capture_sequence.gd" id="2"]
 
 [node name="GangMember" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -9,3 +10,6 @@ notice_radius = 8.0
 chase_speed = 5.4
 stone_range = 7.0
 clothing_color = Color(0.19, 0.18, 0.20)
+
+[node name="MotherCaptureSequence" type="Node" parent="."]
+script = ExtResource("2")
