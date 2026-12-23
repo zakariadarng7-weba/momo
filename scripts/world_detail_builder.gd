@@ -135,7 +135,21 @@ func _build_cave_interior() -> void:
 	var floor_mat := _material(Color(0.22, 0.21, 0.18))
 	var amber := _material(Color(0.95, 0.47, 0.16), 0.0, true)
 
-	_box(cave, Vector3(0, -0.28, -15), Vector3(9.0, 0.55, 34.0), floor_mat, true)
+	# Split the tunnel floor around a traversable bridge span.
+	_box(cave, Vector3(0, -0.28, -7), Vector3(9.0, 0.55, 14.0), floor_mat, true)
+	_box(cave, Vector3(0, -0.28, -27), Vector3(9.0, 0.55, 10.0), floor_mat, true)
+	_build_cave_bridge(cave)
+	var cave_ambience := AudioStreamPlayer3D.new()
+	cave_ambience.name = "CaveDrips3D"
+	var cave_stream := load("res://music/dragon-studio-droplets-in-a-cave-482871.mp3") as AudioStreamMP3
+	if cave_stream != null:
+		cave_stream.loop = true
+		cave_ambience.stream = cave_stream
+		cave_ambience.volume_db = -16.0
+		cave_ambience.unit_size = 9.0
+		cave_ambience.max_distance = 35.0
+		cave.add_child(cave_ambience)
+		cave_ambience.play()
 	# Repeated side buttresses and overhead slabs frame a walkable tunnel.
 	for i in range(7):
 		var z := -float(i) * 4.6
@@ -172,6 +186,72 @@ func _build_cave_interior() -> void:
 		torch.omni_range = 9.0
 		cave.add_child(torch)
 		_sphere(cave, Vector3(side * 3.0, 2.1, -13.0), Vector3(0.10, 0.24, 0.10), amber)
+
+func _build_cave_bridge(parent: Node3D) -> void:
+	var bridge := Node3D.new()
+	bridge.name = "CaveSuspensionBridge"
+	bridge.position = Vector3(0, -0.02, -18.0)
+	bridge.set_script(load("res://scripts/cave_bridge_collapse.gd"))
+	parent.add_child(bridge)
+	var timber := _material(Color(0.19, 0.12, 0.075))
+	var rail_mat := _material(Color(0.12, 0.085, 0.055))
+	for i in range(12):
+		var plank := RigidBody3D.new()
+		plank.name = "BridgePlank_%02d" % i
+		plank.add_to_group("cave_bridge_piece")
+		plank.mass = 14.0
+		plank.freeze = true
+		plank.position = Vector3(0, 0.0, -3.25 + float(i) * 0.59)
+		var plank_mesh := MeshInstance3D.new()
+		var plank_box := BoxMesh.new()
+		plank_box.size = Vector3(3.55, 0.18, 0.55)
+		plank_mesh.mesh = plank_box
+		plank_mesh.material_override = timber
+		plank.add_child(plank_mesh)
+		var plank_collision := CollisionShape3D.new()
+		var plank_shape := BoxShape3D.new()
+		plank_shape.size = plank_box.size
+		plank_collision.shape = plank_shape
+		plank.add_child(plank_collision)
+		bridge.add_child(plank)
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var post := RigidBody3D.new()
+			post.name = "BridgeRailPost_%s_%02d" % [str(side), i]
+			post.add_to_group("cave_bridge_piece")
+			post.mass = 9.0
+			post.freeze = true
+			post.position = Vector3(side * 1.72, 0.65, -3.0 + float(i) * 1.48)
+			var post_mesh := MeshInstance3D.new()
+			var post_box := BoxMesh.new()
+			post_box.size = Vector3(0.14, 1.3, 0.14)
+			post_mesh.mesh = post_box
+			post_mesh.material_override = rail_mat
+			post.add_child(post_mesh)
+			var post_collision := CollisionShape3D.new()
+			var post_shape := BoxShape3D.new()
+			post_shape.size = post_box.size
+			post_collision.shape = post_shape
+			post.add_child(post_collision)
+			bridge.add_child(post)
+		var rail := RigidBody3D.new()
+		rail.name = "BridgeRail_%s" % str(side)
+		rail.add_to_group("cave_bridge_piece")
+		rail.mass = 16.0
+		rail.freeze = true
+		rail.position = Vector3(side * 1.72, 1.2, 0.0)
+		var rail_mesh := MeshInstance3D.new()
+		var rail_box := BoxMesh.new()
+		rail_box.size = Vector3(0.14, 0.16, 7.5)
+		rail_mesh.mesh = rail_box
+		rail_mesh.material_override = rail_mat
+		rail.add_child(rail_mesh)
+		var rail_collision := CollisionShape3D.new()
+		var rail_shape := BoxShape3D.new()
+		rail_shape.size = rail_box.size
+		rail_collision.shape = rail_shape
+		rail.add_child(rail_collision)
+		bridge.add_child(rail)
 
 func wood_mat_placeholder() -> Material:
 	return _material(Color(0.18, 0.12, 0.075))
