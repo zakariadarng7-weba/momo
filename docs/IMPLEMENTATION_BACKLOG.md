@@ -349,3 +349,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The secondary gang silhouette is now tracked and hidden explicitly with the primary actors.
 - Source inspection confirms the current procedural puppy blockout creates `EyeLeft` and `EyeRight` meshes, so the existing recursive eye lookup can animate those eyes. A production rig must preserve the eye-node naming contract or provide a rig-specific mapping.
 - This is a source-level correction only. Godot is not installed in the work environment, so camera activation, GDScript parsing, rendering, audio timing and the full ending still require Godot runtime validation.
+
+
+## Authored dog model hookup (2026-12-23)
+
+- Connected the repository asset `res://dogs/Untitled.blend` to the playable mother and all four puppy actors through `_add_dog_model_or_fallback()`. The authored Blender scene is now preferred; procedural dog geometry is used only if Godot cannot import the asset.
+- Existing authored `AnimationPlayer` / `AnimationTree` nodes are preserved. The legacy procedural gait script is attached only if the imported asset exposes the expected blockout pivot names and has no authored animation controller.
+- The final reveal now also attempts to instantiate `dogs/Untitled.blend` for the mother's dark, non-graphic silhouette, applying a shared shadow material recursively. The geometric mother silhouette remains an import-failure fallback.
+- Source inspection confirms all mother/puppy spawn paths and the final mother reveal now reference the authored asset. The repository currently exposes one dog Blender asset; this does not prove it contains separate mother/four puppy variants or a complete rig. Confirm model identity, scale, orientation, skeleton, materials and animation clips in Godot before treating it as final.
+- Runtime import and animation verification remains outstanding because Godot/Blender are not installed in the work environment.
