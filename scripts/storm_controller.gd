@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 
 func _apply_tornado_forces(delta: float) -> void:
 	for reactive in get_tree().get_nodes_in_group("wind_reactive"):
-			if not is_instance_valid(reactive) or reactive == self:
+		if not is_instance_valid(reactive) or reactive == self:
 			continue
 		var offset := reactive.global_position - global_position
 		var horizontal := Vector3(offset.x, 0.0, offset.z)
