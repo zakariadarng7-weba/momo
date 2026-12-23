@@ -3,6 +3,7 @@ extends Area3D
 @export_multiline var message := "The wind carries a distant memory."
 @export var checkpoint := ""
 @export var one_shot := true
+@export_range(-1, 4, 1) var advance_to_story_phase := -1
 var activated := false
 
 func _ready() -> void:
@@ -14,6 +15,8 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	activated = true
+	if advance_to_story_phase >= 0:
+		GameManager.advance_story_phase(advance_to_story_phase)
 	GameManager.set_message(message)
 	if checkpoint == "flooded_crossing":
 		for water in get_tree().get_nodes_in_group("water_current"):
