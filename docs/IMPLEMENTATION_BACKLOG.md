@@ -1,0 +1,62 @@
+# THE LAST PETAL — Implementation Backlog
+
+**Specification:** THE LAST PETAL — COMPLETE GAME DEVELOPMENT MASTER PROMPT (user supplied 2026-12-23)  
+**Branch:** `ai/the-last-petal-foundation`  
+**Policy:** A task is not complete because a script or placeholder exists. Mark it complete only after scene integration and Godot runtime verification.
+
+## Current milestone: opening farm activity
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Chicken pen in the opening world | Prototype integrated | `scenes/world/forest_prologue.tscn` now includes `FarmActivity`; environment geometry is blockout. |
+| Chickens wander and flee | Prototype integrated | `scripts/farm_chicken.gd`; procedural chicken placeholder only, not the rigged chicken GLB. |
+| Steal chicken interaction | Prototype integrated | Aim at a nearby chicken and press E; it is attached to the player while carried. |
+| Farmer notices theft and chases | Prototype integrated | `scripts/farm_farmer.gd`; blockout human mesh, direct pursuit and return-to-farm state. |
+| Farmer/chicken authored rigs and animation | Not complete | Must import/validate suitable assets and author animation states. |
+| Farmer voice, shout and polished reactions | Not complete | Audio not yet selected/auditioned; acting and animation need production pass. |
+| Farm art and full playable route | Not complete | Current pen/shed/fence are simple geometry; route progression and scene pacing are not yet connected. |
+
+**Verification note:** the farm milestone is source-integrated but not Godot-runtime-verified. Godot/Blender executables are unavailable in the current work environment. Do not call it tested or production-ready.
+
+## Remaining story and gameplay work
+
+| System | Status | Required completion |
+|---|---|---|
+| Family opening | Partial | Add authored mother/father/four puppy characters, independent puppy behaviours, intro cinematic, play/drink/rest/sniff interactions and family reactions. |
+| Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
+| Search for father | Missing in current GitHub branch | Scent tracking, branch choices, clues, readable discovery pacing. |
+| Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
+| Truck and gang route | Missing | Authored truck asset, route, gang NPCs, clues, staging and capture sequence consistent with the master prompt. |
+| Human encounter AI | Missing | Friendly/neutral/hostile profiles, shouting, chasing, stone throws, blocking, escape and reaction states. |
+| Other dog AI | Missing | Friendly/curious/nervous/territorial/aggressive profiles, chase/attack/escape, non-graphic injury consequences. |
+| Persistent mother exhaustion | Partial | Connect stamina, injuries, gait, breathing, recovery/rest and story-wide accumulated fatigue. |
+| Flood gameplay | Partial | Existing water Area3D/current/swimming/rise is a prototype. Add A/D steering sequence, obstacle interaction, physical debris, buoyancy, water drag, splashes/foam, route changes and wake-up transition. |
+| Tornado gameplay | Partial | Existing GLB/animation attempt and wind response exist. Add authored storm route, shelter/avoidance gameplay, falling/flying debris, structural damage and tested recovery. |
+| Cave and internal bridge | Partial | Preserve current cave/bridge blockout; add authored cave art, traversal/escape gameplay, authored camera choreography, acting, audio mix and tested collapse sequence. |
+| Character rigs and animation | Missing/partial | Verify dog model is the correct white female German Shepherd; build/retarget skeleton rigs, AnimationTree/state blends, canine gait, interactions, fatigue and puppy-specific animation. Father/puppy models need distinct readable appearances. |
+| Character switching | Missing | Implement active-character manager, real mother-to-puppy controller/camera/input switch, save/story state and correct witness identity once specified. |
+| Puppy journey | Missing | Separate puppy controller/camera, scent/clue navigation, obstacles, vulnerable-scale level design and story progression. |
+| Flower countdown | Missing in current GitHub branch | 3D red rose, complete at puppy switch, no petal loss during mother chapter, milestone-bound petal events, last petal before discovery. Exact petal count/event mapping requires user approval if not specified elsewhere. |
+| Music progression | Partial | Inventory exists; audition all 41 MP3 files, verify licences/loop points/levels, then author transitions for story and each petal. |
+| Final discovery and ending | Missing | Non-graphic, source-faithful cinematic; red-eye transformation; no successful rescue; sequel ambiguity. Do not invent exact physical clues or final staging. |
+| World scale and art direction | Partial | Six region blockouts exist; replace procedural placeholders with connected, authored environments, terrain chunking/LOD, props, vegetation, weather and lighting. |
+| Save/checkpoint/story progression | Partial | Expand versioned save schema to cover chapter, character, flower/petal state, fatigue/injury and objective flags. |
+| Accessibility and controls | Partial | Add contextual prompts, remapping, camera sensitivity, subtitles/visual cues and clear separate flood controls. |
+
+## Asset and quality gates
+
+1. Inspect the original Blender and ZIP assets without overwriting the source files.
+2. Confirm the mother model is a white female German Shepherd, not merely a dog-shaped rig.
+3. Verify skeleton hierarchy, skin weights, scale/orientation, materials and animation clips in Blender/Godot.
+4. Verify the chicken, farmer, visitor, gang and truck assets and their licences before integrating them as final assets.
+5. Audition every MP3/OGG asset; document what it contains, quality, loop points, loudness and licence.
+6. Add import validation, scene smoke tests, gameplay tests and an end-to-end playthrough.
+7. Profile performance, collisions, navigation, physics and memory on the target hardware.
+
+## Completion rule
+
+- **Prototype integrated:** source code and scene wiring exist; runtime still unverified.
+- **Runtime verified:** opened and tested in the target Godot 4 version; no relevant errors; expected interactions work.
+- **Production ready:** final authored art/animation/audio, tested gameplay, performance and licence checks are complete.
+
+Do not remove these distinctions from the PR or README. The PR must remain Draft until the project has been run, tested and reviewed end-to-end.
