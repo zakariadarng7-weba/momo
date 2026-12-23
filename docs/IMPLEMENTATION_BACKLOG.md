@@ -284,3 +284,5 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The default witness number remains a configurable implementation placeholder, not a user-confirmed story fact.
 - **Still not scene-complete:** the reunion trigger and the gang's authored restraint animation/event are not placed/wired to a confirmed story location. Do not invent either. The callback must be invoked only once the mother is visibly restrained.
 - **Verification:** source review and text-level structural checks only. Godot parsing, animation event delivery, camera transition, AI movement and end-to-end playthrough remain untested because Godot runtime is unavailable.
+
+- The hostile gang actor now enters a stationary post-capture state only if the capture callback successfully advances the story to `PUPPY_JOURNEY`. It no longer continues chasing/throwing after the handoff. This is an AI state guard, not a capture animation or restraint implementation.
