@@ -366,7 +366,7 @@ func _spawn_father() -> void:
 		_father.collision_layer = 0
 		_father.collision_mask = 0
 	else:
-		_father.departure_completed.connect(_on_father_departure_completed)
+		_father.connect("departure_completed", Callable(self, "_on_father_departure_completed"))
 
 func _apply_father_visual_identity(actor: Node) -> void:
 	var sable_overlay := StandardMaterial3D.new()
