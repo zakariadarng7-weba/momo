@@ -19,7 +19,7 @@ func _ready() -> void:
 	add_child(trigger)
 
 func _on_body_entered(body: Node3D) -> void:
-	if _collapsed or not body.is_in_group("player"):
+	if _collapsed or not is_instance_valid(body) or not body.is_in_group("player"):
 		return
 	_collapsed = true
 	GameManager.set_message("The cave bridge collapses behind you.")
@@ -34,10 +34,14 @@ func _on_body_entered(body: Node3D) -> void:
 		add_child(collapse_sound)
 		collapse_sound.play()
 	await get_tree().create_timer(collapse_delay).timeout
+	# The bridge may be removed during the delay (for example, on a scene change).
+	if not is_inside_tree():
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	var released_piece_count := 0
 	for piece in get_tree().get_nodes_in_group("cave_bridge_piece"):
-		if not is_instance_valid(piece) or piece.get_parent() != self:
+		if not is_instance_valid(piece) or piece.is_queued_for_deletion() or piece.get_parent() != self:
 			continue
 		if piece is RigidBody3D:
 			var rigid_piece := piece as RigidBody3D
@@ -46,3 +50,6 @@ func _on_body_entered(body: Node3D) -> void:
 			var impulse := Vector3(rng.randf_range(-0.35, 0.35), -1.2, rng.randf_range(-0.35, 0.35)).normalized()
 			rigid_piece.apply_central_impulse(impulse * collapse_impulse * rigid_piece.mass * 0.08)
 			rigid_piece.apply_torque_impulse(Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * 0.9)
+			released_piece_count += 1
+	if released_piece_count == 0:
+		push_warning("THE LAST PETAL: cave bridge collapse trigger found no direct-child bridge pieces.")
