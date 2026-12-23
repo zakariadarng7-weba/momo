@@ -472,19 +472,33 @@ func _add_box(pos: Vector3, size: Vector3, tint: Color, node_name: String, solid
 
 func _setup_hud() -> void:
 	var layer := CanvasLayer.new()
-	layer.name = "HUD"
+	layer.name = "StoryMessageHUD"
+	layer.layer = 4
 	add_child(layer)
+	var message_panel := PanelContainer.new()
+	message_panel.name = "StoryMessagePanel"
+	message_panel.anchor_left = 0.20
+	message_panel.anchor_right = 0.80
+	message_panel.anchor_top = 0.72
+	message_panel.anchor_bottom = 0.81
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.018, 0.027, 0.031, 0.78)
+	panel_style.border_color = Color(0.72, 0.66, 0.48, 0.55)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(12)
+	panel_style.content_margin_left = 14.0
+	panel_style.content_margin_right = 14.0
+	panel_style.content_margin_top = 6.0
+	panel_style.content_margin_bottom = 6.0
+	message_panel.add_theme_stylebox_override("panel", panel_style)
+	layer.add_child(message_panel)
 	message_label = Label.new()
-	message_label.anchor_left = 0.08
-	message_label.anchor_right = 0.92
-	message_label.anchor_top = 0.82
-	message_label.anchor_bottom = 0.94
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_label.add_theme_font_size_override("font_size", 19)
-	message_label.add_theme_color_override("font_color", Color(0.92, 0.89, 0.79))
-	layer.add_child(message_label)
+	message_label.add_theme_font_size_override("font_size", 16)
+	message_label.add_theme_color_override("font_color", Color(0.94, 0.91, 0.82))
+	message_panel.add_child(message_label)
 	GameManager.story_message_changed.connect(_on_story_message_changed)
 	_on_story_message_changed(GameManager.current_message)
 
