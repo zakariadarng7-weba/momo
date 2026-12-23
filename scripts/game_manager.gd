@@ -7,7 +7,7 @@ const SAVE_PATH := "user://the_last_petal_save.cfg"
 const SAVE_VERSION := 1
 var story_flags: Dictionary = {"prologue_started": false, "flower_found": false}
 var last_checkpoint := "forest_prologue"
-var current_message := "Somewhere beyond the trees, a small light is waiting."
+var current_message := ""
 
 func _ready() -> void:
 	_setup_input()
