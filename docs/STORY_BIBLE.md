@@ -287,8 +287,8 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Before:** Mother's dangerous journey.
 - **During:** Player recognises familiar surroundings; emotional progression toward hope and the desire to return to her puppies. As the mother approaches the reunion point, she and all four puppies see one another again. The puppies recognise her and move toward her; she sees them too.
 - **After:** As she gets close to them, the gang captures her. One puppy follows the mother as she is taken; the camera moves to that puppy.
-- **Player control:** Mother until the capture; then the witnessing/following puppy becomes the playable character.
-- **Reveals:** She has reached the puppies and they recognise one another, but the reunion is interrupted by the capture.
+- **Player control:** Mother until capture; then the witnessing puppy becomes playable after the cinematic.
+- **Reveals:** The mother has nearly reached the family; the reunion is interrupted before contact.
 - **Must remain hidden:** Exact capture details and final fate.
 - **Animation/assets:** Recognition, hope, exhaustion and return movement; opening landmarks.
 - **Audio:** Familiar environmental motifs and emotional music; exact cues **UNRECOVERED**.
@@ -299,7 +299,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Characters:** Mother and gang; a puppy witnesses the event.
 - **Location:** Exact capture location **UNRECOVERED**.
 - **Before:** The mother has approached the original family location and the four puppies have become visible again. The gang captures her before the reunion can complete.
-- **During:** As the mother gets close to the puppies, the gang captures her. Preserve the original capture event and its story position. Use cinematic storytelling, character reactions, sound and camera direction; avoid graphic depiction.
+- **During:** The gang captures the mother before she can reach the puppies. The capture is communicated through cinematic framing, character reactions, sound and camera direction; avoid graphic depiction.
 - **After:** One puppy that witnessed the capture becomes the next playable viewpoint after the capture cinematic.
 - **Player control:** Mother up to the capture; exact moment control is removed **UNRECOVERED**.
 - **Reveals:** Mother has been captured.
@@ -317,7 +317,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Player control:** Switch from mother controller/camera to a separate puppy controller/camera.
 - **Reveals:** Which puppy takes over is a key story fact but its identity is **UNRECOVERED**.
 - **Must remain hidden:** Do not explain the entire truth at the switch.
-- **Animation/assets:** Puppy-specific locomotion, smaller-scale camera, fear/confusion/body language; activation/deactivation of character controllers.
+- **Animation/assets:** Witness puppy reaction, puppy-specific locomotion, smaller-scale camera; activation/deactivation of character controllers.
 - **Audio:** Puppy reactions and transition audio; exact cues **UNRECOVERED**.
 - **Gameplay consequence:** Starts second playable chapter; rose countdown may begin only now.
 
