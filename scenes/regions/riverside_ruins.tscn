@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="RiversideRuins" type="Node3D"]
+script = ExtResource("1")
+region_id = "riverside_ruins"
+display_title = "Riverside Ruins"
+description = "A settlement left behind after the flood. Explore its collapsed homes and the old footbridge."
+biome = "ruins"
+dimensions = Vector2(190, 115)
+terrain_amplitude = 5.0
+prop_count = 30
+ground_color = Color(0.19, 0.20, 0.16)
