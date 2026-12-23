@@ -5,6 +5,7 @@ signal flower_collected
 signal story_phase_changed(previous_phase: int, current_phase: int)
 signal puppy_journey_started
 signal flower_countdown_started
+signal flower_progress_changed(progress: int)
 
 enum StoryPhase {
 	FAMILY_OPENING,
@@ -17,6 +18,7 @@ enum StoryPhase {
 const SAVE_PATH := "user://the_last_petal_save.cfg"
 const SAVE_VERSION := 2
 var story_phase: int = StoryPhase.FAMILY_OPENING
+var flower_progress: int = 0
 var story_flags: Dictionary = {
 	"prologue_started": false,
 	"father_departed": false,
@@ -58,6 +60,7 @@ func _add_key_action(action: String, keys: Array) -> void:
 
 func start_new_game() -> void:
 	story_phase = StoryPhase.FAMILY_OPENING
+	flower_progress = 0
 	story_flags = {
 		"prologue_started": true,
 		"father_departed": false,
@@ -98,6 +101,18 @@ func start_flower_countdown() -> bool:
 	story_flags["flower_countdown_started"] = true
 	save_game()
 	flower_countdown_started.emit()
+	return true
+
+
+## Advances one authored flower milestone. It is deliberately event-driven, not a wall-clock timer.
+func advance_flower_progress(steps: int = 1) -> bool:
+	if not can_start_flower_countdown() or not story_flags.get("flower_countdown_started", false):
+		return false
+	if steps <= 0:
+		return false
+	flower_progress += steps
+	save_game()
+	flower_progress_changed.emit(flower_progress)
 	return true
 
 func _sync_story_flags_for_phase() -> void:
@@ -146,6 +161,7 @@ func save_game() -> void:
 	config.set_value("save", "version", SAVE_VERSION)
 	config.set_value("story", "flags", story_flags)
 	config.set_value("story", "phase", story_phase)
+	config.set_value("story", "flower_progress", flower_progress)
 	config.set_value("story", "checkpoint", last_checkpoint)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
@@ -165,6 +181,9 @@ func load_game() -> void:
 	else:
 		_migrate_legacy_story_phase()
 	_sync_story_flags_for_phase()
+	var loaded_flower_progress: Variant = config.get_value("story", "flower_progress", 0)
+	if loaded_flower_progress is int:
+		flower_progress = maxi(0, loaded_flower_progress)
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
 	if loaded_checkpoint is String:
 		last_checkpoint = loaded_checkpoint
