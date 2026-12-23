@@ -13,8 +13,11 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Mouse: camera
 - Shift: run (uses stamina)
 - Space: jump (in water, swim upward; Ctrl swims downward)
-- E: contextual interaction (flower, doors, story objects)
+- E: contextual interaction (look at an interactable; the matching action prompt appears on screen)
+- F1: show / hide the on-screen controls card
 - Esc: pause
+
+The gameplay HUD now shows styled keycaps for movement, camera, running, jumping/swimming, interaction and pause. The contextual prompt displays the action name (for example, **STEAL CHICKEN**) instead of relying on a generic “press E” message. The stamina panel and pause-menu buttons have also received a first visual styling pass. This remains a prototype pending Godot runtime and multi-resolution checks.
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
