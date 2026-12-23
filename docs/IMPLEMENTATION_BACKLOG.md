@@ -393,3 +393,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Added inspector ranges for tilt, response, recovery and reference wind force so the receiver can be tuned per authored tree pivot without code edits.
 - The streamed region builder already attaches this receiver to imported tree visuals and fallback crowns, so the correction applies to those existing tree placements without adding new story events or changing region layout.
 - **Verification:** source reviewed and commit pushed. Godot is unavailable here; parser/import, visual bending direction, stability under gusts, and performance with all streamed trees remain runtime-unverified.
+
+
+## Flood debris update cost reduction — 2026-12-23
+
+- `scripts/flood_controller.gd` now caches direct-child nodes in the `flood_debris` group and refreshes that cache on a configurable interval (default 0.5 seconds), instead of querying the entire SceneTree every rendered frame.
+- Debris drift, wraparound, bobbing, rotation, water rise, current reporting, swim-volume callbacks and river/flood audio behaviour are unchanged.
+- Invalid or reparented cached nodes are skipped safely during the update loop; newly added/removed group members are picked up at the next cache refresh.
+- **Verification:** source-level replacement and structural checks only. Godot is unavailable in this environment; parser, flood scene import, physics overlap, debris behaviour and frame-time impact remain runtime-unverified.
