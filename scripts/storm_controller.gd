@@ -111,7 +111,7 @@ func _setup_storm_particles() -> void:
 	_debris_particles.scale_amount_min = 0.12
 	_debris_particles.scale_amount_max = 0.42
 	var debris_mesh := BoxMesh.new()
-	debris_mesh.size = Vector3(0.16, 0.07, 0.035)
+	debris_mesh.size = Vector3(0.42, 0.16, 0.09)
 	var debris_material := StandardMaterial3D.new()
 	debris_material.albedo_color = Color(0.24, 0.20, 0.14)
 	debris_material.roughness = 1.0
@@ -192,6 +192,9 @@ func stop_storm() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(funnel):
 		funnel.rotation.y += wind_speed * delta
+	if active and is_instance_valid(_debris_particles):
+		var debris_angle := elapsed * wind_speed * 1.8
+		_debris_particles.direction = Vector3(cos(debris_angle), 0.16, sin(debris_angle))
 	if not active:
 		flash_light.light_energy = 0.0
 		return
