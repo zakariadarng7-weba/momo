@@ -107,3 +107,7 @@ Godot runtime/import, animation, save/load and full-playthrough verification rem
 The AudioDirector crossfades forest birds and storm rain, and now adds a four-stage danger score for the puppy flower countdown using MP3 tracks already in `music/`. The selected tracks have not been audibly auditioned in this environment; final listening, loudness/loop checks, licence review, positional placement and story-specific mixing remain required.
 
 The procedural dog placeholder has been improved with shoulder/hip pivot nodes for leg motion and stamina-driven fatigue posing. It remains a procedural blockout; a verified German Shepherd mesh, skeleton, skin weights, AnimationTree and production animation clips are still required.
+
+
+## Final story reveal clarification
+The witness puppy's eyes turn red because he arrives too late and witnesses the gang beheading his mother. The shock and grief of seeing her killed cause the gradual transformation. Stage this non-graphically using silhouette/off-screen action, restrained sound and the puppy's reaction; do not show gore or imply a rescue.
