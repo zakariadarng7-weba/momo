@@ -5,12 +5,15 @@ extends Node3D
 @export var wind_radius := 52.0
 @export var vertical_lift := 0.24
 @export var lightning_interval := 8.0
+@export var active := false
 var elapsed := 0.0
 var flash_time := 0.0
 var flash_light: OmniLight3D
 var funnel: Node3D
+var _wind_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
+	add_to_group("tornado_controller")
 	var imported_tornado := load("res://other model/tornado_2.glb") as PackedScene
 	if imported_tornado:
 		var model := imported_tornado.instantiate()
@@ -45,11 +48,12 @@ func _ready() -> void:
 		funnel.add_child(layer)
 
 func _physics_process(delta: float) -> void:
-	_apply_tornado_forces(delta)
+	if active:
+		_apply_tornado_forces(delta)
 
 func _apply_tornado_forces(delta: float) -> void:
 	for reactive in get_tree().get_nodes_in_group("wind_reactive"):
-		if not is_instance_valid(reactive) or reactive == self:
+			if not is_instance_valid(reactive) or reactive == self:
 			continue
 		var offset := reactive.global_position - global_position
 		var horizontal := Vector3(offset.x, 0.0, offset.z)
@@ -60,14 +64,33 @@ func _apply_tornado_forces(delta: float) -> void:
 		var radial := -horizontal.normalized()
 		var tangent := Vector3(-radial.z, 0.0, radial.x)
 		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff
-		if reactive is CharacterBody3D:
-			reactive.velocity += force * delta
-		elif reactive is RigidBody3D:
+		if reactive is RigidBody3D:
 			reactive.apply_central_force(force * reactive.mass)
+		elif reactive.has_method("apply_wind_force"):
+			reactive.apply_wind_force(force, delta)
+		elif reactive.has_method("apply_wind"):
+			reactive.apply_wind(force)
+
+func start_storm() -> void:
+	if active:
+		return
+	active = true
+	var stream := load("res://music/freesound_community-tornado-sound-better-quality-68141.mp3") as AudioStreamMP3
+	if stream != null:
+		stream.loop = true
+		_wind_audio = AudioStreamPlayer3D.new()
+		_wind_audio.name = "TornadoWind3D"
+		_wind_audio.stream = stream
+		_wind_audio.volume_db = -8.0
+		_wind_audio.unit_size = 18.0
+		_wind_audio.max_distance = 150.0
+		add_child(_wind_audio)
+		_wind_audio.play()
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	funnel.rotation.y += wind_speed * delta
+	if is_instance_valid(funnel):
+		funnel.rotation.y += wind_speed * delta
 	if flash_time > 0.0:
 		flash_time -= delta
 		flash_light.light_energy = 4.5 if flash_time > 0.08 else 0.0
