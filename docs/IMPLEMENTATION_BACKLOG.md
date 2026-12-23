@@ -174,7 +174,7 @@ The following items were explicitly reaffirmed by the user on 2026-12-23. They a
 | Character voices and dialogue | Incomplete | Source-faithful dialogue/acting, voice selection/recording, subtitles, spatial mix and timing. Do not invent missing canon dialogue. |
 | Music and sound effects | Unauditioned asset library + partial ambience | Listen to and classify all candidate files; verify licence, edit/loop points, loudness, mix, spatial placement and event cues. |
 | Story-to-scene integration | Incomplete | Recover the original full story source and map its confirmed beats to scenes, triggers, objectives and checkpoints; mark unknown details UNRECOVERED. |
-| Flower / petal count and order | Unconfirmed placeholder | Confirm exact count and story milestone order from the original source before authoring final progression. |
+| Flower / petal count and order | 12-petal visual system implemented; milestone order pending | The count is now 12. Cinematic falling visuals and four-stage danger music are integrated. The exact twelve story-event assignments remain intentionally un-authored until confirmed from the original story source. |
 | Scent system | Reusable system, no authored route | Place only story-confirmed scent markers, clues and ordered trail; connect discovery to objectives and persistence. |
 
 Additional open requirements remain: large connected world scale; mother fatigue/injury continuity; dog and human AI depth; park/truck/gang route; cave traversal and bridge gameplay; save/checkpoint coverage; accessibility/controller support; final discovery/ending; asset licensing; runtime, performance and end-to-end QA.
@@ -309,3 +309,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 | Story milestone mapping | Not complete — source input required | The system remains event-driven. No petal is tied to an invented story event; the twelve confirmed event-to-petal assignments must be wired once the full puppy chapter chronology is confirmed. |
 | Audio audition and final mix | Not verified | The selected MP3 files are present in the repository, but they have not been audibly auditioned or mixed in the Godot runtime here. Check transitions, loudness, loop points, music rights/attribution and mix against puppy movement/ambience. |
 | Godot verification | Not run | Godot executable is unavailable in this work environment; parse/import, camera shake, save/load and twelve-step playthrough remain to be tested in Godot. |
+
+
+## Existing Blender flower integration pass — 2026-12-23
+
+- The existing `flower/Untitled.blend` asset is now instantiated as a child of the same `FirstFlower` node that owns the twelve-petal countdown script. It is no longer spawned as a separate duplicate flower beside the procedural countdown object.
+- The countdown controller searches the imported model hierarchy for a node named `Bloom` and for exactly twelve `MeshInstance3D` nodes whose names contain `petal`. When it finds twelve named petals, it animates those authored meshes directly. Otherwise it creates a temporary twelve-petal procedural rig.
+- If the Blender asset cannot be imported, the old simple procedural stem/bloom fallback is retained so the scene does not lose its flower entirely.
+- **Important inspection limit:** the Blender binary could not be opened in Blender in this environment. The asset's internal object names, exact petal count, materials and shape are therefore not confirmed. If its petals are not named with “petal”, the controller will use the temporary rig; inspect and rename the authored meshes in Blender to let the real model drive the animation.
+- **Verification:** source-reviewed only. Godot import, hierarchy discovery, actual model appearance, petal transforms, save/load and audio playback still require a Godot 4.3 runtime pass.
