@@ -8,11 +8,32 @@ extends CharacterBody3D
 @export var separation_radius := 0.85
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _external_wind_velocity := Vector3.ZERO
+var _play_time := 0.0
+var _play_hop_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
 
+func respond_to_play(actor: Node3D) -> void:
+	if not is_instance_valid(actor) or global_position.distance_to(actor.global_position) > 9.0:
+		return
+	_play_time = 2.8
+	_play_hop_timer = 0.0
+	look_at(Vector3(actor.global_position.x, global_position.y, actor.global_position.z), Vector3.UP)
+
 func _physics_process(delta: float) -> void:
+	if _play_time > 0.0:
+		_play_time = maxf(0.0, _play_time - delta)
+		_play_hop_timer -= delta
+		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		elif _play_hop_timer <= 0.0:
+			velocity.y = 1.65
+			_play_hop_timer = 0.85
+		move_and_slide()
+		return
 	if not is_instance_valid(follow_target):
 		velocity.x = move_toward(velocity.x, 0.0, 6.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 6.0 * delta)
