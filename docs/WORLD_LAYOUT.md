@@ -14,14 +14,16 @@ The game world is designed as a large, connected exploration space with distinct
 8. **Storm Ridge** — exposed high ground and the approach to the storm climax.
 
 ## Current code
+- Each expanded region is now a separate authored Godot `PackedScene` under `scenes/regions/`. `scripts/world_expansion_builder.gd` loads those scene resources by path and instantiates/unloads them by proximity; the region content is no longer assembled as anonymous child roots inside the streaming manager.
+- `scripts/world_region.gd` is the shared scene script. Each region scene supplies its own identity, biome profile, dimensions, terrain amplitude, palette and prop budget. It builds a deterministic heightfield mesh and trimesh collision when instantiated.
 - `scripts/world_expansion_builder.gd` creates the additional region foundations, visible props and connecting trail segments. Region roots are now generated when the player approaches and freed after the player moves beyond a larger unload radius (220 m load / 285 m unload), so distant procedural region props are not all resident at once.
 - `scripts/forest_prologue.gd` expands the shared ground footprint to cover the new route.
 - `scenes/world/forest_prologue.tscn` attaches the expansion builder to the prologue.
 - Region entry volumes write `visited_<region_id>` flags to the existing save and show a short location message once; the saved flag prevents the introduction from repeating after reload.
 
 ## Known limitations
-- The world still uses a large shared ground plane and one scene. Procedural region roots now stream in/out by player distance, but they are not yet independent authored scene files or terrain chunks; the shared ground and connecting trails remain resident.
-- Most terrain and props are primitive procedural meshes; the geography is a navigable blockout, not authored high-detail environment art.
+- The prologue and region scenes are now separate scene resources, but they are still composed under one active world and are not yet independently authored terrain tiles with seamless edge stitching. The shared ground and connecting trails remain resident.
+- The new terrain is a deterministic noise-based heightfield mesh with collision, not yet a professional sculpted terrain pipeline: it still needs multi-layer PBR materials, biome blending, erosion detail, shoreline shaping, vegetation scattering, LOD and seam validation.
 - Region access is currently open; story locks, keys, traversal abilities and mission progression still need to be designed and implemented.
 - No Godot executable was available for import, parser, collision or runtime testing in this environment.
 - The next production step is to replace each region's blockout with optimized authored terrain and modular asset scenes, then introduce region streaming/LOD and verify performance.
