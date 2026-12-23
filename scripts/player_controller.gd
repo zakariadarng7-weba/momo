@@ -14,6 +14,7 @@ var is_swimming := false
 var _water_surface: Node3D
 
 func _ready() -> void:
+	add_to_group("wind_reactive")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
