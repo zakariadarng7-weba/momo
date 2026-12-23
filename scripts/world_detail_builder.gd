@@ -66,20 +66,63 @@ func _build_house(parent: Node3D, origin: Vector3, index: int, wall_mat: Materia
 	house.position = origin
 	parent.add_child(house)
 
-	_box(house, Vector3(0, 1.55, 0), Vector3(5.0, 3.1, 4.2), wall_mat, true)
-	# Two pitched roof planes form a simple gable roof.
-	var left_roof := _box(house, Vector3(-1.35, 3.35, 0), Vector3(2.95, 0.22, 4.8), roof_mat, true)
-	left_roof.rotation.z = -0.42
-	var right_roof := _box(house, Vector3(1.35, 3.35, 0), Vector3(2.95, 0.22, 4.8), roof_mat, true)
-	right_roof.rotation.z = 0.42
-	_box(house, Vector3(0, 0.95, -2.13), Vector3(1.0, 1.9, 0.12), wood_mat, true)
-
+	# Walkable house shell with real openings, collision and simple furnished interiors.
+	_box(house, Vector3(0, 0.02, 0), Vector3(4.85, 0.14, 4.05), _material(Color(0.24, 0.19, 0.13)), true)
+	_box(house, Vector3(0, 1.55, 2.04), Vector3(5.0, 3.1, 0.12), wall_mat, true)
+	_box(house, Vector3(0, 1.55, -2.04), Vector3(1.65, 3.1, 0.12), wall_mat, true)
+	_box(house, Vector3(-1.675, 1.55, -2.04), Vector3(1.65, 3.1, 0.12), wall_mat, true)
+	_box(house, Vector3(1.675, 1.55, -2.04), Vector3(1.65, 3.1, 0.12), wall_mat, true)
+	_box(house, Vector3(0, 2.78, -2.04), Vector3(1.7, 0.64, 0.12), wall_mat, true)
 	for side in [-1.0, 1.0]:
-		_box(house, Vector3(side * 1.55, 1.95, -2.19), Vector3(0.85, 0.78, 0.10), glass_mat, false)
-		_box(house, Vector3(side * 1.55, 1.95, -2.25), Vector3(0.08, 0.95, 0.12), wood_mat, false)
-		_box(house, Vector3(side * 1.55, 1.95, -2.25), Vector3(1.0, 0.08, 0.12), wood_mat, false)
+		_box(house, Vector3(side * 2.44, 0.78, 0), Vector3(0.12, 1.56, 4.2), wall_mat, true)
+		_box(house, Vector3(side * 2.44, 2.72, 0), Vector3(0.12, 0.76, 4.2), wall_mat, true)
+		_box(house, Vector3(side * 2.44, 1.95, -1.55), Vector3(0.12, 0.78, 1.1), wall_mat, true)
+		_box(house, Vector3(side * 2.44, 1.95, 1.55), Vector3(0.12, 0.78, 1.1), wall_mat, true)
+		_box(house, Vector3(side * 2.37, 1.95, 0), Vector3(0.035, 0.68, 1.0), glass_mat, false)
+		_box(house, Vector3(side * 2.35, 1.95, -0.53), Vector3(0.08, 0.84, 0.08), wood_mat, false)
+		_box(house, Vector3(side * 2.35, 1.95, 0.53), Vector3(0.08, 0.84, 0.08), wood_mat, false)
+		_box(house, Vector3(side * 2.35, 1.55, 0), Vector3(0.08, 0.08, 1.08), wood_mat, false)
+		_box(house, Vector3(side * 2.35, 2.35, 0), Vector3(0.08, 0.08, 1.08), wood_mat, false)
+	var door := StaticBody3D.new()
+	door.name = "FrontDoor"
+	door.position = Vector3(-0.72, 0.0, -2.0)
+	door.set_script(load("res://scripts/village_door.gd"))
+	var door_mesh := MeshInstance3D.new()
+	var door_box := BoxMesh.new()
+	door_box.size = Vector3(1.42, 2.35, 0.12)
+	door_mesh.mesh = door_box
+	door_mesh.position = Vector3(0.71, 1.18, 0)
+	door_mesh.material_override = wood_mat
+	door.add_child(door_mesh)
+	var door_collision := CollisionShape3D.new()
+	var door_shape := BoxShape3D.new()
+	door_shape.size = door_box.size
+	door_collision.shape = door_shape
+	door_collision.position = door_mesh.position
+	door.add_child(door_collision)
+	house.add_child(door)
+	# Furniture and warm interior lighting give each house a usable interior footprint.
+	_box(house, Vector3(-1.35, 0.42, 0.95), Vector3(1.45, 0.55, 1.9), wood_mat, true)
+	_box(house, Vector3(-1.35, 0.73, 0.95), Vector3(1.35, 0.12, 1.75), plaster_b, false)
+	_box(house, Vector3(1.1, 0.68, 0.65), Vector3(1.1, 0.12, 0.85), wood_mat, true)
+	for leg_x in [-0.42, 0.42]:
+		for leg_z in [-0.3, 0.3]:
+			_box(house, Vector3(1.1 + leg_x, 0.34, 0.65 + leg_z), Vector3(0.09, 0.62, 0.09), wood_mat, true)
+	_box(house, Vector3(1.75, 1.05, 1.35), Vector3(0.38, 1.8, 0.95), wood_mat, true)
+	_box(house, Vector3(1.75, 1.98, 1.35), Vector3(0.42, 0.12, 1.0), roof_mat, false)
 	_box(house, Vector3(-2.55, 2.3, 0.8), Vector3(0.35, 1.1, 0.45), stone, true)
 	_box(house, Vector3(-2.55, 3.15, 0.8), Vector3(0.48, 0.16, 0.58), roof_mat, false)
+	var interior_light := OmniLight3D.new()
+	interior_light.position = Vector3(0, 2.55, 0)
+	interior_light.light_color = Color(1.0, 0.72, 0.46)
+	interior_light.light_energy = 0.28
+	interior_light.omni_range = 5.0
+	house.add_child(interior_light)
+	# Two pitched roof planes form the existing gable roof.
+	var left_roof := _box(house, Vector3(-1.35, 3.35, 0), Vector3(2.95, 0.22, 4.8), roof_mat, true)
+	var right_roof := _box(house, Vector3(1.35, 3.35, 0), Vector3(2.95, 0.22, 4.8), roof_mat, true)
+	left_roof.rotation.z = -0.42
+	right_roof.rotation.z = 0.42
 
 func _build_cave_interior() -> void:
 	var cave := Node3D.new()
