@@ -68,6 +68,7 @@ func _build_terrain() -> void:
 		surface.set_color(colors[index])
 		surface.set_uv(uvs[index])
 		surface.add_vertex(vertices[index])
+	surface.generate_normals()
 	var terrain_mesh := surface.commit()
 	var terrain := MeshInstance3D.new()
 	terrain.name = "AuthoredTerrain"
