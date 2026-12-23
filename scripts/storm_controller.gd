@@ -19,6 +19,7 @@ var _rain_particles: CPUParticles3D
 var _debris_particles: CPUParticles3D
 var _storm_debris: Array[RigidBody3D] = []
 var _debris_seed := 0
+var _debris_activated := false
 
 func _ready() -> void:
 	add_to_group("tornado_controller")
@@ -136,6 +137,9 @@ func _setup_physical_debris() -> void:
 		body.name = "StormDebris_%02d" % i
 		body.mass = rng.randf_range(1.2, 7.0)
 		body.gravity_scale = 1.0
+		body.contact_monitor = true
+		body.max_contacts_reported = 4
+		body.body_entered.connect(_on_debris_body_entered.bind(body))
 		body.linear_damp = 0.12
 		body.angular_damp = 0.18
 		body.freeze = true
@@ -180,6 +184,9 @@ func _storm_ramp_factor() -> float:
 	return clampf(elapsed / maxf(ramp_up_duration, 0.1), 0.0, 1.0)
 
 func _activate_physical_debris() -> void:
+	if _debris_activated:
+		return
+	_debris_activated = true
 	for i in range(_storm_debris.size()):
 		var body := _storm_debris[i]
 		if not is_instance_valid(body):
@@ -200,8 +207,10 @@ func rng_debris_lift(index: int) -> float:
 func _set_storm_particles_active(enabled: bool) -> void:
 	if is_instance_valid(_rain_particles):
 		_rain_particles.emitting = enabled
+		_rain_particles.speed_scale = 0.2 if enabled else 0.0
 	if is_instance_valid(_debris_particles):
 		_debris_particles.emitting = enabled
+		_debris_particles.speed_scale = 0.2 if enabled else 0.0
 
 func _physics_process(delta: float) -> void:
 	if active:
@@ -269,14 +278,54 @@ func stop_storm() -> void:
 	if is_instance_valid(_wind_audio):
 		_wind_audio.stop()
 
+
+func _on_debris_body_entered(_other: Node, debris: RigidBody3D) -> void:
+	if not is_instance_valid(debris) or bool(debris.get_meta("impact_dust_spawned", false)):
+		return
+	if debris.linear_velocity.length() < 7.0:
+		return
+	debris.set_meta("impact_dust_spawned", true)
+	var dust := CPUParticles3D.new()
+	dust.name = "StormImpactDust"
+	dust.one_shot = true
+	dust.amount = 22
+	dust.lifetime = 0.7
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(0.45, 0.25, 0.45)
+	dust.direction = Vector3.UP
+	dust.spread = 115.0
+	dust.gravity = Vector3(0.0, -4.5, 0.0)
+	dust.initial_velocity_min = 1.2
+	dust.initial_velocity_max = 4.8
+	dust.scale_amount_min = 0.08
+	dust.scale_amount_max = 0.22
+	var dust_mesh := SphereMesh.new()
+	dust_mesh.radius = 0.08
+	dust_mesh.height = 0.16
+	var dust_material := StandardMaterial3D.new()
+	dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dust_material.albedo_color = Color(0.34, 0.29, 0.22, 0.58)
+	dust_mesh.material = dust_material
+	dust.mesh = dust_mesh
+	add_child(dust)
+	dust.global_position = debris.global_position
+	dust.finished.connect(dust.queue_free)
+	dust.emitting = true
+
 func _process(delta: float) -> void:
 	if is_instance_valid(funnel):
 		funnel.rotation.y += wind_speed * delta
-	if active and is_instance_valid(_debris_particles):
-		var debris_angle := elapsed * wind_speed * 1.8
-		_debris_particles.direction = Vector3(cos(debris_angle), 0.16, sin(debris_angle))
-	if active and is_instance_valid(_wind_audio):
-		_wind_audio.volume_db = lerpf(-24.0, -8.0, _storm_ramp_factor())
+	if active:
+		var ramp := _storm_ramp_factor()
+		if is_instance_valid(_rain_particles):
+			_rain_particles.speed_scale = lerpf(0.2, 1.0, ramp)
+		if is_instance_valid(_debris_particles):
+			var debris_angle := elapsed * wind_speed * 1.8
+			_debris_particles.direction = Vector3(cos(debris_angle), 0.16, sin(debris_angle))
+			_debris_particles.speed_scale = lerpf(0.2, 1.25, ramp)
+		if is_instance_valid(_wind_audio):
+			_wind_audio.volume_db = lerpf(-24.0, -8.0, ramp)
 	if not active:
 		flash_light.light_energy = 0.0
 		return
