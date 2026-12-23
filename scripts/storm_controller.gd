@@ -21,6 +21,18 @@ func _ready() -> void:
 		model.scale = Vector3.ONE * 0.8
 		model.position.y = 1.0
 		add_child(model)
+		var animation_players := model.find_children("*", "AnimationPlayer", true, false)
+		if not animation_players.is_empty():
+			var model_player := animation_players[0] as AnimationPlayer
+			for clip_name in model_player.get_animation_list():
+				if clip_name == "RESET":
+					continue
+				var clip := model_player.get_animation(clip_name)
+				clip.loop_mode = Animation.LOOP_LINEAR
+				model_player.play(clip_name)
+				break
+		else:
+			push_warning("Tornado GLB imported without an AnimationPlayer; its animated rig cannot play.")
 	flash_light = OmniLight3D.new()
 	flash_light.light_color = Color(0.72, 0.82, 1.0)
 	flash_light.light_energy = 0.0
