@@ -84,12 +84,23 @@ func _physics_process(delta: float) -> void:
 
 
 func set_water_state(active: bool, water_surface: Node3D) -> void:
-	is_swimming = active
-	_water_surface = water_surface
+	if not is_instance_valid(actor):
+		return
 	if active:
+		is_swimming = true
+		_water_surface = water_surface
 		actor.add_to_group("swimming")
-	else:
-		actor.remove_from_group("swimming")
+	elif _water_surface == water_surface:
+		clear_water_state(water_surface)
+
+
+## Ignore exit callbacks from an older water volume if another volume is now active.
+func clear_water_state(water_surface: Node3D) -> void:
+	if not is_instance_valid(actor) or _water_surface != water_surface:
+		return
+	is_swimming = false
+	_water_surface = null
+	actor.remove_from_group("swimming")
 
 func _process_swimming(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
