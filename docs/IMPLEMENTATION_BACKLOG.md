@@ -4,7 +4,7 @@
 **Branch:** `ai/the-last-petal-foundation`  
 **Policy:** A task is not complete because a script or placeholder exists. Mark it complete only after scene integration and Godot runtime verification.
 
-## Current milestone: opening farm activity
+## Current milestone: opening farm + reusable encounter prototypes
 
 | Requirement | Status | Evidence / remaining work |
 |---|---|---|
@@ -17,6 +17,18 @@
 | Farm art and full playable route | Not complete | Current pen/shed/fence are simple geometry; route progression and scene pacing are not yet connected. |
 
 **Verification note:** the farm milestone is source-integrated but not Godot-runtime-verified. Godot/Blender executables are unavailable in the current work environment. Do not call it tested or production-ready.
+
+## Reusable encounter prototypes
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Park visitor actor foundation | Prototype integrated | `scenes/characters/park_visitor.tscn` uses configurable neutral human AI. Not placed in the world; exact position and interaction await the original chronology. |
+| Gang member actor foundation | Prototype integrated | `scenes/characters/gang_member.tscn` uses hostile detection/chase and a non-graphic warning-stone impulse. No final gang group, dialogue, capture sequence or story placement. |
+| Reusable human behaviour | Prototype integrated | `scripts/human_encounter_actor.gd` supports friendly/neutral/hostile profiles and basic patrol/chase. No navigation mesh, authored animation, perception sophistication or production reactions yet. |
+| Truck prop | Prototype integrated | `scenes/props/truck_blockout.tscn` and `scripts/truck_blockout.gd` create a parked blockout vehicle. Not drivable, not final art, and not placed in a story scene. |
+| Encounter projectile | Prototype integrated | `scripts/thrown_stone.gd` applies a brief movement impulse only; it does not damage or injure the dog. Needs runtime collision tuning. |
+
+**Narrative constraint:** these are reusable technical building blocks only. They do not define when or where the visitor, truck or gang appear. Placement, number of gang members, exact reactions and capture staging must follow the user's original story document.
 
 ## Remaining story and gameplay work
 
