@@ -39,3 +39,6 @@ jobs:
 
       - name: Run headless startup smoke test
         run: godot --headless --path . --quit-after 5
+
+      - name: Run puppy stealth cover regression test
+        run: godot --headless --path . --script res://tests/test_puppy_stealth_zone.gd
