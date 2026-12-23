@@ -63,7 +63,7 @@ func _play_final_reveal() -> void:
 
 	# Red eyes are a reaction to witnessing his mother's beheading, not a
 	# random power-up. The gradual change lands after the fate is understood.
-	_turn_witness_eyes_red()
+	await _turn_witness_eyes_red()
 	if GameManager.story_phase == GameManager.StoryPhase.PUPPY_JOURNEY:
 		GameManager.advance_story_phase(GameManager.StoryPhase.ENDING)
 
@@ -90,6 +90,7 @@ func _turn_witness_eyes_red() -> void:
 			red_material.emission_energy_multiplier = 0.0
 			tween.tween_property(red_material, "albedo_color", red_eye_color, eye_change_seconds)
 			tween.tween_property(red_material, "emission_energy_multiplier", 1.6, eye_change_seconds)
+	await tween.finished
 
 func _collect_eye_meshes(parent: Node, found: Array[MeshInstance3D]) -> void:
 	for child in parent.get_children():
