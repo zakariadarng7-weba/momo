@@ -11,13 +11,17 @@ var _petal_pivots: Array[Node3D] = []
 var _applied_progress := 0
 var _camera_tween: Tween
 var _active_camera: Camera3D
-var _camera_rest_position := Vector3.ZERO
+var _camera_rest_rotation := Vector3.ZERO
 
 func _ready() -> void:
 	_build_petals()
+	# Restored progress is shown silently; only a new milestone gets a cinematic.
+	var restored_progress := clampi(GameManager.flower_progress, 0, petal_count)
+	for index in range(restored_progress):
+		_petal_pivots[index].hide()
+	_applied_progress = restored_progress
 	if not GameManager.flower_progress_changed.is_connected(_on_flower_progress_changed):
 		GameManager.flower_progress_changed.connect(_on_flower_progress_changed)
-	_apply_saved_progress(GameManager.flower_progress)
 
 func _exit_tree() -> void:
 	if GameManager.flower_progress_changed.is_connected(_on_flower_progress_changed):
@@ -100,12 +104,12 @@ func _shake_camera(index: int) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not is_instance_valid(camera):
 		return
-	if _active_camera != camera:
-		_active_camera = camera
-		_camera_rest_position = camera.position
 	if is_instance_valid(_camera_tween):
 		_camera_tween.kill()
-		camera.position = _camera_rest_position
+		if is_instance_valid(_active_camera):
+			_active_camera.rotation = _camera_rest_rotation
+	_active_camera = camera
+	_camera_rest_rotation = camera.rotation
 	var escalation := 1.0 + float(index) / float(maxi(petal_count - 1, 1)) * 0.8
 	var offset := Vector3(
 		randf_range(-shake_strength, shake_strength),
@@ -113,6 +117,6 @@ func _shake_camera(index: int) -> void:
 		randf_range(-shake_strength, shake_strength)
 	) * escalation
 	_camera_tween = create_tween()
-	_camera_tween.tween_property(camera, "position", _camera_rest_position + offset, 0.07)
-	_camera_tween.tween_property(camera, "position", _camera_rest_position - offset * 0.45, 0.09)
-	_camera_tween.tween_property(camera, "position", _camera_rest_position, 0.16)
+	_camera_tween.tween_property(camera, "rotation", _camera_rest_rotation + offset, 0.07)
+	_camera_tween.tween_property(camera, "rotation", _camera_rest_rotation - offset * 0.45, 0.09)
+	_camera_tween.tween_property(camera, "rotation", _camera_rest_rotation, 0.16)
