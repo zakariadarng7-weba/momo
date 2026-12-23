@@ -1,22 +1,31 @@
 extends Node
-## Coordinates the final reveal only after the witness puppy arrives too late
-## and the twelfth petal's fall animation has completed.
+## Final story reveal for THE LAST PETAL.
 ##
-## Author the mother_fate_silhouette as a distant, readable silhouette. Its
-## animation should imply the gang's beheading without showing graphic detail.
+## The puppy must first witness the gang's non-graphic killing of his mother
+## and only then experience the gradual red-eye transformation. The silhouette
+## staging is an intentional fallback until final rigged character scenes are
+## authored; it never depicts gore or a visible beheading.
 
 @export var puppy: Node3D
 @export var flower_progress_node: Node
 @export var mother_fate_silhouette: Node3D
 @export var reveal_camera: Camera3D
 @export var reveal_audio: AudioStreamPlayer
-@export_range(0.4, 6.0, 0.1) var silhouette_hold_seconds := 1.8
-@export_range(0.5, 5.0, 0.1) var eye_change_seconds := 2.4
-@export var red_eye_color := Color(0.82, 0.015, 0.025, 1.0)
+@export var mother_silhouette_scene: PackedScene
+@export var gang_silhouette_scene: PackedScene
+@export_range(0.8, 5.0, 0.1) var silhouette_hold_seconds := 2.2
+@export_range(0.8, 5.0, 0.1) var eye_change_seconds := 2.8
+@export var red_eye_color := Color(0.82, 0.012, 0.025, 1.0)
 
 var _puppy_arrived_too_late := false
 var _final_petal_animation_finished := false
 var _reveal_started := false
+var _cinematic_root: Node3D
+var _fade_layer: CanvasLayer
+var _fade_rect: ColorRect
+var _gang_arm_pivot: Node3D
+var _mother_silhouette_root: Node3D
+var _camera_original: Camera3D
 
 func _ready() -> void:
 	if is_instance_valid(mother_fate_silhouette):
@@ -29,8 +38,10 @@ func _ready() -> void:
 		if GameManager.flower_progress >= GameManager.FLOWER_PETAL_COUNT:
 			_final_petal_animation_finished = true
 
-## Call this only from the authored final-location arrival trigger.
+## Call only from the authored final-location arrival trigger.
 func notify_puppy_arrived_too_late() -> void:
+	if _puppy_arrived_too_late:
+		return
 	_puppy_arrived_too_late = true
 	_try_start_final_reveal()
 
@@ -48,30 +59,313 @@ func _try_start_final_reveal() -> void:
 	_play_final_reveal()
 
 func _play_final_reveal() -> void:
-	if is_instance_valid(reveal_camera):
-		reveal_camera.current = true
-	if is_instance_valid(mother_fate_silhouette):
-		mother_fate_silhouette.show()
+	_camera_original = get_viewport().get_camera_3d()
+	_lock_puppy_controls()
+	_build_cinematic_stage()
+	_build_fade_layer()
+
 	if is_instance_valid(reveal_audio):
 		reveal_audio.play()
+	_fade_danger_score_for_reveal()
 
-	# Hold on the distant, non-graphic silhouette so the puppy understands
-	# what happened; the act itself must remain obscured/off-screen.
+	await _fade_to(0.0, 0.85)
+	if is_instance_valid(reveal_camera):
+		reveal_camera.current = true
+	_animate_silhouette_reveal()
 	await get_tree().create_timer(silhouette_hold_seconds).timeout
-	if is_instance_valid(mother_fate_silhouette):
-		mother_fate_silhouette.hide()
 
-	# Red eyes are a reaction to witnessing his mother's beheading, not a
-	# random power-up. The gradual change lands after the fate is understood.
+	# The decisive movement is deliberately hidden by a full cut to black:
+	# the gang's raised-arm silhouette, the mother's fall and the puppy's
+	# reaction communicate the beheading without depicting injury or gore.
+	await _fade_to(1.0, 0.38)
+	await get_tree().create_timer(0.55).timeout
+	_hide_silhouette_stage()
+	_move_camera_to_puppy_closeup()
+	await _fade_to(0.18, 0.9)
+
+	# This transformation is caused by what the puppy has just witnessed.
 	await _turn_witness_eyes_red()
+	await get_tree().create_timer(1.35).timeout
+	await _fade_to(1.0, 1.15)
+
 	if GameManager.story_phase == GameManager.StoryPhase.PUPPY_JOURNEY:
 		GameManager.advance_story_phase(GameManager.StoryPhase.ENDING)
+
+func _lock_puppy_controls() -> void:
+	var controller := puppy.get_node_or_null("PuppyPlayerController")
+	if is_instance_valid(controller) and controller.has_method("set_control_active"):
+		controller.set_control_active(false)
+	if puppy is CharacterBody3D:
+		var body := puppy as CharacterBody3D
+		body.velocity = Vector3.ZERO
+
+func _build_cinematic_stage() -> void:
+	var scene_root := get_tree().current_scene
+	if not is_instance_valid(scene_root):
+		return
+	_cinematic_root = Node3D.new()
+	_cinematic_root.name = "FinalRevealCinematicStage"
+	scene_root.add_child(_cinematic_root)
+
+	var forward := -puppy.global_transform.basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.001:
+		forward = Vector3.FORWARD
+	forward = forward.normalized()
+	var right := puppy.global_transform.basis.x
+	right.y = 0.0
+	right = right.normalized()
+	var origin := puppy.global_position + forward * 7.2
+	origin.y = puppy.global_position.y
+
+	# Use authored silhouettes when supplied; otherwise create a restrained,
+	# distant shadow composition so the blocking is still testable in-engine.
+	if is_instance_valid(mother_fate_silhouette):
+		_mother_silhouette_root = mother_fate_silhouette
+		mother_fate_silhouette.show()
+	elif mother_silhouette_scene != null:
+		_mother_silhouette_root = mother_silhouette_scene.instantiate() as Node3D
+		if is_instance_valid(_mother_silhouette_root):
+			_cinematic_root.add_child(_mother_silhouette_root)
+			_mother_silhouette_root.global_position = origin - right * 1.15
+	else:
+		_mother_silhouette_root = _build_mother_shadow(origin - right * 1.15)
+
+	var gang_root: Node3D
+	if gang_silhouette_scene != null:
+		gang_root = gang_silhouette_scene.instantiate() as Node3D
+		if is_instance_valid(gang_root):
+			_cinematic_root.add_child(gang_root)
+			gang_root.global_position = origin + right * 0.65
+	else:
+		gang_root = _build_gang_shadow(origin + right * 0.65)
+	if is_instance_valid(gang_root):
+		_gang_arm_pivot = gang_root.get_node_or_null("RaisedArmPivot") as Node3D
+
+	# A second, still silhouette makes the presence of a gang legible without
+	# inventing identities, dialogue, weapons, or additional story actions.
+	if gang_silhouette_scene == null:
+		_build_secondary_gang_shadow(origin + right * 2.0 + Vector3(0.0, 0.0, -0.75))
+
+	if not is_instance_valid(reveal_camera):
+		reveal_camera = Camera3D.new()
+		reveal_camera.name = "FinalRevealCamera"
+		_cinematic_root.add_child(reveal_camera)
+		reveal_camera.fov = 43.0
+		reveal_camera.near = 0.05
+		reveal_camera.global_position = puppy.global_position - forward * 3.4 + Vector3.UP * 1.65
+		reveal_camera.look_at(origin + Vector3.UP * 0.9, Vector3.UP)
+
+	var rim := SpotLight3D.new()
+	rim.name = "SilhouetteRimLight"
+	_cinematic_root.add_child(rim)
+	rim.light_color = Color(0.42, 0.53, 0.68)
+	rim.light_energy = 3.2
+	rim.spot_range = 18.0
+	rim.spot_angle = 58.0
+	rim.shadow_enabled = true
+	rim.global_position = origin + Vector3.UP * 4.5 - forward * 2.0
+	rim.look_at(origin + Vector3.UP * 0.7, Vector3.UP)
+
+func _build_fade_layer() -> void:
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.name = "FinalRevealCinematicOverlay"
+	_fade_layer.layer = 120
+	_fade_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_fade_layer)
+
+	_fade_rect = ColorRect.new()
+	_fade_rect.name = "CinematicFade"
+	_fade_rect.color = Color.BLACK
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade_layer.add_child(_fade_rect)
+
+	# Letterbox framing is introduced only for the final cinematic.
+	var top_bar := ColorRect.new()
+	top_bar.name = "LetterboxTop"
+	top_bar.color = Color.BLACK
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.anchor_right = 1.0
+	top_bar.offset_bottom = 58.0
+	_fade_layer.add_child(top_bar)
+	var bottom_bar := ColorRect.new()
+	bottom_bar.name = "LetterboxBottom"
+	bottom_bar.color = Color.BLACK
+	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom_bar.anchor_top = 1.0
+	bottom_bar.anchor_right = 1.0
+	bottom_bar.anchor_bottom = 1.0
+	bottom_bar.offset_top = -58.0
+	_fade_layer.add_child(bottom_bar)
+
+func _fade_to(alpha: float, duration: float) -> void:
+	if not is_instance_valid(_fade_rect):
+		return
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_fade_rect, "color:a", alpha, duration)
+	await tween.finished
+
+func _animate_silhouette_reveal() -> void:
+	if is_instance_valid(reveal_camera) and is_instance_valid(_cinematic_root):
+		var current_position := reveal_camera.global_position
+		var target_position := current_position + (puppy.global_position - current_position).normalized() * 0.65
+		var camera_tween := create_tween()
+		camera_tween.set_trans(Tween.TRANS_SINE)
+		camera_tween.set_ease(Tween.EASE_IN_OUT)
+		camera_tween.tween_property(reveal_camera, "global_position", target_position, silhouette_hold_seconds)
+
+	if is_instance_valid(_gang_arm_pivot):
+		var arm_tween := create_tween()
+		arm_tween.set_trans(Tween.TRANS_CUBIC)
+		arm_tween.set_ease(Tween.EASE_IN_OUT)
+		arm_tween.tween_property(_gang_arm_pivot, "rotation.x", -1.35, 0.7)
+		arm_tween.tween_interval(0.35)
+		arm_tween.tween_property(_gang_arm_pivot, "rotation.x", 0.95, 0.28)
+
+	if is_instance_valid(_mother_silhouette_root):
+		var mother_tween := create_tween()
+		mother_tween.set_trans(Tween.TRANS_CUBIC)
+		mother_tween.set_ease(Tween.EASE_IN)
+		mother_tween.tween_interval(0.95)
+		mother_tween.tween_property(_mother_silhouette_root, "position:y", _mother_silhouette_root.position.y - 0.35, 0.7)
+		mother_tween.parallel().tween_property(_mother_silhouette_root, "rotation:x", 0.72, 0.7)
+
+func _move_camera_to_puppy_closeup() -> void:
+	if not is_instance_valid(reveal_camera) or not is_instance_valid(puppy):
+		return
+	var forward := -puppy.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	reveal_camera.global_position = puppy.global_position + forward * 1.15 + Vector3.UP * 0.42
+	reveal_camera.look_at(puppy.global_position + Vector3.UP * 0.30, Vector3.UP)
+	reveal_camera.fov = 31.0
+
+func _hide_silhouette_stage() -> void:
+	if is_instance_valid(_mother_silhouette_root):
+		_mother_silhouette_root.hide()
+	if is_instance_valid(_gang_arm_pivot):
+		_gang_arm_pivot.get_parent().hide()
+	if is_instance_valid(_cinematic_root):
+		_cinematic_root.hide()
+
+func _fade_danger_score_for_reveal() -> void:
+	if is_instance_valid(AudioDirector.danger_player):
+		var tween := create_tween()
+		tween.tween_property(AudioDirector.danger_player, "volume_db", -25.0, 1.4)
+
+func _build_mother_shadow(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "MotherFateShadow"
+	_cinematic_root.add_child(root)
+	root.global_position = at
+	var shadow := _shadow_material()
+	var body := MeshInstance3D.new()
+	body.name = "MotherBodySilhouette"
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.24
+	body_mesh.height = 1.05
+	body.mesh = body_mesh
+	body.rotation.x = PI * 0.5
+	body.position = Vector3(0.0, 0.43, 0.0)
+	body.material_override = shadow
+	root.add_child(body)
+	var chest := MeshInstance3D.new()
+	var chest_mesh := SphereMesh.new()
+	chest_mesh.radius = 0.27
+	chest_mesh.height = 0.42
+	chest.mesh = chest_mesh
+	chest.position = Vector3(0.0, 0.48, -0.37)
+	chest.material_override = shadow
+	root.add_child(chest)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.35
+	head.mesh = head_mesh
+	head.position = Vector3(0.0, 0.64, -0.68)
+	head.material_override = shadow
+	root.add_child(head)
+	for side in [-1.0, 1.0]:
+		var ear := MeshInstance3D.new()
+		var ear_mesh := CapsuleMesh.new()
+		ear_mesh.radius = 0.055
+		ear_mesh.height = 0.25
+		ear.mesh = ear_mesh
+		ear.position = Vector3(side * 0.14, 0.85, -0.68)
+		ear.material_override = shadow
+		root.add_child(ear)
+	_add_shadow_limb(root, "FrontLegL", Vector3(-0.17, 0.22, -0.35), shadow)
+	_add_shadow_limb(root, "FrontLegR", Vector3(0.17, 0.22, -0.35), shadow)
+	_add_shadow_limb(root, "BackLegL", Vector3(-0.17, 0.22, 0.34), shadow)
+	_add_shadow_limb(root, "BackLegR", Vector3(0.17, 0.22, 0.34), shadow)
+	return root
+
+func _build_gang_shadow(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "GangExecutionerShadow"
+	_cinematic_root.add_child(root)
+	root.global_position = at
+	var shadow := _shadow_material()
+	_add_shadow_capsule(root, "Torso", 0.31, 0.95, Vector3(0.0, 1.05, 0.0), shadow)
+	var head := MeshInstance3D.new()
+	head.name = "Head"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.42
+	head.mesh = head_mesh
+	head.position = Vector3(0.0, 1.72, 0.0)
+	head.material_override = shadow
+	root.add_child(head)
+	_add_shadow_capsule(root, "LeftLeg", 0.09, 0.82, Vector3(-0.14, 0.38, 0.0), shadow)
+	_add_shadow_capsule(root, "RightLeg", 0.09, 0.82, Vector3(0.14, 0.38, 0.0), shadow)
+	_add_shadow_capsule(root, "LeftArm", 0.075, 0.8, Vector3(-0.39, 1.0, 0.0), shadow)
+	var arm_pivot := Node3D.new()
+	arm_pivot.name = "RaisedArmPivot"
+	arm_pivot.position = Vector3(0.36, 1.42, 0.0)
+	root.add_child(arm_pivot)
+	_add_shadow_capsule(arm_pivot, "RightArm", 0.075, 0.85, Vector3(0.0, -0.35, 0.0), shadow)
+	return root
+
+func _build_secondary_gang_shadow(at: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "GangWitnessShadow"
+	_cinematic_root.add_child(root)
+	root.global_position = at
+	var shadow := _shadow_material()
+	_add_shadow_capsule(root, "Torso", 0.29, 0.92, Vector3(0.0, 1.0, 0.0), shadow)
+	_add_shadow_capsule(root, "Head", 0.18, 0.36, Vector3(0.0, 1.65, 0.0), shadow)
+
+func _add_shadow_limb(parent: Node3D, node_name: String, at: Vector3, material: StandardMaterial3D) -> void:
+	_add_shadow_capsule(parent, node_name, 0.075, 0.48, at, material)
+
+func _add_shadow_capsule(parent: Node3D, node_name: String, radius: float, height: float, at: Vector3, material: StandardMaterial3D) -> MeshInstance3D:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = node_name
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = height
+	mesh_node.mesh = capsule
+	mesh_node.position = at
+	mesh_node.material_override = material
+	parent.add_child(mesh_node)
+	return mesh_node
+
+func _shadow_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.006, 0.009, 0.016, 1.0)
+	material.roughness = 1.0
+	material.metallic = 0.0
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
 
 func _turn_witness_eyes_red() -> void:
 	var eye_meshes: Array[MeshInstance3D] = []
 	_collect_eye_meshes(puppy, eye_meshes)
 	if eye_meshes.is_empty():
-		push_warning("THE LAST PETAL: no EyeLeft/EyeRight meshes found; add named eye meshes to the puppy rig.")
+		push_warning("THE LAST PETAL: no eye meshes found; add named eye meshes to the final puppy rig.")
 		return
 
 	var tween := create_tween()
@@ -79,7 +373,7 @@ func _turn_witness_eyes_red() -> void:
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.set_ease(Tween.EASE_IN_OUT)
 	for eye in eye_meshes:
-		var source_material := eye.material_override
+		var source_material: Material = eye.material_override
 		if source_material == null and eye.mesh != null and eye.mesh.get_surface_count() > 0:
 			source_material = eye.mesh.surface_get_material(0)
 		if source_material is StandardMaterial3D:
@@ -89,11 +383,11 @@ func _turn_witness_eyes_red() -> void:
 			red_material.emission = red_eye_color
 			red_material.emission_energy_multiplier = 0.0
 			tween.tween_property(red_material, "albedo_color", red_eye_color, eye_change_seconds)
-			tween.tween_property(red_material, "emission_energy_multiplier", 1.6, eye_change_seconds)
+			tween.tween_property(red_material, "emission_energy_multiplier", 1.8, eye_change_seconds)
 	await tween.finished
 
 func _collect_eye_meshes(parent: Node, found: Array[MeshInstance3D]) -> void:
 	for child in parent.get_children():
-		if child is MeshInstance3D and (child.name == "EyeLeft" or child.name == "EyeRight" or child.name.to_lower().contains("eye")):
+		if child is MeshInstance3D and child.name.to_lower().contains("eye"):
 			found.append(child as MeshInstance3D)
 		_collect_eye_meshes(child, found)
