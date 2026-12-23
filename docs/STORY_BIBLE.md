@@ -194,7 +194,7 @@ These are separate story elements and must not be merged into a generic NPC or g
 
 ### ACT III — Mother's dangerous journey (partial chronology confirmed)
 
-The dangerous journey includes hostile encounters, difficult terrain, flood, tornado, cave and the wooden bridge inside the cave. The broad order **flood → tornado** is confirmed: the flood carries the mother away from her puppies; she wakes elsewhere and continues trying to return; the tornado follows the flood. The cave/bridge's exact placement relative to the flood and tornado, and the order of other encounters, remain **UNRECOVERED**. Do not invent the missing transitions or lock a full route.
+The dangerous journey includes hostile encounters, difficult terrain, flood, cave and the wooden bridge inside the cave, then tornado. The broad order **flood → cave/bridge → tornado** is now confirmed by the user's explicit route direction. The flood carries the mother away from her puppies; she wakes elsewhere and continues trying to return. The cave is placed after a broad post-flood traversal and before the tornado, with another broad exterior traversal after the cave. This is an approved level-layout decision; exact dialogue, geography of unrelated encounters and choreography remain **UNRECOVERED**. Do not compress these stages into back-to-back hazards.
 
 #### TP-012 — Human encounters
 - **Story position:** During the mother's dangerous journey; exact order **UNRECOVERED**.
@@ -231,11 +231,11 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, tor
 - **Gameplay consequence:** Movement/endurance changes over time.
 
 #### TP-015 — Flood sequence
-- **Story position:** During the mother's dangerous journey, before the tornado. Exact placement relative to the cave/bridge and other encounters remains **UNRECOVERED**.
+- **Story position:** During the mother's dangerous journey, before the cave/bridge and tornado. A substantial open traversal follows the flood before the cave; the exact placement of unrelated encounters remains **UNRECOVERED**.
 - **Characters:** Mother; other characters **UNRECOVERED**.
 - **Location:** Flooded river/path area; exact geography **UNRECOVERED**.
 - **During:** Rising water, moving currents, floating branches/debris, splashes, foam, reflections, dynamic lighting and water sounds. Player controls the mother through obstacles and navigation challenges; she can swim when necessary. The flood current carries her away and separates her from the four puppies; the puppies do not travel with her.
-- **After:** The mother wakes in another place and continues trying to return to her puppies. The tornado follows the flood. Exact transition details and cave/bridge placement remain **UNRECOVERED**.
+- **After:** The mother wakes in another place and continues trying to return to her puppies. She crosses a broad stretch of terrain before reaching the cave; the cave and its internal bridge occur before the later tornado. Exact wake-up choreography and unrelated encounter placement remain **UNRECOVERED**.
 - **Player control:** Mother; this is playable, not a static cinematic.
 - **Reveals/hidden:** No specific mystery reveal assigned by available sources.
 - **Animation/assets:** Swimming, water reactions, splashes and water-responsive environment.
@@ -243,7 +243,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, tor
 - **Gameplay consequence:** Traversal and navigation challenge. Full fluid simulation is a production requirement, not a currently verified implementation.
 
 #### TP-016 — Tornado sequence
-- **Story position:** During the mother's dangerous journey, after the flood. Exact position relative to the cave/bridge remains **UNRECOVERED**.
+- **Story position:** During the mother's dangerous journey, after the cave/bridge escape and a substantial exterior traversal beyond the cave.
 - **Characters:** Mother; other participants **UNRECOVERED**.
 - **Location:** Storm-affected environment; exact geography **UNRECOVERED**.
 - **During:** Tornado affects the world: rotating atmospheric effects, dust, leaves/debris, strong wind, dark clouds, rain, lightning where appropriate, moving vegetation, falling branches and environmental destruction.
@@ -255,11 +255,11 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, tor
 - **Gameplay consequence:** Environmental danger and traversal.
 
 #### TP-017 — Cave entry and escape
-- **Story position:** During the mother's dangerous journey; exact position in the sequence **UNRECOVERED**.
+- **Story position:** After the flood and its broad recovery/exploration traverse, before the tornado.
 - **Characters:** Mother; other characters **UNRECOVERED**.
 - **Location:** One connected cave environment.
 - **During:** Mother enters the cave; it has distinct rock formations, uneven ground, geological materials, shadows, atmospheric lighting, reflections, dust and cave ambience. The original cave sequence includes danger, falling rocks and environmental obstacles; player navigates the escape.
-- **After:** The cave route continues to the wooden bridge, which is inside this same cave.
+- **After:** The cave route continues to the wooden bridge, which is inside this same cave. After escaping the bridge, the mother traverses another broad exterior wilderness before reaching the tornado region.
 - **Player control:** Mother; playable escape.
 - **Reveals/hidden:** Exact cause of cave danger and any clues **UNRECOVERED**.
 - **Animation/assets:** Alert movement, running, dodging/slipping/recovery as required by source; geological environment and falling rocks.
@@ -267,11 +267,11 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, tor
 - **Gameplay consequence:** Navigation under environmental threat.
 
 #### TP-018 — Wooden bridge inside the cave
-- **Story position:** Part of the cave sequence; exact position within the cave escape **UNRECOVERED**.
+- **Story position:** Part of the cave escape, after the flood and before the tornado.
 - **Characters:** Mother; other characters **UNRECOVERED**.
 - **Location:** **Inside the cave, not an outdoor bridge level.**
 - **During:** Wooden bridge has detailed structure, supports, collision, depth beneath, wood movement, cracking and progressive collapse. Mother has a playable escape.
-- **After:** Exact cave exit/next location **UNRECOVERED**.
+- **After:** The mother exits the cave into a substantial stretch of open terrain before the later tornado sequence; exact landmarks and route choreography remain **UNRECOVERED**.
 - **Player control:** Mother; playable sequence.
 - **Reveals/hidden:** No extra story reveal established.
 - **Animation/assets:** Wood/rope/support movement, breakage, dog traversal and escape.
@@ -405,7 +405,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, tor
 5. The peaceful family opening comes before disaster/search.
 6. Farmer/chicken chase remains a playable original scene.
 7. Park visitor, truck and gang remain distinct story elements; do not merge them.
-8. Flood and tornado are playable environmental events; the flood separates the mother from her puppies, and the tornado follows the flood. The player survives the natural tornado and does not stop it.
+8. Flood, cave escape and tornado are playable events in this order: flood → broad post-flood traversal → cave/bridge → broad exterior traversal → tornado. The flood separates the mother from her puppies; the player survives the natural tornado and does not stop it.
 9. Wooden bridge is inside the cave.
 10. Mother is playable in the first major chapter.
 11. Gang captures mother after her return toward familiar surroundings.
@@ -428,7 +428,7 @@ The following must be recovered from the original story text, not guessed:
 - Truck appearance, location, occupants, function and connection to events.
 - Gang members' identities, actions, motive and the exact truth about the father.
 - Exact hostile human/dog encounters and their placement.
-- Exact transitions and cave/bridge placement relative to the confirmed flood-before-tornado order; exact falling-rock and bridge-collapse choreography.
+- Exact route landmarks and transitions; exact falling-rock and bridge-collapse choreography. The approved broad order is flood → cave/bridge → tornado, with substantial traversal between each major hazard.
 - Exact cave entry/exit geography and bridge traversal/collapse choreography.
 - Exact return route and familiar landmarks.
 - Capture staging, exact witnessing puppy identity and immediate aftermath.
