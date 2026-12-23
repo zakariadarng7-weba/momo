@@ -12,7 +12,8 @@ var state_time := 0.0
 var _wander_target := Vector3.ZERO
 var _visual: Node3D
 var _collision: CollisionShape3D
-var _proximity: Area3D
+var _animal_ai: Node
+var _nearby_player: Node3D
 var _carried := false
 var _farm_root: Node3D
 var _bark_flee_time := 0.0
@@ -70,26 +71,23 @@ func _add_box(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -
 	parent.add_child(mesh)
 
 func _setup_proximity() -> void:
-	_proximity = Area3D.new()
-	_proximity.name = "StealRange"
-	_proximity.collision_layer = 0
-	_proximity.collision_mask = 1
-	var range_shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 2.7
-	range_shape.shape = sphere
-	range_shape.position.y = 0.3
-	_proximity.add_child(range_shape)
-	_proximity.body_entered.connect(_on_range_entered)
-	_proximity.body_exited.connect(_on_range_exited)
-	add_child(_proximity)
+	_animal_ai = Node.new()
+	_animal_ai.name = "AnimalAI"
+	_animal_ai.set_script(load("res://scripts/animal_ai.gd"))
+	_animal_ai.set("detection_radius", 3.4)
+	_animal_ai.set("actor_group", "player")
+	_animal_ai.set("collision_mask", 1)
+	_animal_ai.connect("actor_entered", _on_animal_entered)
+	_animal_ai.connect("actor_exited", _on_animal_exited)
+	add_child(_animal_ai)
 
-func _on_range_entered(_body: Node3D) -> void:
-	# The player controller now displays a contextual keycap only when this chicken is targeted.
-	pass
+func _on_animal_entered(actor: Node3D) -> void:
+	if is_instance_valid(actor) and actor.is_in_group("player"):
+		_nearby_player = actor
 
-func _on_range_exited(_body: Node3D) -> void:
-	pass
+func _on_animal_exited(actor: Node3D) -> void:
+	if actor == _nearby_player:
+		_nearby_player = null
 
 func react_to_bark(actor: Node3D) -> void:
 	if _carried or not is_instance_valid(actor):
@@ -116,7 +114,8 @@ func interact(actor: Node3D) -> void:
 	_carried = true
 	state = "carried"
 	set_physics_process(false)
-	_proximity.monitoring = false
+	if is_instance_valid(_animal_ai):
+		_animal_ai.set_sensing_enabled(false)
 	_collision.set_deferred("disabled", true)
 	reparent(actor, false)
 	position = Vector3(0.0, 0.72, -0.48)
@@ -136,7 +135,8 @@ func release(at: Vector3) -> void:
 	state = "recover"
 	state_time = 0.0
 	_collision.set_deferred("disabled", false)
-	_proximity.monitoring = true
+	if is_instance_valid(_animal_ai):
+		_animal_ai.set_sensing_enabled(true)
 	set_physics_process(true)
 	GameManager.set_message("The chicken has escaped back to the farm.")
 
@@ -149,11 +149,12 @@ func _choose_wander_target() -> void:
 
 func _physics_process(delta: float) -> void:
 	state_time += delta
-	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if not is_instance_valid(_nearby_player):
+		_nearby_player = null
 	var desired := Vector3.ZERO
 	var speed := wander_speed
-	if is_instance_valid(player):
-		var away := global_position - player.global_position
+	if is_instance_valid(_nearby_player):
+		var away := global_position - _nearby_player.global_position
 		away.y = 0.0
 		if away.length() < 3.1:
 			state = "flee"
