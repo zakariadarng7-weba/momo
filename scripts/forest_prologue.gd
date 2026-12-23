@@ -418,7 +418,11 @@ func _play_puppy_handoff_transition(target_camera: Camera3D, puppy_controller: N
 	target_camera.current = true
 	if is_instance_valid(puppy_controller) and puppy_controller.has_method("set_control_active"):
 		puppy_controller.set_control_active(true)
-	GameManager.start_flower_countdown()
+	var countdown_started := GameManager.start_flower_countdown()
+	if countdown_started or GameManager.story_flags.get("flower_countdown_started", false):
+		AudioDirector.start_petal_danger()
+		if GameManager.flower_progress > 0:
+			AudioDirector.on_petal_fall(GameManager.flower_progress, GameManager.FLOWER_PETAL_COUNT)
 	var fade_back := create_tween()
 	fade_back.tween_property(fade, "color:a", 0.0, 0.72)
 	await fade_back.finished
