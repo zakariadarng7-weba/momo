@@ -73,6 +73,7 @@ func start_new_game() -> void:
 		"mother_search_started": false,
 		"puppy_journey_started": false,
 		"flower_countdown_started": false,
+		"flower_progress_completed": false,
 		"flower_found": false
 	}
 	last_checkpoint = "forest_prologue"
