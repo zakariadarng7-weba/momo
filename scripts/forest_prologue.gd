@@ -150,7 +150,7 @@ func _spawn_fallback_tree(pos: Vector3, scale_factor: float, index: int) -> void
 	crown.position.y = 4.5
 	root.add_child(crown)
 	add_child(root)
-	_attach_wind_receiver(root)
+	_attach_wind_receiver(crown)
 
 func _attach_wind_receiver(target: Node3D) -> void:
 	var receiver := Node3D.new()
