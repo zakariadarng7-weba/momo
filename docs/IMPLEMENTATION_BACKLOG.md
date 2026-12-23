@@ -631,3 +631,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Cover-source cleanup runs on body exit, stale overlap cleanup and volume teardown.
 - No cover locations, story beats, patrols or encounter placements were added.
 - **Verification:** source review only. Godot 4.3 parser/import and runtime overlap tests are still pending in GitHub Actions; test overlapping areas, exiting one while remaining in another, standing up inside cover, and deleting a cover volume while occupied.
+
+
+## Puppy stealth cover — automated Godot regression test (2026-12-23)
+
+- Added `tests/test_puppy_stealth_zone.gd`, a headless Godot SceneTree test that creates a puppy and two overlapping concealment Areas at runtime.
+- The test checks five outcomes: initial concealment, remaining hidden after leaving one overlapping volume, only one cover source remaining, standing up cancels concealment, sneaking restores it, and removing the final volume clears it. (The source prints the assertion count; each condition is checked independently.)
+- Added the test to `.github/workflows/godot-validation.yml` after import and startup smoke checks.
+- This is the first automated runtime regression check for the cover ownership fix. Its result is pending until the latest GitHub Actions run completes; do not mark the test passed based on source review alone.
