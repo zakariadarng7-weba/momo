@@ -196,6 +196,18 @@ func _apply_pack_separation(delta: float) -> void:
 		velocity.x += push.normalized().x * 1.4 * delta
 		velocity.z += push.normalized().z * 1.4 * delta
 
+
+## The flood Area3D targets the CharacterBody3D itself, so forward its water
+## callback to the child player controller after the puppy handoff.
+func set_water_state(active: bool, water_surface: Node3D) -> void:
+	var puppy_controller := get_node_or_null("PuppyPlayerController")
+	if is_instance_valid(puppy_controller) and puppy_controller.has_method("set_water_state"):
+		puppy_controller.set_water_state(active, water_surface)
+	elif active:
+		add_to_group("swimming")
+	else:
+		remove_from_group("swimming")
+
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	var player_controller := get_node_or_null("PuppyPlayerController")
 	if is_instance_valid(player_controller) and player_controller.has_method("apply_wind_force"):
