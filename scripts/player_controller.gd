@@ -122,12 +122,21 @@ func _physics_process(delta: float) -> void:
 	_update_visual_facing(delta)
 
 func set_water_state(active: bool, water_surface: Node3D) -> void:
-	is_swimming = active
-	_water_surface = water_surface
 	if active:
+		is_swimming = true
+		_water_surface = water_surface
 		add_to_group("swimming")
-	else:
-		remove_from_group("swimming")
+	elif _water_surface == water_surface:
+		clear_water_state(water_surface)
+
+
+## Ignore exit callbacks from a water volume that no longer owns this swim state.
+func clear_water_state(water_surface: Node3D) -> void:
+	if _water_surface != water_surface:
+		return
+	is_swimming = false
+	_water_surface = null
+	remove_from_group("swimming")
 
 
 func _process_swimming(delta: float) -> void:
