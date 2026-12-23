@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/storm_ridge_encounter.gd" id="3"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_storm_trigger"]
-radius = 62.0
+radius = 145.0
 
 [node name="StormRidge" type="Node3D"]
 script = ExtResource("1")
@@ -13,16 +13,16 @@ region_id = "storm_ridge"
 display_title = "Storm Ridge"
 description = "The exposed ridge overlooks the valley. The storm is strongest here."
 biome = "ridge"
-dimensions = Vector2(250, 150)
+dimensions = Vector2(340, 260)
 terrain_amplitude = 11.0
-prop_count = 34
+prop_count = 42
 ground_color = Color(0.20, 0.21, 0.19)
 
 [node name="StormController" type="Node3D" parent="."]
 position = Vector3(0, 0, 0)
 script = ExtResource("2")
-wind_radius = 52.0
-ramp_up_duration = 12.0
+wind_radius = 95.0
+ramp_up_duration = 18.0
 debris_spawn_strength = 0.7
 
 [node name="StormTrigger" type="Area3D" parent="."]
@@ -30,6 +30,7 @@ position = Vector3(0, 0, 0)
 collision_layer = 0
 collision_mask = 1
 script = ExtResource("3")
+trigger_once = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StormTrigger"]
 shape = SubResource("SphereShape3D_storm_trigger")
