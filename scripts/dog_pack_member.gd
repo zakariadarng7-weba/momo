@@ -51,6 +51,14 @@ func stay_at_family_location(anchor: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_clear_pose()
 
+## The witnessed puppy is released from its home lock only after the capture
+## cinematic has advanced the story into the puppy chapter.
+func release_family_home_lock() -> void:
+	_family_home_locked = false
+	follow_target = null
+	_external_wind_velocity = Vector3.ZERO
+	velocity = Vector3.ZERO
+
 
 func respond_to_play(actor: Node3D) -> void:
 	if not is_instance_valid(actor) or global_position.distance_to(actor.global_position) > 9.0:
