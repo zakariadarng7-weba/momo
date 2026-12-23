@@ -197,6 +197,10 @@ func _apply_pack_separation(delta: float) -> void:
 		velocity.z += push.normalized().z * 1.4 * delta
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
+	var player_controller := get_node_or_null("PuppyPlayerController")
+	if is_instance_valid(player_controller) and player_controller.has_method("apply_wind_force"):
+		player_controller.apply_wind_force(force, delta)
+		return
 	_external_wind_velocity += force * delta
 
 func _play_pose(action_name: String, duration: float) -> void:
