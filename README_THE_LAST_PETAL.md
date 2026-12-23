@@ -49,3 +49,9 @@ Original dog, tree, world and flower Blender files and all ZIP archives remain p
 
 ## Honest status
 This is an expanding prototype, not a finished AAA game. The new story route and set pieces are implemented as a blockout; authored character animations, cinematic cutscenes, full combat/stealth, voice acting, sound design, and a complete ending remain future work. Test the project in Godot on the target PC and adjust asset scale/orientation before calling it production-ready.
+
+
+## Canon and asset records
+- Story guardrails: `docs/STORY_CANON.md` (only user-confirmed canon; unrecovered details are marked explicitly).
+- Asset inventory and licence status: `docs/ASSET_FORENSICS.md`.
+- Expanded world layout: `docs/WORLD_LAYOUT.md`.
