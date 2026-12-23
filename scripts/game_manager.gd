@@ -88,12 +88,22 @@ func advance_story_phase(next_phase: int) -> bool:
 func can_start_flower_countdown() -> bool:
 	return story_phase >= StoryPhase.PUPPY_JOURNEY
 
+## The phase gate only permits the countdown; this method records its actual start.
+func start_flower_countdown() -> bool:
+	if not can_start_flower_countdown():
+		return false
+	if story_flags.get("flower_countdown_started", false):
+		return false
+	story_flags["flower_countdown_started"] = true
+	save_game()
+	flower_countdown_started.emit()
+	return true
+
 func _sync_story_flags_for_phase() -> void:
 	story_flags["prologue_started"] = story_phase >= StoryPhase.FAMILY_OPENING
 	story_flags["father_departed"] = story_phase >= StoryPhase.FATHER_MISSING
 	story_flags["mother_search_started"] = story_phase >= StoryPhase.MOTHER_SEARCH
 	story_flags["puppy_journey_started"] = story_phase >= StoryPhase.PUPPY_JOURNEY
-	story_flags["flower_countdown_started"] = can_start_flower_countdown()
 
 func checkpoint_spawn_position() -> Vector3:
 	match last_checkpoint:
