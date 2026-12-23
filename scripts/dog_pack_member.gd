@@ -52,6 +52,26 @@ func stay_behind_after_flood_separation() -> void:
 	velocity.z = 0.0
 	_clear_pose()
 
+## Called when the mother returns within sight of the puppies after the flood.
+## This is the reunion beat: all four can approach and recognise her again.
+func rejoin_after_family_reunion(mother: Node3D) -> void:
+	if not is_instance_valid(mother):
+		return
+	_left_behind_by_flood = false
+	_flood_safe_bank_position = Vector3.ZERO
+	follow_target = mother
+	_state = PuppyState.FOLLOW
+	_state_timer = 0.0
+	_play_time = 0.0
+	_play_focus = null
+	_external_wind_velocity = Vector3.ZERO
+	_clear_pose()
+
+## During the capture, only the witnessing puppy follows the mother.
+## The other puppies remain together at the reunion point.
+func follow_mother_during_capture(mother: Node3D) -> void:
+	rejoin_after_family_reunion(mother)
+
 func respond_to_play(actor: Node3D) -> void:
 	if not is_instance_valid(actor) or global_position.distance_to(actor.global_position) > 9.0:
 		return
