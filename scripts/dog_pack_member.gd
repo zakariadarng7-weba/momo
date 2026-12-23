@@ -18,6 +18,7 @@ enum PuppyState { FOLLOW, EXPLORE, REST, PLAY }
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _external_wind_velocity := Vector3.ZERO
+@export var max_wind_drift_speed := 6.0
 var _rng := RandomNumberGenerator.new()
 var _state := PuppyState.FOLLOW
 var _state_timer := 0.0
@@ -229,6 +230,12 @@ func apply_wind_force(force: Vector3, delta: float) -> void:
 		player_controller.apply_wind_force(force, delta)
 		return
 	_external_wind_velocity += force * delta
+	var horizontal := Vector2(_external_wind_velocity.x, _external_wind_velocity.z)
+	if horizontal.length() > max_wind_drift_speed:
+		horizontal = horizontal.normalized() * max_wind_drift_speed
+	_external_wind_velocity.x = horizontal.x
+	_external_wind_velocity.z = horizontal.y
+	_external_wind_velocity.y = clampf(_external_wind_velocity.y, -1.5, 1.5)
 
 func _play_pose(action_name: String, duration: float) -> void:
 	if not is_instance_valid(_visual_motion):
