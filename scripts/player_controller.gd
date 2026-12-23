@@ -18,6 +18,9 @@ var stamina_bar: ProgressBar
 var interaction_prompt: PanelContainer
 var interaction_text: Label
 var controls_panel: PanelContainer
+var action_bar: PanelContainer
+var _ui_cursor_mode := false
+var _current_dog_action := ""
 var is_swimming := false
 var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
@@ -51,12 +54,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_pause_game()
 		get_viewport().set_input_as_handled()
+	if event.keycode == KEY_F2 and event.pressed and not event.echo:
+		_ui_cursor_mode = not _ui_cursor_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _ui_cursor_mode else Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+		return
+	var action_bindings := {"dog_bark": "bark", "dog_drink": "drink", "dog_play": "play", "dog_sniff": "sniff", "dog_sit": "sit"}
+	for input_action in action_bindings:
+		if event.is_action_pressed(input_action) and not get_tree().paused:
+			_perform_dog_action(str(action_bindings[input_action]))
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("interact") and not get_tree().paused:
 		_interact()
 
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	if _current_dog_action != "" and Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.12:
+		_clear_dog_action_pose()
 	if is_swimming and is_instance_valid(_water_surface):
 		_process_swimming(delta)
 		return
@@ -192,7 +208,7 @@ func _create_stamina_hud() -> void:
 	controls_panel.anchor_left = 0.765
 	controls_panel.anchor_right = 0.975
 	controls_panel.anchor_top = 0.035
-	controls_panel.anchor_bottom = 0.39
+	controls_panel.anchor_bottom = 0.54
 	controls_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.027, 0.031, 0.86), Color(0.72, 0.66, 0.48, 0.72), 14))
 	var controls_layout := VBoxContainer.new()
 	controls_layout.add_theme_constant_override("separation", 7)
@@ -216,8 +232,12 @@ func _create_stamina_hud() -> void:
 	_add_control_row(controls_layout, "SPACE", "Jump / swim up")
 	_add_control_row(controls_layout, "CTRL", "Swim down")
 	_add_control_row(controls_layout, "E", "Interact")
+	_add_control_row(controls_layout, "B / R / P", "Bark / drink / play")
+	_add_control_row(controls_layout, "Q / C", "Sniff / sit")
+	_add_control_row(controls_layout, "F2", "Toggle mouse for UI buttons")
 	_add_control_row(controls_layout, "ESC", "Pause")
 	hud.add_child(controls_panel)
+	_create_action_bar(hud)
 
 	interaction_prompt = PanelContainer.new()
 	interaction_prompt.name = "ContextInteractionPrompt"
@@ -239,6 +259,120 @@ func _create_stamina_hud() -> void:
 	interaction_text.add_theme_color_override("font_color", Color(0.96, 0.93, 0.84))
 	prompt_row.add_child(interaction_text)
 	hud.add_child(interaction_prompt)
+
+
+func _create_action_bar(hud: CanvasLayer) -> void:
+	action_bar = PanelContainer.new()
+	action_bar.name = "DogActionBar"
+	action_bar.anchor_left = 0.245
+	action_bar.anchor_right = 0.755
+	action_bar.anchor_top = 0.905
+	action_bar.anchor_bottom = 0.99
+	action_bar.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.027, 0.031, 0.9), Color(0.72, 0.66, 0.48, 0.78), 13))
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 3)
+	action_bar.add_child(layout)
+	var heading := Label.new()
+	heading.text = "MOTHER DOG ACTIONS  •  F2: CLICK MODE"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 9)
+	heading.add_theme_color_override("font_color", Color(0.82, 0.77, 0.65))
+	layout.add_child(heading)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 7)
+	layout.add_child(buttons)
+	_add_action_button(buttons, "B  BARK", "bark")
+	_add_action_button(buttons, "R  DRINK", "drink")
+	_add_action_button(buttons, "P  PLAY", "play")
+	_add_action_button(buttons, "Q  SNIFF", "sniff")
+	_add_action_button(buttons, "C  SIT", "sit")
+	hud.add_child(action_bar)
+
+func _add_action_button(parent: HBoxContainer, caption: String, action_name: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(91.0, 34.0)
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_stylebox_override("normal", _panel_style(Color(0.12, 0.15, 0.15, 0.98), Color(0.57, 0.58, 0.51, 0.9), 8))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(0.25, 0.24, 0.18, 1.0), Color(0.91, 0.75, 0.42, 1.0), 8))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.34, 0.27, 0.16, 1.0), Color(0.96, 0.79, 0.45, 1.0), 8))
+	button.add_theme_color_override("font_color", Color(0.95, 0.93, 0.85))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.91, 0.69))
+	button.add_theme_font_size_override("font_size", 10)
+	button.pressed.connect(_perform_dog_action.bind(action_name))
+	parent.add_child(button)
+
+func _perform_dog_action(action_name: String) -> void:
+	if get_tree().paused:
+		return
+	match action_name:
+		"bark":
+			_play_dog_action_pose("bark", 1.0)
+			var startled := 0
+			for chicken in get_tree().get_nodes_in_group("farm_chickens"):
+				if chicken is Node3D and global_position.distance_to(chicken.global_position) <= 12.0 and chicken.has_method("react_to_bark"):
+					chicken.react_to_bark(self)
+					startled += 1
+			GameManager.set_message("You bark loudly. Nearby chickens scatter." if startled > 0 else "A sharp bark echoes through the area.")
+		"drink":
+			if is_swimming:
+				GameManager.set_message("You are swimming. Find a safe riverbank to drink.")
+				return
+			var nearest_water: Node3D
+			var water_distance := INF
+			for water in get_tree().get_nodes_in_group("water_current"):
+				if water is Node3D:
+					var distance := global_position.distance_to(water.global_position)
+					if distance < water_distance:
+						water_distance = distance
+						nearest_water = water
+			if is_instance_valid(nearest_water) and water_distance <= 7.0:
+				_play_dog_action_pose("drink", 2.2)
+				GameManager.set_message("You lower your head and drink from the river.")
+			else:
+				GameManager.set_message("Find the river or another water source before drinking.")
+		"play":
+			var invited := 0
+			for puppy in get_tree().get_nodes_in_group("dog_pack"):
+				if puppy is Node3D and global_position.distance_to(puppy.global_position) <= 8.0 and puppy.has_method("respond_to_play"):
+					puppy.respond_to_play(self)
+					invited += 1
+			_play_dog_action_pose("play", 2.8)
+			GameManager.set_message("The puppies bounce and play with you." if invited > 0 else "No puppies are close enough to play.")
+		"sniff":
+			_play_dog_action_pose("sniff", 1.8)
+			var nearest_clue: Node3D
+			var clue_distance := 99999.0
+			for group_name in ["scent_marker", "scent_clue", "scent_trail"]:
+				for clue in get_tree().get_nodes_in_group(group_name):
+					if clue is Node3D:
+						var distance := global_position.distance_to(clue.global_position)
+						if distance < clue_distance:
+							clue_distance = distance
+							nearest_clue = clue
+			if is_instance_valid(nearest_clue) and clue_distance <= 24.0:
+					var local_direction := global_transform.basis.inverse() * (nearest_clue.global_position - global_position).normalized()
+					var direction_text := "ahead" if local_direction.z < -0.35 else ("behind" if local_direction.z > 0.35 else ("to your left" if local_direction.x < 0.0 else "to your right"))
+					GameManager.set_message("You catch a scent %s, about %.0f metres away." % [direction_text, clue_distance])
+			else:
+				GameManager.set_message("You search the air, but there is no authored scent trail nearby yet.")
+		"sit":
+			_play_dog_action_pose("sit", 3.5)
+			GameManager.set_message("You sit down and take a short rest.")
+		_:
+			return
+
+func _play_dog_action_pose(action_name: String, duration: float) -> void:
+	_current_dog_action = action_name
+	if is_instance_valid(visual_root) and visual_root.has_method("play_action_pose"):
+		visual_root.play_action_pose(action_name, duration)
+
+func _clear_dog_action_pose() -> void:
+	_current_dog_action = ""
+	if is_instance_valid(visual_root) and visual_root.has_method("clear_action_pose"):
+		visual_root.clear_action_pose()
 
 func _add_control_row(parent: VBoxContainer, key_text: String, description: String) -> void:
 	var row := HBoxContainer.new()
