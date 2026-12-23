@@ -578,3 +578,16 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Flower pacing: the twelve petals remain milestone-triggered, not clock-triggered. The player gets the traversal and obstacle section between authored milestone triggers; a petal does not fall merely because a fixed number of seconds elapsed. Each fall animation is sequential, but the actual breathing room comes from the distance and playable challenge between confirmed story milestones.
 - Content boundary: the components are reusable foundations only. They have not been placed around unconfirmed bushes, fallen branches, dogs or people, and no new story event, encounter order, NPC identity or location has been invented. Populate them only at positions supported by the original story and approved world layout.
 - Verification: source-level checks only. Godot is not installed in the current execution environment; GDScript parsing, Area3D overlap, raycast occlusion, controller input, NPC perception, and real gameplay pacing are not runtime verified. These components are not yet evidence of a playable stealth encounter.
+
+
+## Puppy traversal obstacle — low fallen branch (source-integrated reusable scene)
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Physical low-branch obstacle | Reusable scene created | `scenes/props/low_branch_crawl_obstacle.tscn` uses `scripts/low_branch_crawl_obstacle.gd` to create a solid fallen limb with a configurable low underside and broken-stub silhouette. |
+| Standing blocked / sneaking clearance | Source-integrated | Puppy sneak collision now lowers its top while keeping the capsule's feet at the same world height; standing restores the original capsule height and offset. |
+| Art direction | Blockout prop | Procedural cylinder branch is functional greybox geometry, not a final scanned/Blender tree asset. Replace its visuals with an approved fallen-tree asset while preserving tuned collision. |
+| World placement | Not placed | The scene is reusable and can be instanced by level design. It has deliberately not been scattered into the forest or assigned to a petal milestone without the authoritative story chronology and approved puppy route. |
+| Runtime verification | Not verified | Godot is unavailable in this environment. Confirm capsule/branch clearance, collision stability on slopes, camera clearance, and player movement in Godot 4.3 before marking complete. |
+
+**Traversal tuning note:** the obstacle's default underside height is configured for the puppy's current provisional actor origin and sneak capsule. Re-tune after the final puppy rig/collision dimensions are imported; do not assume this greybox measurement is final-character certified.
