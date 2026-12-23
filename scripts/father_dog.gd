@@ -15,6 +15,9 @@ var _departing := false
 var _departed := false
 var _animation_player: AnimationPlayer
 var _walk_animation := ""
+var _sit_animation := ""
+var _visual_motion: Node
+var _departure_pause_remaining := 0.0
 
 func _ready() -> void:
 	add_to_group("father_dog")
@@ -22,14 +25,21 @@ func _ready() -> void:
 	_walk_animation = _find_animation("walk")
 	if _walk_animation.is_empty():
 		_walk_animation = _find_animation("run")
+	_sit_animation = _find_animation("sit")
+	_visual_motion = get_node_or_null("DogVisual")
 
 func begin_departure(destination: Vector3) -> bool:
 	if _departing or _departed:
 		return false
 	_departure_target = destination
 	_departing = true
-	if is_instance_valid(_animation_player) and not _walk_animation.is_empty():
-		_animation_player.play(_walk_animation)
+	# A short, quiet pause lets the father look back at the mother before he
+	# leaves. It is deliberately restrained and keeps the player in control.
+	_departure_pause_remaining = 1.8
+	if is_instance_valid(_animation_player) and not _sit_animation.is_empty():
+		_animation_player.play(_sit_animation)
+	elif is_instance_valid(_visual_motion) and _visual_motion.has_method("play_action_pose"):
+		_visual_motion.play_action_pose("sit", _departure_pause_remaining)
 	return true
 
 func has_departed() -> bool:
@@ -42,6 +52,20 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(velocity.y, 0.0)
 
 	if _departing:
+		if _departure_pause_remaining > 0.0:
+			_departure_pause_remaining = maxf(0.0, _departure_pause_remaining - delta)
+			velocity.x = move_toward(velocity.x, 0.0, 7.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, 7.0 * delta)
+			var mother := get_tree().get_first_node_in_group("player") as Node3D
+			if is_instance_valid(mother):
+				var farewell_direction := mother.global_position - global_position
+				farewell_direction.y = 0.0
+				if farewell_direction.length_squared() > 0.04:
+					rotation.y = lerp_angle(rotation.y, atan2(-farewell_direction.x, -farewell_direction.z), minf(3.0 * delta, 1.0))
+			move_and_slide()
+			if _departure_pause_remaining <= 0.0 and is_instance_valid(_animation_player) and not _walk_animation.is_empty():
+				_animation_player.play(_walk_animation)
+			return
 		var offset := _departure_target - global_position
 		offset.y = 0.0
 		if offset.length() <= arrival_radius:
