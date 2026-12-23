@@ -8,11 +8,11 @@
 
 | Requirement | Status | Evidence / remaining work |
 |---|---|---|
-| Family opening can advance to father-missing phase | Source-integrated | `scripts/forest_prologue.gd`: when the active mother explores beyond the opening-home radius (45 m), `GameManager` advances from `FAMILY_OPENING` to `FATHER_MISSING`. |
+| Family opening can advance to father-missing phase | Source-integrated prototype | `scripts/forest_prologue.gd`: after the father completes his provisional walk-away departure, `GameManager` advances from `FAMILY_OPENING` to `FATHER_MISSING`. The current 75-second eligibility delay, 26 m observation radius and departure waypoint are provisional tuning values. |
 | Mother-search phase becomes reachable | Source-integrated | Continuing beyond 1.75 × that radius advances to `MOTHER_SEARCH`; this unlocks the existing family-home lock/reveal logic and satisfies the phase prerequisite used by the capture handoff. |
 | Pre-change backup | Created | `backups/story_progression/forest_prologue.gd.pre_story_phase_wiring` preserves the previous prologue script. |
 
-**Important boundary:** these distance gates repair the missing ordered phase transitions. They do not implement the father's departure actor, departure animation, scent trail, or a cinematic explaining his disappearance. Those remain incomplete and must be authored from the original story sequence. Trigger distances are provisional gameplay thresholds and need in-engine level-design tuning. No petal milestone IDs or final-arrival coordinates were invented.
+**Important boundary:** the father departure actor and ordered phase hook now exist as source-integrated prototypes, but the meaningful mother/father interaction, final father-specific rig/animation, waiting beat and scent-trail pacing are not complete. The mother-search phase still uses a provisional distance gate after `FATHER_MISSING`; replace it with the source-confirmed waiting progression when the original chronology is available. No explanation of the father's fate is authored.
 
 ## Father actor and departure beat — source-integrated prototype
 
@@ -26,7 +26,7 @@
 | Father's scent clues | Source-integrated prototype | After `FATHER_MISSING`, the existing `scent_marker.tscn` is instantiated along the father's departure path. The mother's existing Q/sniff system can reveal the nearest clue; clue locations/hints are provisional and require in-engine tuning. |
 | Backups | Created | `backups/father_departure/forest_prologue.gd.before_father_actor` and `backups/father_departure/forest_prologue.gd.before_father_spawn_wiring`. |
 
-**Not yet complete:** a final father-specific Blender model/rig, verified departure animation, authored farewell interaction/cinematic, scent trail, and an in-engine pacing review. The actor uses the existing shared dog asset and procedural fallback where needed. No new story event has been added beyond the father's departure already specified by the user.
+**Not yet complete:** a final father-specific Blender model/rig, verified departure animation, a meaningful authored mother/father interaction, source-confirmed waiting progression, final scent-trail placement/pacing, and an in-engine review. The actor uses the existing shared dog asset and procedural fallback where needed. The departure is a prototype only; it does not establish the father's fate.
 
 **Verification:** source changes only. Do not mark this as runtime-tested until the Godot 4.3 import and headless startup checks pass and the departure is played in-engine.
 
@@ -119,7 +119,7 @@ Godot runtime validation remains outstanding.
 | System | Status | Required completion |
 |---|---|---|
 | Family opening | Partial — puppy AI and story-state foundation | Four separate puppy actors have autonomous follow/explore/rest/play states, per-instance timing, bounded wander, pack separation, wind response and mother catch-up. Once the mother-search phase begins, the puppies are locked at the original family home and hidden until her return; their wind-force callback now respects that home lock. Removed a stale reference to the deleted flood-separation flag in `scripts/dog_pack_member.gd`, which otherwise risked a GDScript parse/runtime failure. Procedural blockout gait and ordered story-state persistence remain prototypes. Still no verified father actor/model, authored family intro, individual puppy personalities, rigged animation, navigation/pathfinding or runtime verification. |
-| Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
+| Father departure | Source-integrated prototype; not runtime verified | `scripts/father_dog.gd` performs a brief look-back pause and walks to a provisional departure waypoint; `forest_prologue.gd` then hides the actor and advances to `FATHER_MISSING`. The meaningful mother/father interaction, final model/rig/animation, source-confirmed waiting beat and runtime verification remain incomplete. The father's fate stays unrevealed. |
 | Search for father | Reusable clue + ordered-sequence authoring prototype | `scripts/scent_marker.gd` now exposes a one-time `scent_discovered` signal, availability gating and reset support. `scripts/scent_trail_sequence.gd` accepts an ordered list of existing marker NodePaths, enables only the first clue, and unlocks the next clue only after the current one is sniffed. This is a reusable authoring tool, not a placed father-search route: no marker positions, hints or story order have been invented. It still needs scene wiring and Godot runtime verification. |
 | Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
 | Truck and gang route | Missing | Authored truck asset, route, gang NPCs, clues, staging and capture sequence consistent with the master prompt. |
@@ -524,41 +524,20 @@ Additional open requirements remain: large connected world scale; mother fatigue
 | Event-specific impact response | Source-integrated | Cave bridge collapse uses a stronger short shake; Storm Ridge uses a restrained wind response; the flood crossing uses a very subtle water-impact response. Family reunion and witness reaction remain steady, without action-style shake. |
 | Cinematic polish and runtime verification | Not complete | Camera framing, shot obstruction, letterbox safe areas, input restoration after scene changes, renderer compatibility, timing, sound mix and performance must be tested in Godot. This is a reusable camera foundation, not a finished authored cinematic sequence or a claim of GOTY quality. |
 
-## Family opening — father departure implementation gate (2026-12-23)
+## Father departure implementation status — corrected 2026-12-23
 
-**Current verified state**
-- The narrative bible confirms that the father leaves to search for food, the mother has a meaningful interaction with him before he leaves, and he does not return during the events described.
-- The opening scene currently spawns the mother and four puppies. Its scene resource does not instance a father character or a father-departure sequence.
-- The inspected opening/story entry points expose generic story-phase advancement, but no authored father interaction/departure trigger is wired into the opening scene.
-- The repository contains only one dog Blender source file (`dogs/Untitled.blend`). Its breed identity, mesh suitability, rig, skin weights, materials and animation clips remain unverified; it is not approved as the final father character or as a distinct family cast.
-- Therefore the father-departure beat is **not implemented**. The existing phase enum/flags are not evidence of a playable or cinematic departure.
+- The earlier audit below described a previous branch state and is superseded: `scripts/father_dog.gd` now provides a provisional in-world departure actor, and `scripts/forest_prologue.gd` wires its completion to the `FATHER_MISSING` story phase.
+- The current actor waits for a provisional opening-play duration while the mother remains near the family area, looks back briefly, then walks toward a provisional forest waypoint. The actor is hidden after reaching that waypoint; the phase transition is saved.
+- This is not the final father scene. The meaningful interaction with the mother, final father-specific rig/model, verified locomotion, source-confirmed waiting progression, final clue route and in-engine pacing remain outstanding.
+- The mother-search transition still uses a provisional distance gate. Replace it with the original story's confirmed waiting beat when the full source chronology is available.
+- The four puppies remain at the original family home once the mother leaves. Do not move them onto the father's departure route or the mother's search route.
 
-**Required implementation sequence**
-1. Inspect and approve a distinct adult father-dog source model and its licence, skeleton, materials and scale. Do not silently reuse an unverified mother/puppy mesh as the father.
-2. Integrate a father character with a verified canine rig and appropriate authored locomotion/idle clips.
-3. Stage the source-confirmed meaningful mother/father interaction without inventing dialogue, gestures or motive.
-4. Trigger the existing `FAMILY_OPENING -> FATHER_MISSING` transition from that authored departure beat, and persist it.
-5. Keep the mother and all four puppies at the family home during the waiting period; only the mother begins the search when the source-defined waiting beat is complete.
-6. Trigger `FATHER_MISSING -> MOTHER_SEARCH` from the authored end of that waiting beat. Do not start the search simply because the player walks a distance away.
-7. Verify save/load at each phase and confirm all four puppies remain with the family while the mother searches.
+## Removed unsupported father-abduction cinematic — 2026-12-23
 
-**Acceptance gate**
-- Father is a distinct, approved adult dog, not a recoloured duplicate or capsule placeholder.
-- The departure is visible and coherent; the father does not simply disappear.
-- No unverified dialogue, extra event, route, identity detail or explanation of his fate is added.
-- The mother remains the first playable protagonist; the puppy chapter and twelve-petal countdown remain locked until the later, source-confirmed capture/handoff.
-- Godot 4 runtime testing is required before this beat can be marked complete.
-
-**Verification boundary:** This entry records a source/scene audit and the exact implementation gate. It does not claim that the father character, departure cinematic or phase triggers have been built or runtime-tested.
-
-
-## Father abduction cinematic refinement — 2026-12-23
-
-- Refined the existing father-abduction staging sequence: the large dark vehicle approaches the father's last-known position, stops, opens two hinged side-door proxies, and its two shadowed occupants step toward him.
-- Added restrained warm headlamp spotlights to help the vehicle read clearly during the forest approach shot.
-- Mother-player input and gameplay camera control are disabled while the cinematic owns the shot, then restored when the stage is cleaned up. The father is hidden only during the non-graphic cutaway that implies the abduction.
-- **Art boundary:** the vehicle, hinged doors, people and lighting are procedural staging proxies. They are not final vehicle/character assets, authored door/locomotion animations, facial performances, or a final sound mix.
-- **Verification:** source-level review only. The earlier GitHub Actions run was cancelled during import/parse, and no successful Godot 4.3 import/startup result has yet been observed for this refinement.
+- Removed `scripts/father_abduction_cinematic.gd` and its call from `forest_prologue.gd` because the available story source confirms only that the father leaves to search for food and does not return; it does not confirm that a vehicle or gang abducts him.
+- The truck remains a separate story element whose exact role, location, occupants and chronology are unrecovered. Do not connect it to the father's fate without the original story source.
+- The father now disappears from the family's view after the provisional walk-away departure. The game does not reveal why he never returns.
+- This correction restores the documented narrative boundary; it is not a claim that the departure beat is fully authored or runtime verified.
 
 ## Campaign length and anti-boredom target — 2026-12-23
 
