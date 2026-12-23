@@ -11,7 +11,8 @@ This branch adds the first playable Godot foundation while preserving all origin
 ## Controls
 - WASD / arrows: move
 - Mouse: camera
-- Shift: run
+- Shift: run (uses stamina)
+- Space: jump (in water, swim upward; Ctrl swims downward)
 - E: contextual interaction (flower, doors, story objects)
 - Esc: pause
 
@@ -32,7 +33,7 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Added connected regional foundations: Pinewood Expanse, Floodplain Valley, Old Quarry, Overgrown Farmland, Riverside Ruins and Storm Ridge.
 - Added long connecting trails, quarry rock faces and abandoned conveyor supports, crop rows and farmhouse, ruined settlement shells, and ridge landmarks.
 - Entering a region records a visit flag in the save and displays its short environmental-story introduction.
-- These regions currently use procedural placeholder geometry and a shared ground footprint. They are not final sculpted terrain, streamed world chunks, finished interiors, or AAA art. Runtime performance and collision still require Godot testing.
+- These regions currently use procedural placeholder geometry and a shared ground footprint. Their PackedScenes stream by proximity, but they are not independent terrain chunks with seamless edges or final sculpted art. Runtime performance and collision still require Godot testing.
 
 ## Pack behavior status
 
