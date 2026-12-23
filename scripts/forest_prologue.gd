@@ -434,26 +434,36 @@ func _build_dog_visual(actor: Node3D, coat_color: Color, size_scale: float) -> v
 		"BackRightLeg": Vector3(0.17, -0.20, 0.32)
 	}
 	for leg_name in leg_positions:
+		# A joint pivot gives the temporary gait a shoulder/hip rotation point
+		# instead of rotating the capsule around its geometric centre.
+		var leg_pivot := Node3D.new()
+		leg_pivot.name = leg_name
+		leg_pivot.position = leg_positions[leg_name]
+		visual.add_child(leg_pivot)
 		var leg := MeshInstance3D.new()
-		leg.name = leg_name
+		leg.name = "LegMesh"
 		var leg_mesh := CapsuleMesh.new()
 		leg_mesh.radius = 0.075
 		leg_mesh.height = 0.43
 		leg.mesh = leg_mesh
-		leg.position = leg_positions[leg_name]
+		leg.position.y = -0.18
 		leg.material_override = coat
-		visual.add_child(leg)
+		leg_pivot.add_child(leg)
 
+	var tail_pivot := Node3D.new()
+	tail_pivot.name = "Tail"
+	tail_pivot.position = Vector3(0, 0.19, 0.43)
+	tail_pivot.rotation.x = 1.95
+	visual.add_child(tail_pivot)
 	var tail := MeshInstance3D.new()
-	tail.name = "Tail"
+	tail.name = "TailMesh"
 	var tail_mesh := CapsuleMesh.new()
 	tail_mesh.radius = 0.055
 	tail_mesh.height = 0.43
 	tail.mesh = tail_mesh
-	tail.position = Vector3(0, 0.19, 0.57)
-	tail.rotation.x = 1.95
+	tail.position.z = 0.16
 	tail.material_override = coat
-	visual.add_child(tail)
+	tail_pivot.add_child(tail)
 
 	visual.set_script(load("res://scripts/procedural_dog_motion.gd"))
 
