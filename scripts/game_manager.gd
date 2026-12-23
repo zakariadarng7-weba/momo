@@ -16,7 +16,8 @@ enum StoryPhase {
 }
 
 const SAVE_PATH := "user://the_last_petal_save.cfg"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
+const FLOWER_PETAL_COUNT := 12
 var story_phase: int = StoryPhase.FAMILY_OPENING
 var flower_progress: int = 0
 var story_flags: Dictionary = {
@@ -103,14 +104,16 @@ func start_flower_countdown() -> bool:
 	flower_countdown_started.emit()
 	return true
 
-
-## Advances one authored flower milestone. It is deliberately event-driven, not a wall-clock timer.
+## Advances only confirmed story milestones, never a wall-clock timer.
 func advance_flower_progress(steps: int = 1) -> bool:
 	if not can_start_flower_countdown() or not story_flags.get("flower_countdown_started", false):
 		return false
-	if steps <= 0:
+	if steps <= 0 or flower_progress >= FLOWER_PETAL_COUNT:
 		return false
-	flower_progress += steps
+	var previous_progress := flower_progress
+	flower_progress = mini(flower_progress + steps, FLOWER_PETAL_COUNT)
+	if flower_progress == previous_progress:
+		return false
 	save_game()
 	flower_progress_changed.emit(flower_progress)
 	return true
@@ -121,7 +124,6 @@ func _sync_story_flags_for_phase() -> void:
 	story_flags["mother_search_started"] = story_phase >= StoryPhase.MOTHER_SEARCH
 	story_flags["puppy_journey_started"] = story_phase >= StoryPhase.PUPPY_JOURNEY
 
-## Derive the phase for saves written before the ordered phase field existed.
 func _migrate_legacy_story_phase() -> void:
 	story_phase = StoryPhase.FAMILY_OPENING
 	if story_flags.get("father_departed", false):
@@ -183,7 +185,7 @@ func load_game() -> void:
 	_sync_story_flags_for_phase()
 	var loaded_flower_progress: Variant = config.get_value("story", "flower_progress", 0)
 	if loaded_flower_progress is int:
-		flower_progress = maxi(0, loaded_flower_progress)
+		flower_progress = clampi(loaded_flower_progress, 0, FLOWER_PETAL_COUNT)
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
 	if loaded_checkpoint is String:
 		last_checkpoint = loaded_checkpoint
