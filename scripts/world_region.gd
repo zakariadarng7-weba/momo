@@ -13,8 +13,16 @@ extends Node3D
 
 var _rng := RandomNumberGenerator.new()
 var _terrain_noise: FastNoiseLite
+var _tree_asset_scene: PackedScene
 
 func _ready() -> void:
+	# Reuse the project's supplied Blender tree module in streamed regions.
+	# The original source file is never modified; primitive trees remain a
+	# fallback only when Godot cannot import the supplied asset.
+	if ResourceLoader.exists("res://tree/Untitled.blend"):
+		_tree_asset_scene = load("res://tree/Untitled.blend") as PackedScene
+	if _tree_asset_scene == null:
+		push_warning("THE LAST PETAL: supplied tree/Untitled.blend is unavailable; region trees will use blockout fallback.")
 	_rng.seed = abs(hash(region_id))
 	_terrain_noise = FastNoiseLite.new()
 	_terrain_noise.seed = int(_rng.seed)
@@ -116,7 +124,7 @@ func _height_at(local_x: float, local_z: float) -> float:
 
 func _add_tree(pos: Vector3, scale_value: float) -> void:
 	var root := StaticBody3D.new()
-	root.name = "CollidableTree"
+	root.name = "SuppliedTreeAsset" if _tree_asset_scene != null else "Tree_BlockoutFallback"
 	root.position = pos
 	root.scale = Vector3.ONE * scale_value
 	var trunk_collision := CollisionShape3D.new()
@@ -126,6 +134,22 @@ func _add_tree(pos: Vector3, scale_value: float) -> void:
 	trunk_collision.shape = trunk_shape
 	trunk_collision.position.y = 2.8
 	root.add_child(trunk_collision)
+
+	if _tree_asset_scene != null:
+		var tree_visual := _tree_asset_scene.instantiate() as Node3D
+		if tree_visual != null:
+			tree_visual.name = "TreeVisual_OriginalModule"
+			root.add_child(tree_visual)
+			var wind_receiver := Node3D.new()
+			wind_receiver.name = "WindResponse"
+			wind_receiver.set_script(load("res://scripts/wind_reactive_prop.gd"))
+			tree_visual.add_child(wind_receiver)
+			add_child(root)
+			return
+
+	# Keep a clearly named blockout fallback if the imported Blender scene
+	# cannot instantiate; do not silently present primitive geometry as final.
+	root.name = "Tree_BlockoutFallback"
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.16
