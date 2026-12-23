@@ -461,6 +461,7 @@ func _spawn_flower() -> void:
 	var flower := StaticBody3D.new()
 	flower.name = "FirstFlower"
 	flower.position = Vector3(2.6, 0.0, -5.0)
+	flower.set_script(load("res://scripts/flower_progress.gd"))
 	var stem := MeshInstance3D.new()
 	var stem_mesh := CylinderMesh.new()
 	stem_mesh.top_radius = 0.025
