@@ -6,13 +6,13 @@ This inventory separates facts visible in repository metadata and archive tables
 
 ## Repository-wide inventory
 
-The recursive Git tree currently contains 747 files:
+The recursive Git tree at audit commit `f3f789b4adcce5153b851d35fce10ad0945b9c92` contains 812 files (recounted from the complete, non-truncated Git tree):
 
 | Type | Count | Notes |
 |---|---:|---|
 | Godot project | 1 | Godot 4.3 project, Forward+ renderer |
-| Godot scenes | 8 | Main menu, prologue and six region scenes |
-| GDScript | 18 | Gameplay, world, audio and interaction systems |
+| Godot scenes | 15 | Main menu, prologue and region/encounter scenes |
+| GDScript | 33 | Gameplay, world, audio, AI and interaction systems |
 | Blender files | 14 | Includes dog, world, tree, flower and explosion assets |
 | Blender backup | 1 | `.blend1` backup; preserve original |
 | GLB | 1 | `other model/tornado_2.glb` |
@@ -20,7 +20,7 @@ The recursive Git tree currently contains 747 files:
 | MP3 audio | 41 | Sound/music candidates; not all auditioned |
 | VDB caches | 617 | Explosion/smoke simulation caches |
 | Ember cache | 1 | Explosion package |
-| Markdown | 6 | README, world layout, audit, asset forensics and story canon |
+| Markdown | 10 | Project documentation, story canon, implementation and asset audits |
 
 The root `.gitattributes` only enables text normalization. It contains no Git LFS tracking rules. A complete binary-object LFS pointer scan has not been performed.
 
@@ -66,6 +66,22 @@ No licence/readme file appeared in the inspected ZIP central directories. This d
 - `human/farmer.zip` (79 MB), `human/human.zip` (53.6 MB), and larger environment packages: archive payload inspection was blocked by the available response-size limit. Their contents are not assumed.
 - The 617 VDB caches and the explosion Blender projects are simulation source/cache assets, not ready-to-use Godot effects. They need conversion to supported mesh sequences, flipbooks or particle resources.
 - All 41 MP3 files were enumerated by filename and size. They have **not** been listened to in this environment; quality, exact content, loop points, loudness and licences remain unverified.
+
+## Current code-to-asset integration audit
+
+The following status is based on source references and scene/script inspection at the audit commit, not on a running Godot session:
+
+| System | Source-level evidence | Honest status |
+|---|---|---|
+| Forest trees | `forest_prologue.gd` and `world_region.gd` load `res://tree/Untitled.blend`; both attach trunk collision and a wind receiver | Integrated by source reference; Godot import, appearance and collision behaviour still need runtime validation |
+| Tornado | `storm_controller.gd` loads `res://other model/tornado_2.glb`, searches for an AnimationPlayer and starts the first non-RESET clip | Integrated by source reference; animation import/playback and visual quality still need runtime validation |
+| Cave and wooden bridge | `cave_passage.tscn` instantiates `cave_passage_builder.gd` and `cave_bridge_collapse.gd`; bridge planks are generated inside the cave and progressively released | Functional prototype logic in source, but cave shell/bridge visuals are primitive generated geometry; the archived cave/bridge models are not yet integrated |
+| Farm chicken | `farm_chicken.gd` implements peck/wander/flee/steal behaviour | Interaction prototype; visual is explicitly named `Chicken_Blockout`; chicken ZIP remains an archive |
+| Farmer | `farm_farmer.gd` implements patrol/chase/return behaviour | AI prototype; visual is explicitly named `Farmer_Visual_Blockout`; farmer ZIP remains an archive |
+| Cars, rocks and other environment packs | ZIP files are present in repository inventory | Not integrated merely by being present; archive contents and compatibility remain to be checked |
+| Dog family | `dogs/Untitled.blend` is present, while current prologue still builds a fallback dog visual | Do not mark the supplied dog model as integrated or approved until rig, breed, materials and animations are inspected |
+
+**Important distinction:** the current cave, chicken and farmer systems are gameplay prototypes, not final AAA art. The repository contains promising archive candidates, but their actual models have not been extracted, converted, licensed and validated in Godot yet.
 
 ## Classification
 
