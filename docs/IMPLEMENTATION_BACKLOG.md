@@ -550,3 +550,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Godot 4 runtime testing is required before this beat can be marked complete.
 
 **Verification boundary:** This entry records a source/scene audit and the exact implementation gate. It does not claim that the father character, departure cinematic or phase triggers have been built or runtime-tested.
+
+
+## Father abduction cinematic refinement — 2026-12-23
+
+- Refined the existing father-abduction staging sequence: the large dark vehicle approaches the father's last-known position, stops, opens two hinged side-door proxies, and its two shadowed occupants step toward him.
+- Added restrained warm headlamp spotlights to help the vehicle read clearly during the forest approach shot.
+- Mother-player input and gameplay camera control are disabled while the cinematic owns the shot, then restored when the stage is cleaned up. The father is hidden only during the non-graphic cutaway that implies the abduction.
+- **Art boundary:** the vehicle, hinged doors, people and lighting are procedural staging proxies. They are not final vehicle/character assets, authored door/locomotion animations, facial performances, or a final sound mix.
+- **Verification:** source-level review only. The earlier GitHub Actions run was cancelled during import/parse, and no successful Godot 4.3 import/startup result has yet been observed for this refinement.
