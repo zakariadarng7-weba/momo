@@ -15,8 +15,15 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	activated = true
 	GameManager.set_message(message)
+	if checkpoint == "flooded_crossing":
+		for water in get_tree().get_nodes_in_group("water_current"):
+			if water.has_method("start_flood"):
+				water.start_flood()
 	if checkpoint == "storm_front":
 		AudioDirector.enter_storm()
+		for storm in get_tree().get_nodes_in_group("tornado_controller"):
+			if storm.has_method("start_storm"):
+				storm.start_storm()
 	if not checkpoint.is_empty():
 		GameManager.last_checkpoint = checkpoint
 		GameManager.save_game()
