@@ -205,3 +205,6 @@ func _resume_game() -> void:
 		pause_layer = null
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func get_stamina_ratio() -> float:
+	return stamina / 100.0
