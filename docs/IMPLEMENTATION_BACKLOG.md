@@ -204,3 +204,13 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The current `storm_ridge.tscn` is only a procedural ridge region and does not itself instantiate the tornado controller. The correct story placement/order remains UNRECOVERED; do not claim the full tornado sequence is wired into this region.
 - The requested idea of the player literally stopping a tornado is not part of the recovered story canon. No player interaction or scene to stop it has been implemented. A realistic playable sequence should focus on surviving/escaping/seeking shelter and letting the storm pass unless the original story explicitly establishes another mechanism.
 - Verification boundary: source-reviewed only. Godot parsing, physics tuning, wind response, visual quality and scene integration require runtime testing and authored VFX/asset work.
+
+
+## Latest implementation increment — natural storm rain and airborne debris
+
+- `scripts/storm_controller.gd` now creates a reusable rain particle emitter and a separate windblown debris emitter when the storm controller is initialized.
+- Both emitters follow the storm's active lifecycle: they emit when `start_storm()` activates the event and stop emitting when `stop_storm()` is called. This does **not** mean the player can stop a tornado; `stop_storm()` remains a technical lifecycle method for scene/system control only.
+- The VFX are deliberately authored as reusable environmental effects. No story location, shelter, route, or event order has been invented or wired into a level.
+- **Quality boundary:** these are first-pass procedural particle effects, not final natural-disaster simulation. They do not yet provide volumetric storm clouds, convincing funnel interaction, surface wetness, tree/structure breakage, collision-aware debris, shelter gameplay, or cinematic lighting. Tune density, scale, wind direction, and performance in Godot before treating the effects as approved.
+- **Narrative canon:** the flood carries the mother away from her puppies; she wakes elsewhere and continues trying to return. The tornado follows the flood. The cave and its wooden bridge are also part of her journey, but their exact placement relative to the tornado remains unrecovered. Do not move the puppies with the mother during the flood or invent a rescue/stop-the-tornado interaction.
+- **Verification:** source changes only. Godot runtime, particle rendering, GPU/CPU cost, and scene integration have not been tested in this environment.
