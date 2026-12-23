@@ -103,3 +103,10 @@ Do not remove these distinctions from the PR or README. The PR must remain Draft
 - Integration correction: the flood Area3D calls `set_water_state()` on the player CharacterBody3D, not on child nodes. Added an explicit forwarding method to the puppy's `dog_pack_member.gd` body script so the playable controller receives enter/exit callbacks. This wiring is source-reviewed but still awaits Godot runtime testing.
 
 - Canine motion increment: the procedural blockout now uses articulated leg pivot nodes, stamina-aware fatigue posture and puppy stamina exposure. This improves the placeholder motion but is **not** a skeleton rig, skin-weighted mesh, AnimationTree, or final German Shepherd animation set.
+
+## Latest implementation increment — streamed terrain consistency
+
+- Region terrain vertices and procedural prop placement now share one deterministic height function, including the same detail-noise contribution and biome-specific shaping for floodplain, quarry, farmland and ridge regions.
+- The region's FastNoiseLite instance is configured once and reused instead of being recreated for each prop-height query.
+- This fixes a source-level mismatch that could leave trees, rocks, crop rows and farmstead props floating above or intersecting the generated terrain in some biomes.
+- Verification boundary: source-reviewed only. Godot import, scene execution, terrain collision and visual placement still require runtime testing; this is not a finished terrain-art pass.
