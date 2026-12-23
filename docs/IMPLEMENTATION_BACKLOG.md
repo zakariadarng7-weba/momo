@@ -128,3 +128,12 @@ Do not remove these distinctions from the PR or README. The PR must remain Draft
 - Farmland crop rows now use StaticBody3D box collision so they are no longer purely decorative, non-physical meshes.
 - This improves physical consistency during dog traversal, but it does not add navigation/pathfinding, breakable vegetation, final art, or authored obstacle interactions.
 - Verification boundary: source-level edit and structural checks only. Godot parsing, collision shape behavior, dog traversal and performance still require runtime testing; this is not runtime-verified.
+
+
+## Latest implementation increment — water-volume exit ownership
+
+- Puppy swimming now records the exact water volume that activated it and only clears swimming when that same volume reports an exit.
+- Flood water exit callbacks pass their own Area3D identity to the player controller; a delayed exit from an older/overlapping volume can no longer cancel a newer active water state.
+- Added an instance-validity guard before the controller modifies the player group, avoiding a null-actor access during setup/teardown edge cases.
+- This is a defensive state-management fix only; it does not expand the water simulation, add buoyancy/underwater camera behavior, or constitute final swimming gameplay.
+- Verification boundary: source-reviewed and structural checks only. Godot parsing, overlapping Area3D behavior and in-game swimming still require runtime tests; not runtime-verified.
