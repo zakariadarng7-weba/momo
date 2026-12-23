@@ -332,7 +332,8 @@ func _on_debris_body_entered(_other: Node, debris: RigidBody3D) -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(funnel):
-		funnel.rotation.y += wind_speed * delta
+		var funnel_multiplier := lerpf(0.05, 1.6, _storm_ramp_factor()) if active else 0.05
+		funnel.rotation.y += wind_speed * funnel_multiplier * delta
 	if active:
 		var ramp := _storm_ramp_factor()
 		if is_instance_valid(_rain_particles):
