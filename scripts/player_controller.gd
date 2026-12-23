@@ -85,6 +85,7 @@ func _process_swimming(delta: float) -> void:
 	var target_depth := surface_height + 0.05 + vertical_input * 0.9
 	velocity.y = move_toward(velocity.y, (target_depth - global_position.y) * 2.8, 5.0 * delta)
 	move_and_slide()
+	_update_visual_facing(delta)
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
