@@ -1,19 +1,24 @@
 extends Node3D
 
-# Streams independent authored PackedScenes. Connecting trails remain resident.
+# Streams separate authored regions while the long, winding exploration paths remain resident.
 var _loaded_regions: Dictionary = {}
 var _stream_player: Node3D
 
 const REGION_LOAD_DISTANCE := 220.0
 const REGION_UNLOAD_DISTANCE := 285.0
 
+# Main journey order: flood -> broad recovery traverse -> cave -> broad exit traverse -> tornado.
+# The quarry, farmland and riverside ruins are optional side explorations, not story beats.
 var region_specs: Array[Dictionary] = [
 	{"id": "pinewood_expanse", "center": Vector3(-18, 0, -158), "scene": "res://scenes/regions/pinewood_expanse.tscn"},
 	{"id": "floodplain_valley", "center": Vector3(12, 0, -292), "scene": "res://scenes/regions/floodplain_valley.tscn"},
-	{"id": "old_quarry", "center": Vector3(-132, 0, -430), "scene": "res://scenes/regions/old_quarry.tscn"},
-	{"id": "overgrown_farmland", "center": Vector3(130, 0, -430), "scene": "res://scenes/regions/overgrown_farmland.tscn"},
-	{"id": "riverside_ruins", "center": Vector3(0, 0, -555), "scene": "res://scenes/regions/riverside_ruins.tscn"},
-	{"id": "storm_ridge", "center": Vector3(0, 0, -690), "scene": "res://scenes/regions/storm_ridge.tscn"}
+	{"id": "post_flood_recovery", "center": Vector3(40, 0, -470), "scene": "res://scenes/regions/post_flood_recovery.tscn"},
+	{"id": "old_quarry", "center": Vector3(-230, 0, -520), "scene": "res://scenes/regions/old_quarry.tscn"},
+	{"id": "cave_passage", "center": Vector3(0, 0, -720), "scene": "res://scenes/regions/cave_passage.tscn"},
+	{"id": "cave_exit_wilderness", "center": Vector3(-35, 0, -965), "scene": "res://scenes/regions/cave_exit_wilderness.tscn"},
+	{"id": "overgrown_farmland", "center": Vector3(245, 0, -900), "scene": "res://scenes/regions/overgrown_farmland.tscn"},
+	{"id": "riverside_ruins", "center": Vector3(260, 0, -1060), "scene": "res://scenes/regions/riverside_ruins.tscn"},
+	{"id": "storm_ridge", "center": Vector3(0, 0, -1240), "scene": "res://scenes/regions/storm_ridge.tscn"}
 ]
 
 func _ready() -> void:
@@ -61,22 +66,53 @@ func _instantiate_region(spec: Dictionary) -> Node3D:
 	return region
 
 func _build_long_trails() -> void:
-	var trail_mat := _mat(Color(0.24, 0.20, 0.14))
-	var points := [
-		Vector3(0, 0.035, -112), Vector3(-18, 0.035, -180),
-		Vector3(12, 0.035, -292), Vector3(-36, 0.035, -360),
-		Vector3(-132, 0.035, -430), Vector3(0, 0.035, -555),
-		Vector3(0, 0.035, -690)
+	var trail_mat := _mat(Color(0.22, 0.19, 0.14))
+	# The trail bends through broad terrain rather than drawing one straight corridor.
+	var before_cave := [
+		Vector3(0, 0.035, -112),
+		Vector3(-18, 0.035, -180),
+		Vector3(12, 0.035, -292),
+		Vector3(62, 0.035, -365),
+		Vector3(40, 0.035, -470),
+		Vector3(-12, 0.035, -555),
+		Vector3(0, 0.035, -665)
 	]
+	var after_cave := [
+		Vector3(0, 0.035, -775),
+		Vector3(-58, 0.035, -855),
+		Vector3(-35, 0.035, -965),
+		Vector3(22, 0.035, -1080),
+		Vector3(0, 0.035, -1240)
+	]
+	_build_path(before_cave, trail_mat, "MainTrail_BeforeCave", 5.5)
+	_build_path(after_cave, trail_mat, "MainTrail_AfterCave", 5.5)
+	# Optional side paths widen exploration without assigning extra story events.
+	_build_path([
+		Vector3(-12, 0.035, -555),
+		Vector3(-115, 0.035, -530),
+		Vector3(-230, 0.035, -520)
+	], trail_mat, "OptionalQuarryTrail", 4.2)
+	_build_path([
+		Vector3(-35, 0.035, -965),
+		Vector3(105, 0.035, -930),
+		Vector3(245, 0.035, -900)
+	], trail_mat, "OptionalFarmlandTrail", 4.2)
+	_build_path([
+		Vector3(22, 0.035, -1080),
+		Vector3(145, 0.035, -1070),
+		Vector3(260, 0.035, -1060)
+	], trail_mat, "OptionalRuinsTrail", 4.2)
+
+func _build_path(points: Array, material: Material, prefix: String, width: float) -> void:
 	for i in range(points.size() - 1):
 		var a: Vector3 = points[i]
 		var b: Vector3 = points[i + 1]
 		var midpoint := (a + b) * 0.5
 		var length := Vector2(b.x - a.x, b.z - a.z).length()
 		var angle := atan2(b.x - a.x, b.z - a.z)
-		var trail := _box(self, midpoint, Vector3(5.5, 0.07, length), trail_mat, false)
+		var trail := _box(self, midpoint, Vector3(width, 0.07, length), material, false)
 		trail.rotation.y = angle
-		trail.name = "ConnectingTrail_%02d" % i
+		trail.name = "%s_%02d" % [prefix, i]
 
 func _mat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
