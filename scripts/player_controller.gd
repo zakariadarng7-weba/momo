@@ -14,6 +14,7 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var look_pitch := -0.12
 var pause_layer: CanvasLayer
+var stamina_bar: ProgressBar
 var is_swimming := false
 var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
@@ -25,6 +26,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
+	_create_stamina_hud()
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(stamina_bar):
+		stamina_bar.value = get_stamina_ratio() * 100.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and get_tree().paused == false and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -122,6 +128,33 @@ func _interact() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit and hit.collider.has_method("interact"):
 		hit.collider.interact(self)
+
+func _create_stamina_hud() -> void:
+	var hud := CanvasLayer.new()
+	hud.name = "DogStaminaHUD"
+	hud.layer = 5
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.035
+	panel.anchor_right = 0.23
+	panel.anchor_top = 0.925
+	panel.anchor_bottom = 0.985
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 3)
+	panel.add_child(layout)
+	var title := Label.new()
+	title.text = "STAMINA"
+	title.add_theme_font_size_override("font_size", 11)
+	layout.add_child(title)
+	stamina_bar = ProgressBar.new()
+	stamina_bar.min_value = 0.0
+	stamina_bar.max_value = 100.0
+	stamina_bar.value = 100.0
+	stamina_bar.show_percentage = false
+	stamina_bar.custom_minimum_size = Vector2(180.0, 10.0)
+	layout.add_child(stamina_bar)
+	hud.add_child(panel)
+	add_child(hud)
 
 func _pause_game() -> void:
 	if pause_layer != null:
