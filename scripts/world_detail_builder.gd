@@ -69,7 +69,6 @@ func _build_house(parent: Node3D, origin: Vector3, index: int, wall_mat: Materia
 	# Walkable house shell with real openings, collision and simple furnished interiors.
 	_box(house, Vector3(0, 0.02, 0), Vector3(4.85, 0.14, 4.05), _material(Color(0.24, 0.19, 0.13)), true)
 	_box(house, Vector3(0, 1.55, 2.04), Vector3(5.0, 3.1, 0.12), wall_mat, true)
-	_box(house, Vector3(0, 1.55, -2.04), Vector3(1.65, 3.1, 0.12), wall_mat, true)
 	_box(house, Vector3(-1.675, 1.55, -2.04), Vector3(1.65, 3.1, 0.12), wall_mat, true)
 	_box(house, Vector3(1.675, 1.55, -2.04), Vector3(1.65, 3.1, 0.12), wall_mat, true)
 	_box(house, Vector3(0, 2.78, -2.04), Vector3(1.7, 0.64, 0.12), wall_mat, true)
