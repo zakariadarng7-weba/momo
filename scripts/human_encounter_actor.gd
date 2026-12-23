@@ -143,5 +143,8 @@ func _throw_warning_stone(victim: Node3D) -> void:
 	collision.shape = shape
 	stone.add_child(collision)
 	get_tree().current_scene.add_child(stone)
-	stone.global_position = global_position + Vector3(0, 1.25, 0)
-	stone.launch((victim.global_position + Vector3(0, 0.35, 0) - stone.global_position).normalized())
+	var heading := (victim.global_position + Vector3(0, 0.35, 0) - (global_position + Vector3(0, 1.25, 0))).normalized()
+	var horizontal_heading := Vector3(heading.x, 0.0, heading.z).normalized()
+	# Spawn beyond the actor capsule so the projectile does not immediately collide with its owner.
+	stone.global_position = global_position + Vector3(0, 1.25, 0) + horizontal_heading * 0.75
+	stone.launch(heading)
