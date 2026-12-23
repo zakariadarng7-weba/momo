@@ -10,6 +10,7 @@ extends Node3D
 var _reveal_remaining := 0.0
 var _ring: MeshInstance3D
 var _label: Label3D
+var _ring_material: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group("scent_marker")
@@ -21,6 +22,11 @@ func reveal_scent(_observer: Node3D = null) -> void:
 		_ring.visible = true
 	if is_instance_valid(_label):
 		_label.visible = true
+		_label.modulate.a = 1.0
+	if is_instance_valid(_ring_material):
+		var ring_color := _ring_material.albedo_color
+		ring_color.a = 0.82
+		_ring_material.albedo_color = ring_color
 
 func get_scent_hint() -> String:
 	var hint := clue_hint.strip_edges()
@@ -35,6 +41,13 @@ func _process(delta: float) -> void:
 	_ring.rotation.y += delta * pulse_speed
 	var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.006) * 0.12
 	_ring.scale = Vector3.ONE * pulse
+	var fade := clampf(_reveal_remaining / 1.2, 0.0, 1.0)
+	if is_instance_valid(_ring_material):
+		var ring_color := _ring_material.albedo_color
+		ring_color.a = 0.82 * fade
+		_ring_material.albedo_color = ring_color
+	if is_instance_valid(_label):
+		_label.modulate.a = fade
 	if _reveal_remaining <= 0.0:
 		_ring.visible = false
 		_label.visible = false
