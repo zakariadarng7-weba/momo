@@ -194,3 +194,13 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - If the scene is configured with `active = true` before entering the tree, the wind audio is also initialized on ready. Missing wind audio now emits a warning rather than failing silently.
 - This adds lifecycle control only. It does not add storm-route scripting, shelter gameplay, debris destruction, structural damage, or prove that the tornado asset/animation/audio imports correctly.
 - Verification boundary: source-reviewed only. Godot parsing, audio playback, repeated start/stop cycles, wind-force response and lightning presentation still require runtime tests.
+
+
+## Latest implementation increment — tornado gusts and canine wind-drift limits
+
+- Tornado wind now has a configurable time-and-distance gust envelope, so force is not perfectly constant across the storm field.
+- Mother, directly controlled puppy and companion puppies now cap accumulated horizontal wind drift; vertical wind drift is also bounded. This prevents unbounded velocity accumulation in the temporary CharacterBody-based controllers while retaining visible wind influence.
+- This is a gameplay/force-stability improvement, not a realistic tornado simulation or final visual pass. The tornado funnel, atmospheric debris, rain/cloud layers, tree/prop breakage, shelter interaction and authored storm sequence remain open production work.
+- The current `storm_ridge.tscn` is only a procedural ridge region and does not itself instantiate the tornado controller. The correct story placement/order remains UNRECOVERED; do not claim the full tornado sequence is wired into this region.
+- The requested idea of the player literally stopping a tornado is not part of the recovered story canon. No player interaction or scene to stop it has been implemented. A realistic playable sequence should focus on surviving/escaping/seeking shelter and letting the storm pass unless the original story explicitly establishes another mechanism.
+- Verification boundary: source-reviewed only. Godot parsing, physics tuning, wind response, visual quality and scene integration require runtime testing and authored VFX/asset work.
