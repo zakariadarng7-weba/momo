@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 					desired = search_offset.normalized()
 					speed = investigate_speed
 				else:
-					_model.rotation.y += _search_turn_direction * 0.85 * delta
+					rotation.y += _search_turn_direction * 0.85 * delta
 					if randf() < delta * 0.35:
 						_search_turn_direction *= -1.0
 						_choose_search_waypoint()
@@ -132,7 +132,7 @@ func _physics_process(delta: float) -> void:
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 19.0 * delta
 	move_and_slide()
 	if desired.length_squared() > 0.01:
-		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(desired.x, desired.z), 8.0 * delta)
+		rotation.y = lerp_angle(rotation.y, atan2(-desired.x, -desired.z), 8.0 * delta)
 
 func _setup_human_ai() -> void:
 	if profile != Profile.HOSTILE:
