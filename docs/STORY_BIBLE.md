@@ -367,7 +367,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Characters:** Puppy and mother; any other character presence **UNRECOVERED**.
 - **Location:** Final location; exact place and route **UNRECOVERED**.
 - **Before:** Final petal has fallen; puppy arrives too late.
-- **During:** The puppy arrives too late and witnesses the gang beheading his mother. This is the explicit cause of his eyes gradually changing to red: the traumatic shock and grief of seeing her killed trigger the transformation. Reveal the killing non-graphically through a distant silhouette or off-screen action, a restrained sound cue, camera framing and the puppy's reaction; do not depict gore. The final petal falls as the reveal lands. The puppy cannot save her.
+- **During:** The final petal has already fallen. The puppy arrives too late and witnesses the gang beheading his mother. This is the explicit cause of his eyes gradually changing to red: the traumatic shock and grief of seeing her killed trigger the transformation. Reveal the killing non-graphically through a distant silhouette or off-screen action, a restrained sound cue, camera framing and the puppy's reaction; do not depict gore. The puppy cannot save her.
 - **After:** End with emotional impact and possibility of a future journey; do not explain every mystery.
 - **Player control:** Exact control during final cinematic **UNRECOVERED**.
 - **Reveals:** The mother has been beheaded by the gang; the puppy witnesses it too late. This is the cause of the red-eye transformation. The exact camera blocking and sound/dialogue remain to be authored, but must preserve this cause and remain non-graphic.
@@ -414,7 +414,7 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 13. Rose is complete at puppy-chapter start; no petals fall during mother's chapter.
 14. Final petal falls before puppy reaches mother.
 15. Puppy arrives too late; do not create a successful rescue ending.
-16. Puppy eyes gradually become red as a symbolic element.
+16. The puppy's eyes gradually become red because he witnesses the gang beheading his mother; shock and grief cause the transformation.
 17. Preserve unresolved mysteries; do not explain every detail.
 18. Never invent dialogue, identities, motives, clue order, scene order, geography or ending imagery.
 
@@ -434,7 +434,7 @@ The following must be recovered from the original story text, not guessed:
 - Exact return route and familiar landmarks.
 - Capture staging, exact witnessing puppy identity and immediate aftermath.
 - Puppy chapter route, all discovery beats and petal-to-story-moment mapping.
-- Exact final location, mother's fate details, final rose staging and intended interpretation of red eyes.
+- Exact final location, final rose placement/staging, and the detailed camera, sound and animation choreography for the already-confirmed non-graphic beheading reveal.
 - All original dialogue, narration, cinematics, camera directions and music cues.
 
 ## 7. Implementation gate
