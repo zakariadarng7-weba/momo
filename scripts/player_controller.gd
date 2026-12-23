@@ -21,6 +21,7 @@ var controls_panel: PanelContainer
 var action_bar: PanelContainer
 var _ui_cursor_mode := false
 var _current_dog_action := ""
+var _dog_action_timer := 0.0
 var is_swimming := false
 var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
@@ -71,8 +72,19 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
-	if _current_dog_action != "" and Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.12:
-		_clear_dog_action_pose()
+	if _current_dog_action != "":
+		_dog_action_timer = maxf(0.0, _dog_action_timer - delta)
+		if _dog_action_timer <= 0.0:
+			_clear_dog_action_pose()
+		elif Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.12:
+			_clear_dog_action_pose()
+	if _current_dog_action == "sit" and not is_swimming:
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
+		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
+		move_and_slide()
+		return
 	if is_swimming and is_instance_valid(_water_surface):
 		_process_swimming(delta)
 		return
@@ -359,6 +371,9 @@ func _perform_dog_action(action_name: String) -> void:
 			else:
 				GameManager.set_message("You search the air, but there is no authored scent trail nearby yet.")
 		"sit":
+			if is_swimming:
+				GameManager.set_message("Find dry ground before sitting down.")
+				return
 			_play_dog_action_pose("sit", 3.5)
 			GameManager.set_message("You sit down and take a short rest.")
 		_:
@@ -366,11 +381,13 @@ func _perform_dog_action(action_name: String) -> void:
 
 func _play_dog_action_pose(action_name: String, duration: float) -> void:
 	_current_dog_action = action_name
+	_dog_action_timer = duration
 	if is_instance_valid(visual_root) and visual_root.has_method("play_action_pose"):
 		visual_root.play_action_pose(action_name, duration)
 
 func _clear_dog_action_pose() -> void:
 	_current_dog_action = ""
+	_dog_action_timer = 0.0
 	if is_instance_valid(visual_root) and visual_root.has_method("clear_action_pose"):
 		visual_root.clear_action_pose()
 
