@@ -375,3 +375,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Updated `scripts/forest_prologue.gd` so the mother and selected witness puppy receive explicit role groups during the real handoff. The mother role is removed when control transfers; only the selected puppy receives `playable_puppy`.
 - No story event IDs or milestone placements were invented. The twelve confirmed puppy-chapter events are still absent from the recovered source, so this reusable trigger is intentionally not placed in the world until the user supplies/recovers that exact mapping.
 - Verification: reviewed source-level role transition, phase/countdown gates and the existing persistent duplicate-ID guard. Godot is not installed in this environment, so GDScript parsing, scene import, Area3D overlap and in-game petal behaviour are **not runtime verified**.
+
+
+## Tornado physical debris expansion — 2026-12-23
+
+- Expanded `scripts/storm_controller.gd` beyond its original small-fragment set with a collision-enabled, dynamic vehicle-shell blockout, two fallen-tree-trunk bodies, three branch bodies and two large roof-sheet bodies.
+- The vehicle shell has a compound chassis/cabin/roof collision setup and wheel collision supports. Large bodies are frozen until the storm starts, then join the same wind-reactive physics field and receive category-scaled launch impulses so the heavy vehicle is not given the same impulse as a light plank.
+- Existing rain, particle debris, lightning, wind ramp-up, audio and smaller debris remain in place.
+- These are clearly named physics blockouts, not finished scanned/photorealistic vehicle or tree assets. The repository contains car/tree ZIP archives, but their contents, import settings, licences and runtime suitability have not yet been inspected; this pass does not claim to have integrated them.
+- **Verification:** source-level review only. Godot is unavailable in the work environment; GDScript parsing, collision stability, vehicle tipping/flight, debris-player impacts, performance and the full storm encounter have not been runtime-tested.
