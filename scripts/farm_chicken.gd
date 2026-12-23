@@ -15,6 +15,7 @@ var _collision: CollisionShape3D
 var _proximity: Area3D
 var _carried := false
 var _farm_root: Node3D
+var _bark_flee_time := 0.0
 
 func _ready() -> void:
 	add_to_group("farm_chickens")
@@ -90,6 +91,19 @@ func _on_range_entered(_body: Node3D) -> void:
 func _on_range_exited(_body: Node3D) -> void:
 	pass
 
+func react_to_bark(actor: Node3D) -> void:
+	if _carried or not is_instance_valid(actor):
+		return
+	var away := global_position - actor.global_position
+	away.y = 0.0
+	if away.length() > 12.0:
+		return
+	state = "flee"
+	state_time = 0.0
+	_bark_flee_time = 2.4
+	if away.length_squared() > 0.01:
+		_wander_target = global_position + away.normalized() * 5.0
+
 func get_interaction_label() -> String:
 	return "STEAL CHICKEN"
 
@@ -145,9 +159,13 @@ func _physics_process(delta: float) -> void:
 			state = "flee"
 			desired = away.normalized()
 			speed = flee_speed
-		elif state == "flee":
+		elif state == "flee" and _bark_flee_time <= 0.0:
 			state = "peck"
 			state_time = 0.0
+	if state == "flee" and _bark_flee_time > 0.0:
+		_bark_flee_time = maxf(0.0, _bark_flee_time - delta)
+		desired = (_wander_target - global_position).normalized()
+		speed = flee_speed
 	if state == "peck" or state == "recover":
 		if state_time > 1.7:
 			state = "wander"
