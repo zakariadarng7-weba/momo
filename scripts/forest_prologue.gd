@@ -288,18 +288,12 @@ func _begin_puppy_journey() -> void:
 	if is_instance_valid(mother) and mother != puppy:
 		mother.remove_from_group("player")
 		mother.remove_from_group("dog_pack_leader")
-		var mother_controller := mother.get_script()
-		if mother_controller != null and mother.has_method("set_control_enabled"):
+		if mother.has_method("set_control_enabled"):
 			mother.set_control_enabled(false)
 	puppy.add_to_group("player")
 	puppy.add_to_group("dog_pack_leader")
-	if puppy.has_method("set_process"):
-		puppy.set_process(false)
-		puppy.set_physics_process(false)
-	var ai_controller := Node.new()
-	ai_controller.name = "PuppyPlayerController"
-	ai_controller.set_script(load("res://scripts/puppy_player_controller.gd"))
-	puppy.add_child(ai_controller)
+	puppy.set_process(false)
+	puppy.set_physics_process(false)
 	var camera_pivot := Node3D.new()
 	camera_pivot.name = "PuppyCameraPivot"
 	camera_pivot.position.y = 0.38
@@ -311,7 +305,11 @@ func _begin_puppy_journey() -> void:
 	camera.fov = 78.0
 	camera_pivot.add_child(camera)
 	camera.current = true
+	var ai_controller := Node.new()
+	ai_controller.name = "PuppyPlayerController"
+	ai_controller.set_script(load("res://scripts/puppy_player_controller.gd"))
 	ai_controller.set("camera_pivot", camera_pivot)
+	puppy.add_child(ai_controller)
 	for member in _puppies:
 		if member != puppy and is_instance_valid(member):
 			member.set("follow_target", puppy)
