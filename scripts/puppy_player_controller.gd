@@ -73,6 +73,8 @@ func _setup_interaction_controller() -> void:
 
 func set_control_active(active: bool) -> void:
 	control_active = active
+	if not active:
+		_set_sneaking(false)
 	if is_instance_valid(_camera_controller):
 		_camera_controller.set_active(active)
 
@@ -162,6 +164,7 @@ func set_water_state(active: bool, water_surface: Node3D) -> void:
 	if not is_instance_valid(actor):
 		return
 	if active:
+		_set_sneaking(false)
 		is_swimming = true
 		_water_surface = water_surface
 		actor.add_to_group("swimming")
