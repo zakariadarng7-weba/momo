@@ -18,6 +18,8 @@
 
 **Verification note:** the farm milestone is source-integrated but not Godot-runtime-verified. Godot/Blender executables are unavailable in the current work environment. Do not call it tested or production-ready.
 
+**Latest code correction:** `scripts/dog_pack_member.gd` no longer references the removed `_left_behind_by_flood` variable. The wind callback now returns while `_family_home_locked` is true, preventing storm forces from displacing puppies from the family home. Source inspection only; no Godot parser or runtime test has been run.
+
 ## Input and on-screen HUD milestone
 
 | Requirement | Status | Evidence / remaining work |
@@ -47,7 +49,7 @@
 
 | System | Status | Required completion |
 |---|---|---|
-| Family opening | Partial — puppy AI and story-state foundation | Four separate puppy actors now have autonomous follow/explore/rest/play states, per-instance timing, bounded wander, pack separation, wind response and mother catch-up. Procedural blockout gait has subtle idle breathing, head attention shifts, tail movement and ear motion. Leg meshes now sit under shoulder/hip pivot nodes so the gait rotates around an approximate joint rather than the capsule centre; the animation layer also reads player stamina and blends in a lowered head/body fatigue pose. GameManager now persists ordered story phases (family opening → father missing → mother search → puppy journey → ending), exposes phase signals, migrates older saves from their existing story flags, and prevents the flower countdown from becoming active before the puppy phase. The countdown permission gate is separate from the idempotent method that records its actual start. Still no verified father actor/model, authored family intro, individual puppy personalities, rigged animation, navigation/pathfinding or runtime verification. |
+| Family opening | Partial — puppy AI and story-state foundation | Four separate puppy actors have autonomous follow/explore/rest/play states, per-instance timing, bounded wander, pack separation, wind response and mother catch-up. Once the mother-search phase begins, the puppies are locked at the original family home and hidden until her return; their wind-force callback now respects that home lock. Removed a stale reference to the deleted flood-separation flag in `scripts/dog_pack_member.gd`, which otherwise risked a GDScript parse/runtime failure. Procedural blockout gait and ordered story-state persistence remain prototypes. Still no verified father actor/model, authored family intro, individual puppy personalities, rigged animation, navigation/pathfinding or runtime verification. |
 | Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
 | Search for father | Reusable clue + ordered-sequence authoring prototype | `scripts/scent_marker.gd` now exposes a one-time `scent_discovered` signal, availability gating and reset support. `scripts/scent_trail_sequence.gd` accepts an ordered list of existing marker NodePaths, enables only the first clue, and unlocks the next clue only after the current one is sniffed. This is a reusable authoring tool, not a placed father-search route: no marker positions, hints or story order have been invented. It still needs scene wiring and Godot runtime verification. |
 | Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
