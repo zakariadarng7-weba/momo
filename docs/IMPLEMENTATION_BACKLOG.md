@@ -498,3 +498,29 @@ Additional open requirements remain: large connected world scale; mother fatigue
 | Event-specific impact response | Source-integrated | Cave bridge collapse uses a stronger short shake; Storm Ridge uses a restrained wind response; the flood crossing uses a very subtle water-impact response. Family reunion and witness reaction remain steady, without action-style shake. |
 | Cinematic polish and runtime verification | Not complete | Camera framing, shot obstruction, letterbox safe areas, input restoration after scene changes, renderer compatibility, timing, sound mix and performance must be tested in Godot. This is a reusable camera foundation, not a finished authored cinematic sequence or a claim of GOTY quality. |
 
+## Family opening — father departure implementation gate (2026-12-23)
+
+**Current verified state**
+- The narrative bible confirms that the father leaves to search for food, the mother has a meaningful interaction with him before he leaves, and he does not return during the events described.
+- The opening scene currently spawns the mother and four puppies. Its scene resource does not instance a father character or a father-departure sequence.
+- The inspected opening/story entry points expose generic story-phase advancement, but no authored father interaction/departure trigger is wired into the opening scene.
+- The repository contains only one dog Blender source file (`dogs/Untitled.blend`). Its breed identity, mesh suitability, rig, skin weights, materials and animation clips remain unverified; it is not approved as the final father character or as a distinct family cast.
+- Therefore the father-departure beat is **not implemented**. The existing phase enum/flags are not evidence of a playable or cinematic departure.
+
+**Required implementation sequence**
+1. Inspect and approve a distinct adult father-dog source model and its licence, skeleton, materials and scale. Do not silently reuse an unverified mother/puppy mesh as the father.
+2. Integrate a father character with a verified canine rig and appropriate authored locomotion/idle clips.
+3. Stage the source-confirmed meaningful mother/father interaction without inventing dialogue, gestures or motive.
+4. Trigger the existing `FAMILY_OPENING -> FATHER_MISSING` transition from that authored departure beat, and persist it.
+5. Keep the mother and all four puppies at the family home during the waiting period; only the mother begins the search when the source-defined waiting beat is complete.
+6. Trigger `FATHER_MISSING -> MOTHER_SEARCH` from the authored end of that waiting beat. Do not start the search simply because the player walks a distance away.
+7. Verify save/load at each phase and confirm all four puppies remain with the family while the mother searches.
+
+**Acceptance gate**
+- Father is a distinct, approved adult dog, not a recoloured duplicate or capsule placeholder.
+- The departure is visible and coherent; the father does not simply disappear.
+- No unverified dialogue, extra event, route, identity detail or explanation of his fate is added.
+- The mother remains the first playable protagonist; the puppy chapter and twelve-petal countdown remain locked until the later, source-confirmed capture/handoff.
+- Godot 4 runtime testing is required before this beat can be marked complete.
+
+**Verification boundary:** This entry records a source/scene audit and the exact implementation gate. It does not claim that the father character, departure cinematic or phase triggers have been built or runtime-tested.
