@@ -220,45 +220,40 @@ func _spawn_distant_storm() -> void:
 	add_child(storm_node)
 
 func _spawn_player() -> void:
+	# The mother dog is the playable protagonist; the camera follows her rather than a human placeholder.
 	var player := CharacterBody3D.new()
-	player.name = "Player"
+	player.name = "MotherDog"
 	player.add_to_group("player")
+	player.add_to_group("companion")
+	player.add_to_group("dog_pack_leader")
+	player.add_to_group("wind_reactive")
 	player.position = GameManager.checkpoint_spawn_position()
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.38
-	capsule.height = 1.8
+	capsule.radius = 0.36
+	capsule.height = 0.92
 	collision.shape = capsule
 	player.add_child(collision)
+	_add_fallback_dog(player)
+
 	var pivot := Node3D.new()
 	pivot.name = "CameraPivot"
-	pivot.position.y = 0.62
+	pivot.position.y = 0.42
 	player.add_child(pivot)
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
-	camera.position = Vector3(0, 0.18, 4.3)
+	camera.position = Vector3(0, 0.12, 4.3)
 	camera.rotation.y = PI
-	camera.fov = 76
+	camera.fov = 76.0
 	pivot.add_child(camera)
 	player.set_script(load("res://scripts/player_controller.gd"))
 	add_child(player)
 
 func _spawn_companion() -> void:
-	var mother := CharacterBody3D.new()
-	mother.name = "MotherDog"
-	mother.position = GameManager.checkpoint_spawn_position() + Vector3(1.8, -0.45, 2.0)
-	mother.add_to_group("companion")
-	mother.add_to_group("dog_pack_leader")
-	_add_dog_collision(mother, 0.36, 0.9)
-	var mother_model := _instantiate_asset("res://dogs/Untitled.blend")
-	if mother_model:
-		mother_model.name = "MotherDogModel"
-		mother_model.scale = Vector3.ONE * 0.58
-		mother.add_child(mother_model)
-	else:
-		_add_fallback_dog(mother)
-	mother.set_script(load("res://scripts/dog_companion.gd"))
-	add_child(mother)
+	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if not is_instance_valid(mother):
+		push_error("THE LAST PETAL: playable mother dog was not created.")
+		return
 	var puppy_offsets := [
 		Vector3(-1.15, 0.0, 1.8),
 		Vector3(1.15, 0.0, 1.8),
@@ -274,14 +269,9 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	puppy.position = mother.position + formation_offset
 	puppy.add_to_group("companion")
 	puppy.add_to_group("dog_pack")
+	puppy.add_to_group("wind_reactive")
 	_add_dog_collision(puppy, 0.22, 0.58)
-	var puppy_model := _instantiate_asset("res://dogs/Untitled.blend")
-	if puppy_model:
-		puppy_model.name = "PuppyModel"
-		puppy_model.scale = Vector3.ONE * 0.34
-		puppy.add_child(puppy_model)
-	else:
-		_add_fallback_puppy(puppy, puppy_number)
+	_add_fallback_puppy(puppy, puppy_number)
 	puppy.set_script(load("res://scripts/dog_pack_member.gd"))
 	puppy.set("follow_target", mother)
 	puppy.set("formation_offset", formation_offset)
@@ -296,32 +286,137 @@ func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> v
 	collision.shape = capsule
 	dog.add_child(collision)
 
-func _add_fallback_puppy(puppy: Node3D, puppy_number: int) -> void:
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.22
-	mesh.height = 0.62
-	body.mesh = mesh
-	var fur := StandardMaterial3D.new()
-	var tones := [Color(0.48, 0.34, 0.22), Color(0.62, 0.48, 0.32), Color(0.34, 0.25, 0.19), Color(0.70, 0.58, 0.42)]
-	fur.albedo_color = tones[(puppy_number - 1) % tones.size()]
-	body.material_override = fur
-	body.rotation_degrees.z = 90
-	body.position.y = 0.28
-	puppy.add_child(body)
-
 func _add_fallback_dog(dog: Node3D) -> void:
+	_build_dog_visual(dog, Color(0.93, 0.92, 0.87), 1.0)
+
+func _add_fallback_puppy(puppy: Node3D, puppy_number: int) -> void:
+	var puppy_coats := [
+		Color(0.78, 0.66, 0.49),
+		Color(0.58, 0.43, 0.30),
+		Color(0.40, 0.34, 0.29),
+		Color(0.86, 0.79, 0.65)
+	]
+	_build_dog_visual(puppy, puppy_coats[(puppy_number - 1) % puppy_coats.size()], 0.72)
+
+func _build_dog_visual(actor: Node3D, coat_color: Color, size_scale: float) -> void:
+	var visual := Node3D.new()
+	visual.name = "DogVisual"
+	visual.scale = Vector3.ONE * size_scale
+	actor.add_child(visual)
+
+	var coat := StandardMaterial3D.new()
+	coat.albedo_color = coat_color
+	coat.roughness = 0.88
+	var muzzle_material := StandardMaterial3D.new()
+	muzzle_material.albedo_color = coat_color.darkened(0.12)
+	muzzle_material.roughness = 0.9
+	var nose_material := StandardMaterial3D.new()
+	nose_material.albedo_color = Color(0.055, 0.045, 0.04)
+	var eye_material := StandardMaterial3D.new()
+	eye_material.albedo_color = Color(0.035, 0.025, 0.02)
+
 	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.38
-	mesh.height = 1.0
-	body.mesh = mesh
-	var fur := StandardMaterial3D.new()
-	fur.albedo_color = Color(0.42, 0.29, 0.18)
-	body.material_override = fur
-	body.rotation_degrees.z = 90
-	body.position.y = 0.55
-	dog.add_child(body)
+	body.name = "Body"
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.245
+	body_mesh.height = 0.94
+	body.mesh = body_mesh
+	body.rotation.x = PI * 0.5
+	body.scale = Vector3(1.0, 1.0, 1.28)
+	body.position = Vector3(0, 0.02, 0.02)
+	body.material_override = coat
+	visual.add_child(body)
+
+	var chest := MeshInstance3D.new()
+	chest.name = "Chest"
+	var chest_mesh := SphereMesh.new()
+	chest_mesh.radius = 0.27
+	chest_mesh.height = 0.58
+	chest.mesh = chest_mesh
+	chest.scale = Vector3(0.92, 1.0, 0.9)
+	chest.position = Vector3(0, 0.015, -0.30)
+	chest.material_override = coat
+	visual.add_child(chest)
+
+	var head := MeshInstance3D.new()
+	head.name = "Head"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.225
+	head_mesh.height = 0.47
+	head.mesh = head_mesh
+	head.position = Vector3(0, 0.23, -0.56)
+	head.material_override = coat
+	visual.add_child(head)
+
+	var muzzle := MeshInstance3D.new()
+	muzzle.name = "Muzzle"
+	var muzzle_mesh := SphereMesh.new()
+	muzzle_mesh.radius = 0.12
+	muzzle_mesh.height = 0.2
+	muzzle.mesh = muzzle_mesh
+	muzzle.scale = Vector3(0.88, 0.72, 1.35)
+	muzzle.position = Vector3(0, 0.12, -0.75)
+	muzzle.material_override = muzzle_material
+	visual.add_child(muzzle)
+
+	var nose := MeshInstance3D.new()
+	var nose_mesh := SphereMesh.new()
+	nose_mesh.radius = 0.055
+	nose_mesh.height = 0.08
+	nose.mesh = nose_mesh
+	nose.position = Vector3(0, 0.14, -0.89)
+	nose.material_override = nose_material
+	visual.add_child(nose)
+
+	for side in [-1.0, 1.0]:
+		var ear := MeshInstance3D.new()
+		var ear_mesh := CylinderMesh.new()
+		ear_mesh.top_radius = 0.012
+		ear_mesh.bottom_radius = 0.09
+		ear_mesh.height = 0.28
+		ear.mesh = ear_mesh
+		ear.position = Vector3(side * 0.14, 0.48, -0.55)
+		ear.rotation.z = side * -0.18
+		ear.material_override = coat
+		visual.add_child(ear)
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.035
+		eye_mesh.height = 0.05
+		eye.mesh = eye_mesh
+		eye.position = Vector3(side * 0.145, 0.27, -0.735)
+		eye.material_override = eye_material
+		visual.add_child(eye)
+
+	var leg_positions := {
+		"FrontLeftLeg": Vector3(-0.17, -0.20, -0.30),
+		"FrontRightLeg": Vector3(0.17, -0.20, -0.30),
+		"BackLeftLeg": Vector3(-0.17, -0.20, 0.32),
+		"BackRightLeg": Vector3(0.17, -0.20, 0.32)
+	}
+	for leg_name in leg_positions:
+		var leg := MeshInstance3D.new()
+		leg.name = leg_name
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.075
+		leg_mesh.height = 0.43
+		leg.mesh = leg_mesh
+		leg.position = leg_positions[leg_name]
+		leg.material_override = coat
+		visual.add_child(leg)
+
+	var tail := MeshInstance3D.new()
+	tail.name = "Tail"
+	var tail_mesh := CapsuleMesh.new()
+	tail_mesh.radius = 0.055
+	tail_mesh.height = 0.43
+	tail.mesh = tail_mesh
+	tail.position = Vector3(0, 0.19, 0.57)
+	tail.rotation.x = 1.95
+	tail.material_override = coat
+	visual.add_child(tail)
+
+	visual.set_script(load("res://scripts/procedural_dog_motion.gd"))
 
 func _spawn_flower() -> void:
 	var flower := StaticBody3D.new()
