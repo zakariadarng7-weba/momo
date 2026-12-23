@@ -89,6 +89,14 @@ func play_environmental_beat(actor: Node3D, focus_point: Vector3, hold_seconds: 
 	_playing = false
 
 func _set_actor_control(actor: Node3D, enabled: bool) -> void:
+	# The mother's controller is the CharacterBody3D script itself; the puppy
+	# controller is a child component. Support both ownership layouts.
+	if actor.has_method("set_control_enabled"):
+		actor.call("set_control_enabled", enabled)
+		return
+	if actor.has_method("set_control_active"):
+		actor.call("set_control_active", enabled)
+		return
 	var mother_controller := actor.get_node_or_null("PlayerController")
 	if not is_instance_valid(mother_controller):
 		mother_controller = actor.get_node_or_null("MotherPlayerController")
