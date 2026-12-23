@@ -456,7 +456,7 @@ func _add_dog_collision(dog: CharacterBody3D, radius: float, height: float) -> v
 	dog.add_child(collision)
 
 func _add_fallback_dog(dog: Node3D) -> void:
-	_build_dog_visual(dog, Color(0.93, 0.92, 0.87), 1.0)
+	_add_dog_model_or_fallback(dog, Color(0.93, 0.92, 0.87), 1.0)
 
 func _add_fallback_puppy(puppy: Node3D, puppy_number: int) -> void:
 	var puppy_coats := [
@@ -465,7 +465,25 @@ func _add_fallback_puppy(puppy: Node3D, puppy_number: int) -> void:
 		Color(0.40, 0.34, 0.29),
 		Color(0.86, 0.79, 0.65)
 	]
-	_build_dog_visual(puppy, puppy_coats[(puppy_number - 1) % puppy_coats.size()], 0.72)
+	_add_dog_model_or_fallback(puppy, puppy_coats[(puppy_number - 1) % puppy_coats.size()], 0.72)
+
+## Prefer the authored Blender dog asset. The procedural geometry is retained
+## only as a safe fallback when Godot cannot import the .blend scene.
+func _add_dog_model_or_fallback(actor: Node3D, coat_color: Color, size_scale: float) -> void:
+	var dog_visual := _instantiate_asset("res://dogs/Untitled.blend")
+	if is_instance_valid(dog_visual):
+		dog_visual.name = "DogVisual"
+		dog_visual.scale *= size_scale
+		actor.add_child(dog_visual)
+		# Preserve any authored AnimationPlayer/AnimationTree. Use the old
+		# procedural gait only when this asset exposes its expected pivot names.
+		var has_authored_animation := dog_visual.find_child("AnimationPlayer", true, false) != null or dog_visual.find_child("AnimationTree", true, false) != null
+		var has_blockout_pivots := dog_visual.get_node_or_null("FrontLeftLeg") != null and dog_visual.get_node_or_null("Head") != null
+		if not has_authored_animation and has_blockout_pivots and dog_visual.get_script() == null:
+			dog_visual.set_script(load("res://scripts/procedural_dog_motion.gd"))
+		return
+	push_warning("THE LAST PETAL: dogs/Untitled.blend could not be imported; using the procedural dog fallback.")
+	_build_dog_visual(actor, coat_color, size_scale)
 
 func _build_dog_visual(actor: Node3D, coat_color: Color, size_scale: float) -> void:
 	var visual := Node3D.new()
