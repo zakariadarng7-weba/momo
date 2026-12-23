@@ -44,7 +44,7 @@ Original dog, tree, world and flower Blender files and all ZIP archives remain p
 
 ## Remaining production work
 - The village now has walkable house shells, hinged doors and simple furnishings; the cave has a physics-driven bridge-collapse blockout. Both still need authored high-detail models, textures, props, NPCs, collision review and performance optimization.
-- The river still has visual waves and drifting props only. A complete flood simulation with forces, buoyancy, swimming, current hazards and water-level progression is not implemented.
+- The flood remains a prototype: the water volume, current-driven swimming, gradual level rise and positional audio are implemented, but buoyancy, water drag, splashes, foam, physical debris and flooded-route navigation are not.
 - The mother and puppies currently use temporary procedural silhouettes with a speed-driven gait. Professional skeleton rigs, AnimationTree blending, facial acting, swimming recovery and distinct puppy AI remain outstanding.
 - The cave bridge collapse is physics-driven at blockout level; a polished cinematic sequence with authored camera choreography, character acting, facial animation, sound mix and seamless transitions is not implemented.
 
