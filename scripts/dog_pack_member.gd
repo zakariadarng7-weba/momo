@@ -118,7 +118,8 @@ func _process_follow(delta: float) -> void:
 		_face_toward(global_position + direction)
 	else:
 		_brake(delta)
-		var mother_motion := Vector2(follow_target.velocity.x, follow_target.velocity.z).length() if follow_target is CharacterBody3D else 0.0
+		var mother_body := follow_target as CharacterBody3D
+		var mother_motion := Vector2(mother_body.velocity.x, mother_body.velocity.z).length() if is_instance_valid(mother_body) else 0.0
 		if mother_motion < 0.15 and _rng.randf() < delta * 0.18:
 			_face_toward(follow_target.global_position)
 
