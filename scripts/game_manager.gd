@@ -49,6 +49,7 @@ func _setup_input() -> void:
 	_add_key_action("interact", [KEY_E])
 	_add_key_action("pause", [KEY_ESCAPE])
 	_add_key_action("sprint", [KEY_SHIFT])
+	_add_key_action("sneak", [KEY_Z])
 	_add_key_action("jump", [KEY_SPACE])
 	_add_key_action("dog_bark", [KEY_B])
 	_add_key_action("dog_drink", [KEY_R])
