@@ -12,6 +12,8 @@ var look_pitch := -0.12
 var pause_layer: CanvasLayer
 var is_swimming := false
 var _water_surface: Node3D
+var _external_wind_velocity := Vector3.ZERO
+@onready var visual_root: Node3D = get_node_or_null("DogVisual")
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
@@ -46,16 +48,21 @@ func _physics_process(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 	var target_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
-	var target_velocity := direction * target_speed
+	var target_velocity := direction * target_speed + _external_wind_velocity
 	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
+	_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 2.8 * delta)
 	move_and_slide()
+	_update_visual_facing(delta)
 
 func set_water_state(active: bool, water_surface: Node3D) -> void:
 	is_swimming = active
 	_water_surface = water_surface
 	if active:
+		add_to_group("swimming")
 		velocity.y = 0.0
+	else:
+		remove_from_group("swimming")
 
 func _process_swimming(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -63,9 +70,10 @@ func _process_swimming(delta: float) -> void:
 	var current := Vector3.ZERO
 	if _water_surface.has_method("get_current_at"):
 		current = _water_surface.get_current_at(global_position)
-	var target_horizontal := direction * walk_speed * 0.62 + current
+	var target_horizontal := direction * walk_speed * 0.62 + current + _external_wind_velocity
 	velocity.x = move_toward(velocity.x, target_horizontal.x, acceleration * 0.55 * delta)
 	velocity.z = move_toward(velocity.z, target_horizontal.z, acceleration * 0.55 * delta)
+	_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 1.8 * delta)
 	var vertical_input := 0.0
 	if Input.is_key_pressed(KEY_SPACE):
 		vertical_input += 1.0
@@ -74,9 +82,21 @@ func _process_swimming(delta: float) -> void:
 	var surface_height := global_position.y
 	if _water_surface.has_method("get_surface_height"):
 		surface_height = _water_surface.get_surface_height()
-	var target_depth := surface_height - 0.65 + vertical_input * 1.15
+	var target_depth := surface_height + 0.05 + vertical_input * 0.9
 	velocity.y = move_toward(velocity.y, (target_depth - global_position.y) * 2.8, 5.0 * delta)
 	move_and_slide()
+
+func apply_wind_force(force: Vector3, delta: float) -> void:
+	_external_wind_velocity += force * delta
+
+func _update_visual_facing(delta: float) -> void:
+	if not is_instance_valid(visual_root):
+		return
+	var horizontal_velocity := Vector2(velocity.x, velocity.z)
+	if horizontal_velocity.length_squared() < 0.025:
+		return
+	var desired_yaw := atan2(-velocity.x, -velocity.z)
+	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, desired_yaw, minf(9.0 * delta, 1.0))
 
 func _interact() -> void:
 	var from := camera.global_position
