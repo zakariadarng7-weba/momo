@@ -4,6 +4,8 @@ extends Node3D
 @export var wind_force := 13.0
 @export var wind_radius := 52.0
 @export var vertical_lift := 0.24
+@export_range(0.0, 0.8, 0.05) var gust_strength := 0.28
+@export_range(0.1, 3.0, 0.05) var gust_frequency := 0.85
 @export var lightning_interval := 8.0
 @export var active := false
 var elapsed := 0.0
@@ -77,7 +79,9 @@ func _apply_tornado_forces(delta: float) -> void:
 		var falloff := 1.0 - distance / wind_radius
 		var radial := -horizontal.normalized()
 		var tangent := Vector3(-radial.z, 0.0, radial.x)
-		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff
+		var gust_phase := elapsed * gust_frequency + distance * 0.035
+		var gust_factor := 1.0 + sin(gust_phase) * gust_strength
+		var force := (radial * 0.42 + tangent * 0.78 + Vector3.UP * vertical_lift) * wind_force * falloff * gust_factor
 		if reactive is RigidBody3D:
 			reactive.apply_central_force(force * reactive.mass)
 		elif reactive.has_method("apply_wind_force"):
