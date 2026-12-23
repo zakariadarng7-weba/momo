@@ -106,6 +106,16 @@ func _sync_story_flags_for_phase() -> void:
 	story_flags["mother_search_started"] = story_phase >= StoryPhase.MOTHER_SEARCH
 	story_flags["puppy_journey_started"] = story_phase >= StoryPhase.PUPPY_JOURNEY
 
+## Derive the phase for saves written before the ordered phase field existed.
+func _migrate_legacy_story_phase() -> void:
+	story_phase = StoryPhase.FAMILY_OPENING
+	if story_flags.get("father_departed", false):
+		story_phase = StoryPhase.FATHER_MISSING
+	if story_flags.get("mother_search_started", false):
+		story_phase = StoryPhase.MOTHER_SEARCH
+	if story_flags.get("puppy_journey_started", false) or story_flags.get("flower_countdown_started", false):
+		story_phase = StoryPhase.PUPPY_JOURNEY
+
 func checkpoint_spawn_position() -> Vector3:
 	match last_checkpoint:
 		"forest_memory":
@@ -148,9 +158,12 @@ func load_game() -> void:
 	var loaded_flags: Variant = config.get_value("story", "flags", story_flags)
 	if loaded_flags is Dictionary:
 		story_flags.merge(loaded_flags, true)
-	var loaded_phase: Variant = config.get_value("story", "phase", StoryPhase.FAMILY_OPENING)
-	if loaded_phase is int:
-		story_phase = clampi(loaded_phase, StoryPhase.FAMILY_OPENING, StoryPhase.ENDING)
+	if config.has_section_key("story", "phase"):
+		var loaded_phase: Variant = config.get_value("story", "phase", StoryPhase.FAMILY_OPENING)
+		if loaded_phase is int:
+			story_phase = clampi(loaded_phase, StoryPhase.FAMILY_OPENING, StoryPhase.ENDING)
+	else:
+		_migrate_legacy_story_phase()
 	_sync_story_flags_for_phase()
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
 	if loaded_checkpoint is String:
