@@ -89,6 +89,12 @@
 Do not remove these distinctions from the PR or README. The PR must remain Draft until the project has been run, tested and reviewed end-to-end.
 
 
+## Latest implementation increment — final-petal completion hooks
+
+- Added `GameManager.flower_progress_completed`, emitted exactly once when the twelfth confirmed milestone is recorded; the completion flag is persisted and restored for save compatibility.
+- Added `FlowerProgress.final_petal_fallen`, emitted after the twelfth petal's fall animation completes (or deferred on load when a save already contains all twelve petals). This separates gameplay milestone completion from the final visual beat so an authored ending can wait for the flower animation without inventing story events.
+- These are integration hooks only: no unapproved petal-to-chapter mapping, ending choreography, or successful rescue has been added. Godot runtime/parser verification remains pending.
+
 ## Latest implementation increment — puppy traversal + flower milestones
 
 - Puppy chapter: Q now invokes the existing scent-marker system, reveals nearby authored markers, and reports their authored hint plus relative direction/distance. No clue marker has been placed and no father-search route has been invented.
