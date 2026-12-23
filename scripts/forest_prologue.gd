@@ -186,42 +186,6 @@ func _spawn_river() -> void:
 		log.set_meta("drift_phase", float(i) * 1.7)
 		river.add_child(log)
 
-func _spawn_cave() -> void:
-	var rock_material := StandardMaterial3D.new()
-	rock_material.albedo_color = Color(0.19, 0.20, 0.18)
-	rock_material.roughness = 1.0
-	for side in [-1.0, 1.0]:
-		var rock := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 5.0
-		sphere.height = 8.0
-		rock.mesh = sphere
-		rock.material_override = rock_material
-		rock.position = Vector3(side * 4.0, 3.0, -72)
-		rock.scale = Vector3(1.4, 1.0, 1.0)
-		add_child(rock)
-	var darkness := MeshInstance3D.new()
-	var cave := SphereMesh.new()
-	cave.radius = 3.1
-	cave.height = 5.5
-	darkness.mesh = cave
-	var dark_material := StandardMaterial3D.new()
-	dark_material.albedo_color = Color(0.008, 0.012, 0.014)
-	dark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	darkness.material_override = dark_material
-	darkness.position = Vector3(0, 2.2, -73)
-	darkness.scale = Vector3(1.2, 0.8, 0.45)
-	add_child(darkness)
-
-func _spawn_distant_storm() -> void:
-	var storm_node := Node3D.new()
-	storm_node.name = "DistantTornado"
-	storm_node.position = Vector3(25, 0, -100)
-	storm_node.set_script(load("res://scripts/storm_controller.gd"))
-	add_child(storm_node)
-	if GameManager.last_checkpoint == "storm_front":
-		storm_node.start_storm()
-
 func _spawn_player() -> void:
 	# The mother dog is the playable protagonist; the camera follows her rather than a human placeholder.
 	var player := CharacterBody3D.new()
@@ -286,8 +250,8 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	puppy.set("formation_offset", formation_offset)
 	puppy.set("move_speed", 2.65 + float(puppy_number % 2) * 0.2)
 	add_child(puppy)
-	if flood_separation_recorded:
-		puppy.stay_behind_after_flood_separation()
+	if flood_separation_recorded and puppy.has_method("stay_behind_after_flood_separation"):
+		puppy.call("stay_behind_after_flood_separation")
 	_puppies.append(puppy)
 
 func _begin_puppy_journey() -> void:
