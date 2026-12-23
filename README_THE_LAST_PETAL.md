@@ -55,4 +55,5 @@ This is an expanding prototype, not a finished AAA game. The new story route and
 ## Canon and asset records
 - Story guardrails: `docs/STORY_CANON.md` (only user-confirmed canon; unrecovered details are marked explicitly).
 - Asset inventory and licence status: `docs/ASSET_FORENSICS.md`.
+- Verified third-party attribution: `CREDITS.md`.
 - Expanded world layout: `docs/WORLD_LAYOUT.md`.
