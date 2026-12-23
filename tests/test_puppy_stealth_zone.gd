@@ -51,7 +51,7 @@ func _run_tests() -> void:
 	_check(not puppy.is_in_group("puppy_hidden"), "Removing the final cover volume clears concealment.")
 
 	if failures.is_empty():
-		print("PUPPY_STEALTH_COVER_TEST: PASS (5 assertions)")
+		print("PUPPY_STEALTH_COVER_TEST: PASS (6 assertions)")
 		quit(0)
 	else:
 		for failure in failures:
