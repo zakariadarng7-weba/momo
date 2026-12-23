@@ -365,12 +365,12 @@ func _perform_dog_action(action_name: String) -> void:
 							clue_distance = distance
 							nearest_clue = clue
 			if is_instance_valid(nearest_clue) and clue_distance <= 24.0:
-					var local_direction := global_transform.basis.inverse() * (nearest_clue.global_position - global_position).normalized()
-					var direction_text := "ahead" if local_direction.z < -0.35 else ("behind" if local_direction.z > 0.35 else ("to your left" if local_direction.x < 0.0 else "to your right"))
-					if nearest_clue.has_method("reveal_scent"):
-						nearest_clue.reveal_scent(self)
-					var clue_hint := str(nearest_clue.get_scent_hint()) if nearest_clue.has_method("get_scent_hint") else "You catch a scent"
-					GameManager.set_message("%s %s, about %.0f metres away." % [clue_hint, direction_text, clue_distance])
+				var local_direction := global_transform.basis.inverse() * (nearest_clue.global_position - global_position).normalized()
+				var direction_text := "ahead" if local_direction.z < -0.35 else ("behind" if local_direction.z > 0.35 else ("to your left" if local_direction.x < 0.0 else "to your right"))
+				if nearest_clue.has_method("reveal_scent"):
+					nearest_clue.reveal_scent(self)
+				var clue_hint := str(nearest_clue.get_scent_hint()) if nearest_clue.has_method("get_scent_hint") else "You catch a scent"
+				GameManager.set_message("%s %s, about %.0f metres away." % [clue_hint, direction_text, clue_distance])
 			else:
 				GameManager.set_message("You search the air, but there is no authored scent trail nearby yet.")
 		"sit":
