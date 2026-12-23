@@ -25,6 +25,7 @@ var _play_hop_timer := 0.0
 var _play_time := 0.0
 var _explore_target := Vector3.ZERO
 var _visual_motion: Node
+var _play_focus: Node3D
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
@@ -36,6 +37,7 @@ func _ready() -> void:
 func respond_to_play(actor: Node3D) -> void:
 	if not is_instance_valid(actor) or global_position.distance_to(actor.global_position) > 9.0:
 		return
+	_play_focus = actor
 	_play_time = _rng.randf_range(2.2, 3.2)
 	_play_hop_timer = 0.0
 	_state = PuppyState.PLAY
@@ -115,13 +117,13 @@ func _process_follow(delta: float) -> void:
 		var direction := offset.normalized()
 		var speed := catchup_speed if distance > 6.0 else move_speed
 		_steer(direction * speed, delta)
-		_face_toward(global_position + direction)
+		_face_toward(global_position + direction, delta)
 	else:
 		_brake(delta)
 		var mother_body := follow_target as CharacterBody3D
 		var mother_motion := Vector2(mother_body.velocity.x, mother_body.velocity.z).length() if is_instance_valid(mother_body) else 0.0
 		if mother_motion < 0.15 and _rng.randf() < delta * 0.18:
-			_face_toward(follow_target.global_position)
+			_face_toward(follow_target.global_position, delta)
 
 func _process_explore(delta: float) -> void:
 	if _flat_distance_to(follow_target.global_position) > maximum_roam_distance * 0.72:
@@ -140,7 +142,7 @@ func _process_explore(delta: float) -> void:
 func _process_rest(delta: float) -> void:
 	_brake(delta)
 	if is_instance_valid(follow_target) and _rng.randf() < delta * 0.12:
-		_face_toward(follow_target.global_position)
+		_face_toward(follow_target.global_position, delta)
 
 func _process_play(delta: float) -> void:
 	_play_time = maxf(0.0, _play_time - delta)
@@ -149,11 +151,13 @@ func _process_play(delta: float) -> void:
 	if is_on_floor() and _play_hop_timer <= 0.0:
 		velocity.y = _rng.randf_range(1.25, 1.7)
 		_play_hop_timer = _rng.randf_range(0.65, 0.95)
-	if is_instance_valid(follow_target):
-		_face_toward(follow_target.global_position)
+	var focus := _play_focus if is_instance_valid(_play_focus) else follow_target
+	if is_instance_valid(focus):
+		_face_toward(focus.global_position, delta)
 	if _play_time <= 0.0:
 		_state = PuppyState.FOLLOW
 		_state_timer = _rng.randf_range(1.0, 2.5)
+		_play_focus = null
 		_clear_pose()
 
 func _steer(target_velocity: Vector3, delta: float) -> void:
@@ -166,12 +170,12 @@ func _brake(delta: float, strength: float = 7.0) -> void:
 	velocity.z = move_toward(velocity.z, _external_wind_velocity.z, strength * delta)
 	_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 2.4 * delta)
 
-func _face_toward(target_position: Vector3) -> void:
+func _face_toward(target_position: Vector3, delta: float) -> void:
 	var direction := target_position - global_position
 	direction.y = 0.0
 	if direction.length_squared() > 0.01:
 		var target_yaw := atan2(-direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, 0.16)
+		rotation.y = lerp_angle(rotation.y, target_yaw, minf(8.0 * delta, 1.0))
 
 func _flat_distance_to(target_position: Vector3) -> float:
 	var offset := target_position - global_position
