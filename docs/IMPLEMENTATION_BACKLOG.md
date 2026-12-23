@@ -65,7 +65,7 @@
 | Puppy journey | Partial — capture-gated control and traversal prototype | Added `scripts/puppy_player_controller.gd`; after the mother is captured, the configured witness puppy receives camera/input control. Puppy can use the shared authored scent-marker API with Q and the flood Area3D water callback is forwarded to its controller. Still needs the actual gang-capture scene/animation hookup, runtime validation, authored puppy identity, puppy-scale traversal, clue/obstacle gameplay, navigation and story progression. |
 | Flower countdown / petal progression | Event-driven prototype integrated | Countdown permission remains locked until `PUPPY_JOURNEY`; start is persisted once after handoff. `scripts/flower_progress.gd` renders falling petals from saved progress. `GameManager.advance_flower_progress()` only accepts progress after the puppy phase and countdown start. Authored `StoryTrigger` nodes can award configurable progress steps. The six-petal visual default is a replaceable art placeholder, not confirmed story canon. No wall-clock timer or story milestone triggers have been authored yet; exact petal count, sequence and ending trigger remain source-dependent. |
 | Music progression | Partial — ambience transitions integrated | `scripts/audio_director.gd` now layers the existing forest-bird and storm-rain loops on separate buses with smooth volume transitions. The 41 MP3 files still require actual audition, content classification, licence/loop-point/level checks, positional 3D placement and authored story/petal cues. |
-| Final discovery and ending | Missing | Non-graphic, source-faithful cinematic; red-eye transformation; no successful rescue; sequel ambiguity. Do not invent exact physical clues or final staging. |
+| Final discovery and ending | Final-reveal controller added; scene hookup pending | The puppy arrives too late and witnesses the gang beheading his mother. This is the explicit cause of the gradual red-eye transformation. Stage it non-graphically with a silhouette/off-screen action, sound and puppy reaction; no gore. `scripts/final_reveal_sequence.gd` waits for both the final-petal animation and an authored too-late arrival call before playing the reveal. The actual ending scene still needs authored silhouette/camera/audio references and end-to-end testing. |hic, source-faithful cinematic; red-eye transformation; no successful rescue; sequel ambiguity. Do not invent exact physical clues or final staging. |
 | World scale and art direction | Partial | Six region blockouts exist; replace procedural placeholders with connected, authored environments, terrain chunking/LOD, props, vegetation, weather and lighting. |
 | Save/checkpoint/story progression | Partial | Expand versioned save schema to cover chapter, character, flower/petal state, fatigue/injury and objective flags. |
 | Accessibility and controls | Partial — HUD prototype integrated | Added a styled on-screen control card (WASD, mouse, Shift, Space, Ctrl, E, Esc, B/R/P/Q/C), F1 show/hide, F2 mouse/UI click mode, a contextual target prompt, five dog-action buttons, a redesigned stamina panel and styled pause buttons. Still needs remappable bindings, scalable UI/accessibility options, subtitles/visual cues, controller support and Godot runtime verification. |
@@ -88,6 +88,13 @@
 
 Do not remove these distinctions from the PR or README. The PR must remain Draft until the project has been run, tested and reviewed end-to-end.
 
+
+## Latest implementation increment — explicit tragic reveal and red-eye cause
+
+- Locked the user's clarification into `STORY_CANON.md` and `STORY_BIBLE.md`: the puppy's eyes turn red because he arrives too late and witnesses the gang beheading his mother. This is the explicit emotional cause, not an unexplained supernatural colour change.
+- The reveal must be non-graphic: silhouette/off-screen action, restrained sound, camera framing and the puppy's reaction. The mother is not rescued.
+- Named the procedural puppy eye meshes `EyeLeft` and `EyeRight` so the final sequence can target them reliably. Added a final reveal controller that waits for both the final petal animation and the authored arrival-too-late trigger before revealing the fate and gradually turning the eyes red.
+- Scene-specific silhouette, camera and audio assets still need authoring and wiring; source-only until Godot runtime validation.
 
 ## Latest implementation increment — final-petal completion hooks
 
