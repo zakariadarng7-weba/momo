@@ -26,6 +26,7 @@ var _dog_action_timer := 0.0
 var is_swimming := false
 var _water_surface: Node3D
 var _external_wind_velocity := Vector3.ZERO
+var _wind_camera_shake := 0.0
 var stamina := 100.0
 @onready var visual_root: Node3D = get_node_or_null("DogVisual")
 
@@ -48,7 +49,11 @@ func set_control_enabled(enabled: bool) -> void:
 	if is_instance_valid(gameplay_hud):
 		gameplay_hud.visible = enabled
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_wind_camera_shake = move_toward(_wind_camera_shake, 0.0, delta * 0.9)
+	if is_instance_valid(pivot):
+		var shake := sin(float(Time.get_ticks_msec()) * 0.035) * _wind_camera_shake
+		pivot.rotation.z = lerpf(pivot.rotation.z, shake, minf(delta * 7.0, 1.0))
 	if is_instance_valid(stamina_bar):
 		stamina_bar.value = get_stamina_ratio() * 100.0
 	_update_interaction_prompt()
@@ -168,6 +173,7 @@ func get_stamina_ratio() -> float:
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
+	_wind_camera_shake = maxf(_wind_camera_shake, clampf(force.length() * 0.0018, 0.0, 0.055))
 	var horizontal := Vector2(_external_wind_velocity.x, _external_wind_velocity.z)
 	if horizontal.length() > max_wind_drift_speed:
 		horizontal = horizontal.normalized() * max_wind_drift_speed
