@@ -155,3 +155,33 @@ Do not remove these distinctions from the PR or README. The PR must remain Draft
 - Added the same explicit `clear_water_state(water_surface)` contract used by the puppy controller, so both playable characters follow the flood Area3D's source-identity protocol.
 - No swimming movement, current strength, flood timing or story sequence was changed.
 - Verification boundary: source-reviewed only. Godot parser, overlapping-volume physics callbacks and in-game swimming for both characters still require runtime testing.
+
+
+## User-confirmed production gap register — keep open
+
+The following items were explicitly reaffirmed by the user on 2026-12-23. They are production requirements, not optional polish. Do not close them because a placeholder, procedural mesh, prototype script or untested scene exists.
+
+| Area | Current status | Required work before completion |
+|---|---|---|
+| Mother, father and puppy dog models | Placeholder / procedural | Inspect source assets; confirm breed/appearance; finish authored canine meshes, materials, skeletons, skin weights and distinct family identities. |
+| Canine animation | Incomplete procedural blockout | Rig and author full locomotion, turn, stop, jump, swim, rest, play, sniff, bark, drink, fatigue, reactions and transitions; validate in AnimationTree. |
+| Human, farmer and gang characters | Blockout / prototype | Final human assets, rigs, facial/body acting, locomotion, reactions, AI states and source-faithful encounter staging. |
+| Homes, village and buildings | Blockout | Authored architecture, interiors/exteriors, traversable layouts, materials, props, lighting and connected routes. |
+| Trees, grass and natural environment | Procedural / partial | Final vegetation and ground assets, density/variation, terrain blending, wind response, LOD and performance pass. |
+| Flood and tornado | Prototype systems | Test physics and player interactions; add authored traversal/avoidance, buoyancy/drag, debris collisions, environmental destruction and recovery transitions. |
+| Character voices and dialogue | Incomplete | Source-faithful dialogue/acting, voice selection/recording, subtitles, spatial mix and timing. Do not invent missing canon dialogue. |
+| Music and sound effects | Unauditioned asset library + partial ambience | Listen to and classify all candidate files; verify licence, edit/loop points, loudness, mix, spatial placement and event cues. |
+| Story-to-scene integration | Incomplete | Recover the original full story source and map its confirmed beats to scenes, triggers, objectives and checkpoints; mark unknown details UNRECOVERED. |
+| Flower / petal count and order | Unconfirmed placeholder | Confirm exact count and story milestone order from the original source before authoring final progression. |
+| Scent system | Reusable system, no authored route | Place only story-confirmed scent markers, clues and ordered trail; connect discovery to objectives and persistence. |
+
+Additional open requirements remain: large connected world scale; mother fatigue/injury continuity; dog and human AI depth; park/truck/gang route; cave traversal and bridge gameplay; save/checkpoint coverage; accessibility/controller support; final discovery/ending; asset licensing; runtime, performance and end-to-end QA.
+
+## Latest implementation increment — puppy water-exit forwarding
+
+- The flood Area3D calls water callbacks on the puppy's CharacterBody3D. That body already forwarded water entry to the child puppy controller, but it did not forward the newer source-specific `clear_water_state(water_surface)` exit callback.
+- As a result, after the puppy handoff, leaving the active water volume could leave the child controller stuck in swimming state even though the body had left the Area3D.
+- Added source-aware exit forwarding from `dog_pack_member.gd` to `PuppyPlayerController.clear_water_state()`.
+- Added a matching source reference for the fallback body-level swimming group state, so stale exits cannot clear a different active volume.
+- This closes a concrete callback-wiring gap; it does not make swimming production-ready or add buoyancy, water drag, splashes or final animation.
+- Verification boundary: source-reviewed only. Godot parsing and actual Area3D enter/exit behaviour still require runtime tests.
