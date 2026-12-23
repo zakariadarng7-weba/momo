@@ -341,3 +341,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The existing danger score is lowered during the reveal so the visual beat can take focus. No unverified sound effect or dialogue has been invented.
 - **Still required for production quality:** author/assign the final mother and gang character scenes, rigged action/reaction animations, a confirmed final location and its Area3D trigger, final camera/lighting polish, and a properly licensed/auditioned sound cue. The trigger helper remains unplaced because the final location is not yet confirmed by the source story.
 - **Verification:** source checks only. Godot is not installed in this environment, so parser/import, runtime tweening, camera ownership, animation, materials, audio playback and end-to-end story timing remain untested.
+
+
+## Final reveal camera continuity correction (2026-12-23)
+
+- Corrected `scripts/final_reveal_sequence.gd` so the reveal hides only the mother/gang silhouette actors after the obscured fatal action. The cinematic stage root remains active, preserving the reveal camera for the puppy close-up and gradual eye transformation; previously hiding the whole root also hid its child camera.
+- The secondary gang silhouette is now tracked and hidden explicitly with the primary actors.
+- Source inspection confirms the current procedural puppy blockout creates `EyeLeft` and `EyeRight` meshes, so the existing recursive eye lookup can animate those eyes. A production rig must preserve the eye-node naming contract or provide a rig-specific mapping.
+- This is a source-level correction only. Godot is not installed in the work environment, so camera activation, GDScript parsing, rendering, audio timing and the full ending still require Godot runtime validation.
