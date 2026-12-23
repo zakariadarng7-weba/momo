@@ -17,8 +17,7 @@ func _ready() -> void:
 	_try_spawn_blend("res://world/Untitled.blend", Vector3.ZERO, Vector3.ZERO, Vector3.ONE, "WorldModel")
 	_spawn_forest()
 	_spawn_river()
-	_spawn_cave()
-	_spawn_distant_storm()
+	# The cave and tornado are streamed at their approved later locations, not beside the opening river.
 	_spawn_player()
 	_spawn_companion()
 	_spawn_flower()
@@ -61,19 +60,19 @@ func _setup_ground() -> void:
 	ground.name = "ForestGround"
 	var mesh_instance := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(520, 860)
+	plane.size = Vector2(760, 1500)
 	mesh_instance.mesh = plane
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.105, 0.145, 0.105)
 	material.roughness = 1.0
 	mesh_instance.material_override = material
-	mesh_instance.position.z = -350.0
+	mesh_instance.position.z = -690.0
 	ground.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(520, 0.5, 860)
+	shape.size = Vector3(760, 0.5, 1500)
 	collision.shape = shape
-	collision.position = Vector3(0, -0.25, -350.0)
+	collision.position = Vector3(0, -0.25, -690.0)
 	ground.add_child(collision)
 	add_child(ground)
 
@@ -164,7 +163,7 @@ func _spawn_river() -> void:
 	var water := PlaneMesh.new()
 	water.size = Vector2(110, 10)
 	river.mesh = water
-	river.position = Vector3(0, 0.08, -33)
+	river.position = Vector3(0, 0.08, -292)
 	river.set_script(load("res://scripts/flood_controller.gd"))
 	add_child(river)
 	if GameManager.last_checkpoint in ["flooded_crossing", "cave_entrance", "storm_front"]:
@@ -271,6 +270,12 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	var puppy := CharacterBody3D.new()
 	puppy.name = "Puppy_%02d" % puppy_number
 	puppy.position = mother.position + formation_offset
+	var flood_separation_recorded := bool(GameManager.story_flags.get("flood_puppies_left_behind", false))
+	var saved_puppy_positions: Variant = GameManager.story_flags.get("flood_puppy_positions", [])
+	if flood_separation_recorded and saved_puppy_positions is Array and puppy_number - 1 < saved_puppy_positions.size():
+		var saved_position: Variant = saved_puppy_positions[puppy_number - 1]
+		if saved_position is Vector3:
+			puppy.position = saved_position
 	puppy.add_to_group("companion")
 	puppy.add_to_group("dog_pack")
 	puppy.add_to_group("wind_reactive")
@@ -281,6 +286,8 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 	puppy.set("formation_offset", formation_offset)
 	puppy.set("move_speed", 2.65 + float(puppy_number % 2) * 0.2)
 	add_child(puppy)
+	if flood_separation_recorded:
+		puppy.stay_behind_after_flood_separation()
 	_puppies.append(puppy)
 
 func _begin_puppy_journey() -> void:
