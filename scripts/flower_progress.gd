@@ -1,13 +1,17 @@
 extends Node3D
-## Visual receiver for persisted, story-driven petal milestones.
-## The default count is a configurable art placeholder until the original petal count is confirmed.
+## Twelve-petal story flower. Progress is event-driven and starts only after
+## the puppy handoff; every lost petal gets a deliberate cinematic beat.
 
-@export_range(1, 12, 1) var petal_count := 6
-@export var petal_drop_duration := 1.15
-@export var petal_drop_distance := 0.85
+@export_range(12, 12, 1) var petal_count := 12
+@export var petal_drop_duration := 1.65
+@export var petal_drop_distance := 1.05
+@export var shake_strength := 0.055
 
 var _petal_pivots: Array[Node3D] = []
 var _applied_progress := 0
+var _camera_tween: Tween
+var _active_camera: Camera3D
+var _camera_rest_position := Vector3.ZERO
 
 func _ready() -> void:
 	_build_petals()
@@ -40,6 +44,7 @@ func _build_petals() -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.78, 0.055, 0.12)
 		material.roughness = 0.62
+		material.metallic = 0.0
 		petal.material_override = material
 		pivot.add_child(petal)
 		_petal_pivots.append(pivot)
@@ -48,7 +53,7 @@ func _on_flower_progress_changed(progress: int) -> void:
 	_apply_saved_progress(progress)
 
 func _apply_saved_progress(progress: int) -> void:
-	var target := mini(maxi(progress, 0), _petal_pivots.size())
+	var target := mini(maxi(progress, 0), petal_count)
 	while _applied_progress < target:
 		_drop_petal(_applied_progress)
 		_applied_progress += 1
@@ -59,11 +64,55 @@ func _drop_petal(index: int) -> void:
 	var pivot := _petal_pivots[index]
 	if not is_instance_valid(pivot):
 		return
+
+	# Each milestone escalates the danger score/music and briefly shakes the camera.
+	if is_instance_valid(AudioDirector) and AudioDirector.has_method("on_petal_fall"):
+		AudioDirector.on_petal_fall(index + 1, petal_count)
+	_spawn_fall_flash(pivot.global_position)
+	_shake_camera(index)
+
 	var tween := create_tween()
+	tween.tween_interval(float(index) * 0.10)
 	tween.set_parallel(true)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN)
 	tween.tween_property(pivot, "position:y", pivot.position.y - petal_drop_distance, petal_drop_duration)
-	tween.tween_property(pivot, "rotation:x", randf_range(-0.7, 0.7), petal_drop_duration)
-	tween.tween_property(pivot, "rotation:z", randf_range(-0.9, 0.9), petal_drop_duration)
+	tween.tween_property(pivot, "position:x", pivot.position.x + randf_range(-0.24, 0.24), petal_drop_duration)
+	tween.tween_property(pivot, "rotation:x", randf_range(-1.1, 1.1), petal_drop_duration)
+	tween.tween_property(pivot, "rotation:z", randf_range(-1.35, 1.35), petal_drop_duration)
 	tween.tween_property(pivot, "scale", Vector3.ZERO, petal_drop_duration)
 	tween.set_parallel(false)
 	tween.tween_callback(pivot.hide)
+
+func _spawn_fall_flash(world_position: Vector3) -> void:
+	var flash := OmniLight3D.new()
+	flash.name = "PetalFallFlash"
+	flash.light_color = Color(1.0, 0.18, 0.12)
+	flash.light_energy = 1.25
+	flash.omni_range = 3.5
+	flash.position = to_local(world_position)
+	add_child(flash)
+	var tween := create_tween()
+	tween.tween_property(flash, "light_energy", 0.0, 0.42)
+	tween.tween_callback(flash.queue_free)
+
+func _shake_camera(index: int) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not is_instance_valid(camera):
+		return
+	if _active_camera != camera:
+		_active_camera = camera
+		_camera_rest_position = camera.position
+	if is_instance_valid(_camera_tween):
+		_camera_tween.kill()
+		camera.position = _camera_rest_position
+	var escalation := 1.0 + float(index) / float(maxi(petal_count - 1, 1)) * 0.8
+	var offset := Vector3(
+		randf_range(-shake_strength, shake_strength),
+		randf_range(-shake_strength, shake_strength),
+		randf_range(-shake_strength, shake_strength)
+	) * escalation
+	_camera_tween = create_tween()
+	_camera_tween.tween_property(camera, "position", _camera_rest_position + offset, 0.07)
+	_camera_tween.tween_property(camera, "position", _camera_rest_position - offset * 0.45, 0.09)
+	_camera_tween.tween_property(camera, "position", _camera_rest_position, 0.16)
