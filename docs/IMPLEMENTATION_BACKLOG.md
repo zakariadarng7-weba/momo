@@ -639,3 +639,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The test checks six assertions: initial concealment, remaining hidden after leaving one overlapping volume, only one cover source remaining, standing up cancels concealment, sneaking restores it, and removing the final volume clears it.
 - Added the test to `.github/workflows/godot-validation.yml` after import and startup smoke checks.
 - This is the first automated runtime regression check for the cover ownership fix. Its result is pending until the latest GitHub Actions run completes; do not mark the test passed based on source review alone.
+
+
+## Hostile vision facing alignment — 2026-12-23
+
+- Corrected the hostile encounter actor's facing ownership: its CharacterBody3D root now turns with its patrol/chase movement and during last-known-position searching, rather than rotating only the visual child mesh.
+- The `StealthObserver` reads the actor root's forward axis (`-global_basis.z`), so the vision cone now follows the direction the hostile actor is actually facing instead of remaining fixed to its original world orientation.
+- Corrected the yaw target for Godot's -Z forward convention. This aligns visual facing and perception for the procedural actor while preserving its existing movement and state transitions.
+- **Verification:** source-level change only. Godot 4.3 import/startup and in-engine vision-cone tests remain required; do not mark runtime verified until CI and scene playtests complete.
