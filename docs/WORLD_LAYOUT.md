@@ -8,7 +8,9 @@ The following names describe existing level-design blockout regions only. Their 
 - **Forest Prologue**
 - **Pinewood Expanse**
 - **Floodplain Valley**
-- **Hillside Village**
+- **Post-flood Recovery**
+- **Cave Exit Wilderness**
+- **Hillside Village** (opening-world blockout inside the Prologue, not a separately streamed region scene)
 - **Old Quarry**
 - **Overgrown Farmland**
 - **Riverside Ruins**
@@ -24,7 +26,7 @@ The canonical story requires the family rural area/farm, river, park and visitor
 - `scripts/world_expansion_builder.gd` creates the additional region foundations, visible props and connecting trail segments. Region roots are now generated when the player approaches and freed after the player moves beyond a larger unload radius (220 m load / 285 m unload), so distant procedural region props are not all resident at once.
 - `scripts/forest_prologue.gd` expands the shared ground footprint to cover the new route.
 - `scenes/world/forest_prologue.tscn` attaches the expansion builder to the prologue.
-- `scripts/world_detail_builder.gd` adds walkable village house shells with door/window openings, simple interior furniture and hinged E-interaction doors. The cave blockout includes a gap-spanning bridge made from rigid-body pieces that release into physics after the player reaches the far side.
+- `scripts/world_detail_builder.gd` builds the opening village's walkable house blockouts with door/window openings, simple interior furniture and hinged E-interaction doors. It no longer generates a second cave beside the opening village; the dedicated `CavePassage` region owns the cave shell, bridge and rockfall blockout.
 - The mother dog is the playable character; four puppies follow her. The current dog visuals and gait are procedural placeholders pending verification and conversion of the original Blender dog asset.
 - Region entry volumes write `visited_<region_id>` flags to the existing save and show a short location message once; the saved flag prevents the introduction from repeating after reload.
 
@@ -54,4 +56,4 @@ The main route now uses a long, connected traversal rather than placing the next
 
 The flood-to-cave centre spacing is approximately 428 m; cave-to-tornado centre spacing is approximately 520 m, before accounting for the winding route. The actual playable path is longer than the straight-line distance. The trail deliberately bends, and optional quarry, farmland and ruins branches provide exploration without assigning those areas new story events.
 
-The opening world's shared ground has been extended to cover this route. The old cave placeholder and nearby distant-tornado spawn are no longer called from the opening prologue; the real cave and storm are streamed at their later route positions. The flood river is positioned in the Floodplain Valley instead of directly beside the opening family area.
+The opening world's shared ground has been extended to cover this route. The duplicate cave placeholder is no longer built beside the opening village; `CavePassage` owns the later cave interior and its wooden bridge. The storm is streamed at its later route position. The flood river is positioned in the Floodplain Valley instead of directly beside the opening family area.
