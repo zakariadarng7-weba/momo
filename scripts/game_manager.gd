@@ -134,7 +134,7 @@ func load_game() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return
- 	var loaded_flags: Variant = config.get_value("story", "flags", story_flags)
+	var loaded_flags: Variant = config.get_value("story", "flags", story_flags)
 	if loaded_flags is Dictionary:
 		story_flags.merge(loaded_flags, true)
 	var loaded_phase: Variant = config.get_value("story", "phase", StoryPhase.FAMILY_OPENING)
