@@ -361,6 +361,7 @@ func _build_dog_visual(actor: Node3D, coat_color: Color, size_scale: float) -> v
 
 	for side in [-1.0, 1.0]:
 		var ear := MeshInstance3D.new()
+		ear.name = "EarLeft" if side < 0.0 else "EarRight"
 		var ear_mesh := CylinderMesh.new()
 		ear_mesh.top_radius = 0.012
 		ear_mesh.bottom_radius = 0.09
