@@ -79,6 +79,8 @@ func _process(delta: float) -> void:
 		if is_instance_valid(puppy_controller) and puppy_controller.has_method("get_stamina_ratio"):
 			stamina_ratio = clampf(float(puppy_controller.get_stamina_ratio()), 0.0, 1.0)
 	_fatigue_blend = move_toward(_fatigue_blend, 1.0 - stamina_ratio, delta * 0.28)
+	if is_instance_valid(_head):
+		_head.position.y = move_toward(_head.position.y, _base_head_position.y - _fatigue_blend * 0.055, delta * 0.45)
 	var frequency := lerpf(walk_frequency, run_frequency, intensity)
 	if swimming:
 		frequency = 7.0
