@@ -24,7 +24,8 @@
 |---|---|---|
 | More than one visible action key | Prototype integrated | `scripts/player_controller.gd` displays movement, camera, sprint, jump/swim, interaction and pause keycaps. |
 | Context-sensitive interaction prompt | Prototype integrated | A centered `E` keycap and action label appear when the camera targets an interactable. Chicken shows `STEAL CHICKEN`; no longer relies on a proximity message saying only “press E”. |
-| Controls help visibility | Prototype integrated | F1 toggles the on-screen controls card. |
+| Controls help visibility | Prototype integrated | F1 toggles the on-screen controls card; F2 releases/captures the mouse so the on-screen action buttons can be clicked. |
+| Bark / drink / play / sniff / sit | Prototype integrated | B/R/P/Q/C keyboard bindings plus five styled clickable HUD buttons. Bark startles nearby farm chickens; drink is gated to the river; play triggers nearby puppy hop reactions; sniff queries scent-marker groups if authored; sit plays a short rest pose. |
 | Polished HUD and pause buttons | Prototype integrated | Dark translucent rounded panels, muted gold borders, clear keycaps, redesigned stamina bar and hover/pressed pause-button states. |
 | Runtime/UI scaling and accessibility | Not verified | Needs Godot runtime checks at multiple resolutions, UI scale options, remapping, controller support and accessibility review. |
 
@@ -46,7 +47,7 @@
 
 | System | Status | Required completion |
 |---|---|---|
-| Family opening | Partial | Add authored mother/father/four puppy characters, independent puppy behaviours, intro cinematic, play/drink/rest/sniff interactions and family reactions. |
+| Family opening | Partial | Basic mother actions now exist as prototypes (bark, drink, play, sniff, sit); add authored mother/father/four puppy characters, independent puppy personalities, intro cinematic, contextual family reactions and verified scent/family gameplay. |
 | Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
 | Search for father | Missing in current GitHub branch | Scent tracking, branch choices, clues, readable discovery pacing. |
 | Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
@@ -65,7 +66,7 @@
 | Final discovery and ending | Missing | Non-graphic, source-faithful cinematic; red-eye transformation; no successful rescue; sequel ambiguity. Do not invent exact physical clues or final staging. |
 | World scale and art direction | Partial | Six region blockouts exist; replace procedural placeholders with connected, authored environments, terrain chunking/LOD, props, vegetation, weather and lighting. |
 | Save/checkpoint/story progression | Partial | Expand versioned save schema to cover chapter, character, flower/petal state, fatigue/injury and objective flags. |
-| Accessibility and controls | Partial — HUD prototype integrated | Added a styled on-screen control card (WASD, mouse, Shift, Space, Ctrl, E, Esc), F1 show/hide, a contextual target prompt, a redesigned stamina panel and styled pause buttons. Still needs remappable bindings, scalable UI/accessibility options, subtitles/visual cues, controller support and Godot runtime verification. |
+| Accessibility and controls | Partial — HUD prototype integrated | Added a styled on-screen control card (WASD, mouse, Shift, Space, Ctrl, E, Esc, B/R/P/Q/C), F1 show/hide, F2 mouse/UI click mode, a contextual target prompt, five dog-action buttons, a redesigned stamina panel and styled pause buttons. Still needs remappable bindings, scalable UI/accessibility options, subtitles/visual cues, controller support and Godot runtime verification. |
 
 ## Asset and quality gates
 
