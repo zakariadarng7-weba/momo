@@ -9,6 +9,7 @@ extends Node3D
 @export var collapse_impulse := 1.8
 
 var _collapsed := false
+var _environmental_obstacles: Node
 
 func _ready() -> void:
 	var trigger := Area3D.new()
@@ -23,6 +24,10 @@ func _ready() -> void:
 	trigger.add_child(collision)
 	trigger.body_entered.connect(_on_body_entered)
 	add_child(trigger)
+	_environmental_obstacles = Node.new()
+	_environmental_obstacles.name = "EnvironmentalObstacles"
+	_environmental_obstacles.set_script(load("res://scripts/environmental_obstacles.gd"))
+	add_child(_environmental_obstacles)
 
 func _on_body_entered(body: Node3D) -> void:
 	if _collapsed or not is_instance_valid(body) or not body.is_in_group("player"):
@@ -56,17 +61,7 @@ func _on_body_entered(body: Node3D) -> void:
 		push_warning("THE LAST PETAL: cave bridge collapse trigger found no direct-child bridge pieces.")
 		return
 
-	for piece in pieces:
-		if not is_inside_tree():
-			return
-		if not is_instance_valid(piece) or not (piece is RigidBody3D):
-			continue
-		var rigid_piece := piece as RigidBody3D
-		rigid_piece.freeze = false
-		rigid_piece.sleeping = false
-		var rng := RandomNumberGenerator.new()
-		rng.randomize()
-		var impulse := Vector3(rng.randf_range(-0.35, 0.35), -1.2, rng.randf_range(-0.35, 0.35)).normalized()
-		rigid_piece.apply_central_impulse(impulse * collapse_impulse * rigid_piece.mass * 0.08)
-		rigid_piece.apply_torque_impulse(Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * 0.9)
-		await get_tree().create_timer(piece_release_interval).timeout
+	if not is_instance_valid(_environmental_obstacles):
+		push_warning("THE LAST PETAL: EnvironmentalObstacles module is unavailable.")
+		return
+	await _environmental_obstacles.release_rigid_body_sequence(pieces, collapse_impulse, piece_release_interval)
