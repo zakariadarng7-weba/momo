@@ -366,3 +366,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The final reveal now also attempts to instantiate `dogs/Untitled.blend` for the mother's dark, non-graphic silhouette, applying a shared shadow material recursively. The geometric mother silhouette remains an import-failure fallback.
 - Source inspection confirms all mother/puppy spawn paths and the final mother reveal now reference the authored asset. The repository currently exposes one dog Blender asset; this does not prove it contains separate mother/four puppy variants or a complete rig. Confirm model identity, scale, orientation, skeleton, materials and animation clips in Godot before treating it as final.
 - Runtime import and animation verification remains outstanding because Godot/Blender are not installed in the work environment.
+
+## Latest implementation increment — puppy-only, authored flower milestone trigger
+
+- Added `scripts/flower_milestone_trigger.gd` and `scenes/interactables/flower_milestone_trigger.tscn` as a reusable world-space story trigger.
+- The trigger only accepts the active player when it also carries the `playable_puppy` role, the saved story phase is exactly `PUPPY_JOURNEY`, and the one-time flower countdown has started.
+- Each trigger requires a non-empty, author-assigned stable `milestone_id`; an unconfigured trigger warns and does nothing. The existing GameManager persistence rejects duplicate IDs and caps progress at twelve.
+- Updated `scripts/forest_prologue.gd` so the mother and selected witness puppy receive explicit role groups during the real handoff. The mother role is removed when control transfers; only the selected puppy receives `playable_puppy`.
+- No story event IDs or milestone placements were invented. The twelve confirmed puppy-chapter events are still absent from the recovered source, so this reusable trigger is intentionally not placed in the world until the user supplies/recovers that exact mapping.
+- Verification: reviewed source-level role transition, phase/countdown gates and the existing persistent duplicate-ID guard. Godot is not installed in this environment, so GDScript parsing, scene import, Area3D overlap and in-game petal behaviour are **not runtime verified**.
