@@ -128,11 +128,24 @@ func _spawn_forest() -> void:
 		var scale_factor := rng.randf_range(0.75, 1.45)
 		var tree := _instantiate_asset("res://tree/Untitled.blend")
 		if tree:
-			tree.name = "Tree_%02d" % i
-			tree.position = pos
-			tree.rotation.y = rng.randf_range(0.0, TAU)
-			tree.scale = Vector3.ONE * scale_factor
-			add_child(tree)
+			# Keep the supplied Blender model as the visible asset, but give the
+			# trunk a stable physics body so the player cannot walk through it.
+			var tree_root := StaticBody3D.new()
+			tree_root.name = "Tree_%02d" % i
+			tree_root.position = pos
+			tree_root.rotation.y = rng.randf_range(0.0, TAU)
+			tree_root.scale = Vector3.ONE * scale_factor
+			var trunk_collision := CollisionShape3D.new()
+			var trunk_shape := CapsuleShape3D.new()
+			trunk_shape.radius = 0.38
+			trunk_shape.height = 4.8
+			trunk_collision.shape = trunk_shape
+			trunk_collision.position.y = 2.4
+			tree_root.add_child(trunk_collision)
+			tree.name = "TreeVisual_OriginalModule"
+			tree.position = Vector3.ZERO
+			tree_root.add_child(tree)
+			add_child(tree_root)
 			_attach_wind_receiver(tree)
 		else:
 			_spawn_fallback_tree(pos, scale_factor, i)
