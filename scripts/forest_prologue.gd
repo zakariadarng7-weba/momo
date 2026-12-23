@@ -9,7 +9,9 @@ var _puppies: Array[CharacterBody3D] = []
 
 const FAMILY_HOME_POSITION := Vector3(0.0, 1.1, 7.0)
 const FAMILY_RETURN_VISIBILITY_DISTANCE := 28.0
+const FAMILY_DEPARTURE_DISTANCE := 45.0
 var _family_puppies_revealed := false
+var _mother_has_left_family_home := false
 var _flower_node: Node3D
 var _flower_asset: Node3D
 
@@ -40,7 +42,12 @@ func _process(_delta: float) -> void:
 	if _family_puppies_revealed or GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
 		return
 	var mother := get_tree().get_first_node_in_group("player") as Node3D
-	if is_instance_valid(mother) and mother.global_position.distance_to(FAMILY_HOME_POSITION) <= FAMILY_RETURN_VISIBILITY_DISTANCE:
+	if not is_instance_valid(mother):
+		return
+	var distance_from_home := mother.global_position.distance_to(FAMILY_HOME_POSITION)
+	if not _mother_has_left_family_home and distance_from_home >= FAMILY_DEPARTURE_DISTANCE:
+		_mother_has_left_family_home = true
+	if _mother_has_left_family_home and distance_from_home <= FAMILY_RETURN_VISIBILITY_DISTANCE:
 		_reveal_family_puppies()
 
 func _on_story_phase_changed(_previous_phase: int, current_phase: int) -> void:
@@ -281,7 +288,10 @@ func _apply_family_story_state() -> void:
 	var mother := get_tree().get_first_node_in_group("player") as Node3D
 	var reveal_now := GameManager.story_phase >= GameManager.StoryPhase.PUPPY_JOURNEY
 	if is_instance_valid(mother):
-		reveal_now = reveal_now or mother.global_position.distance_to(FAMILY_HOME_POSITION) <= FAMILY_RETURN_VISIBILITY_DISTANCE
+		var distance_from_home := mother.global_position.distance_to(FAMILY_HOME_POSITION)
+		if distance_from_home >= FAMILY_DEPARTURE_DISTANCE:
+			_mother_has_left_family_home = true
+		reveal_now = reveal_now or (_mother_has_left_family_home and distance_from_home <= FAMILY_RETURN_VISIBILITY_DISTANCE)
 	for i in range(_puppies.size()):
 		var puppy := _puppies[i]
 		if not is_instance_valid(puppy):
@@ -354,6 +364,8 @@ func _begin_puppy_journey() -> void:
 			mother.set_control_enabled(false)
 	puppy.add_to_group("player")
 	puppy.add_to_group("dog_pack_leader")
+	if puppy.has_method("release_family_home_lock"):
+		puppy.release_family_home_lock()
 	puppy.set_process(false)
 	puppy.set_physics_process(false)
 	var camera_pivot := Node3D.new()
