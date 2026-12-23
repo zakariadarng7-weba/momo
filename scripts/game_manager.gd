@@ -4,6 +4,7 @@ signal story_message_changed(message: String)
 signal flower_collected
 signal story_phase_changed(previous_phase: int, current_phase: int)
 signal puppy_journey_started
+signal flower_countdown_started
 
 enum StoryPhase {
 	FAMILY_OPENING,
