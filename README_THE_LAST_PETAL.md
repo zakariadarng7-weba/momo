@@ -14,14 +14,20 @@ This branch adds the first playable Godot foundation while preserving all origin
 - Shift: run (uses stamina)
 - Space: jump (in water, swim upward; Ctrl swims downward)
 - E: contextual interaction (look at an interactable; the matching action prompt appears on screen)
+- B: bark (nearby farm chickens scatter)
+- R: drink (only near the riverbank)
+- P: play (nearby puppies respond with playful hops)
+- Q: sniff (queries authored scent markers when present)
+- C: sit / rest
 - F1: show / hide the on-screen controls card
+- F2: toggle mouse capture / clickable HUD-button mode
 - Esc: pause
 
-The gameplay HUD now shows styled keycaps for movement, camera, running, jumping/swimming, interaction and pause. The contextual prompt displays the action name (for example, **STEAL CHICKEN**) instead of relying on a generic “press E” message. The stamina panel and pause-menu buttons have also received a first visual styling pass. This remains a prototype pending Godot runtime and multi-resolution checks.
+The gameplay HUD now includes a styled action bar with clickable **BARK**, **DRINK**, **PLAY**, **SNIFF** and **SIT** buttons. Press **F2** to release the mouse and click the buttons; press F2 again to return to camera look. Keyboard shortcuts remain available at all times. Bark startles nearby farm chickens, drink is restricted to the river area, play makes nearby puppies respond, sniff searches scent-marker groups (none are authored yet), and sit triggers a short rest pose. These are functional prototypes, not final animation/audio or a completed scent system; Godot runtime and multi-resolution checks remain outstanding.
 
 ## Current playable slice
 - Forest exploration with procedural fallback trees and atmosphere.
-- The playable character is the mother dog; the four puppies follow her in a loose formation with basic separation behavior.
+- The playable character is the mother dog; the four puppies follow her in a loose formation with basic separation behaviour. The new play action can trigger a short hop response from nearby puppies.
 - A generic interactable flower prototype and persistent flags; this is **not** the final red-rose petal countdown. The rose must remain complete throughout the mother's chapter, and the petal sequence must begin only after the puppy character switch. That final rose system is not yet implemented.
 - Forest birds and river ambience, switching to rain and tornado audio when the storm story trigger is reached.
 - Checkpoint-aware Continue and player spawning, with Escape remaining available while paused.
