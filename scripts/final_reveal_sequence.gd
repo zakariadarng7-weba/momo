@@ -260,6 +260,20 @@ func _fade_danger_score_for_reveal() -> void:
 		tween.tween_property(AudioDirector.danger_player, "volume_db", -25.0, 1.4)
 
 func _build_mother_shadow(at: Vector3) -> Node3D:
+	# Use the same authored dog asset as the playable mother when it imports.
+	# The dark override keeps the decisive action readable without graphic detail.
+	if ResourceLoader.exists("res://dogs/Untitled.blend"):
+		var dog_scene := load("res://dogs/Untitled.blend") as PackedScene
+		if dog_scene != null:
+			var authored_dog := dog_scene.instantiate() as Node3D
+			if is_instance_valid(authored_dog):
+				authored_dog.name = "MotherFateShadow"
+				_cinematic_root.add_child(authored_dog)
+				authored_dog.global_position = at
+				_apply_shadow_material_recursive(authored_dog, _shadow_material())
+				return authored_dog
+
+	# Procedural silhouette remains only as an import-failure fallback.
 	var root := Node3D.new()
 	root.name = "MotherFateShadow"
 	_cinematic_root.add_child(root)
@@ -305,6 +319,12 @@ func _build_mother_shadow(at: Vector3) -> Node3D:
 	_add_shadow_limb(root, "BackLegL", Vector3(-0.17, 0.22, 0.34), shadow)
 	_add_shadow_limb(root, "BackLegR", Vector3(0.17, 0.22, 0.34), shadow)
 	return root
+
+func _apply_shadow_material_recursive(node: Node, material: StandardMaterial3D) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).material_override = material
+	for child in node.get_children():
+		_apply_shadow_material_recursive(child, material)
 
 func _build_gang_shadow(at: Vector3) -> Node3D:
 	var root := Node3D.new()
