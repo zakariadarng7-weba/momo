@@ -21,6 +21,8 @@ const SAVE_VERSION := 5
 const FLOWER_PETAL_COUNT := 12
 var story_phase: int = StoryPhase.FAMILY_OPENING
 var flower_progress: int = 0
+## Persists which of the four puppies witnessed the capture and becomes playable.
+var witness_puppy_number: int = 1
 ## Persistent IDs prevent a story milestone from removing the same petal twice.
 var flower_milestones: Array[String] = []
 var story_flags: Dictionary = {
@@ -66,6 +68,7 @@ func _add_key_action(action: String, keys: Array) -> void:
 func start_new_game() -> void:
 	story_phase = StoryPhase.FAMILY_OPENING
 	flower_progress = 0
+	witness_puppy_number = 1
 	flower_milestones.clear()
 	story_flags = {
 		"prologue_started": true,
@@ -177,6 +180,7 @@ func save_game() -> void:
 	config.set_value("story", "flags", story_flags)
 	config.set_value("story", "phase", story_phase)
 	config.set_value("story", "flower_progress", flower_progress)
+	config.set_value("story", "witness_puppy_number", witness_puppy_number)
 	config.set_value("story", "flower_milestones", flower_milestones)
 	config.set_value("story", "checkpoint", last_checkpoint)
 	var error := config.save(SAVE_PATH)
@@ -212,6 +216,9 @@ func load_game() -> void:
 		flower_milestones.resize(flower_progress)
 	if flower_progress >= FLOWER_PETAL_COUNT:
 		story_flags["flower_progress_completed"] = true
+	var loaded_witness: Variant = config.get_value("story", "witness_puppy_number", 1)
+	if loaded_witness is int:
+		witness_puppy_number = clampi(loaded_witness, 1, 4)
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
 	if loaded_checkpoint is String:
 		last_checkpoint = loaded_checkpoint
