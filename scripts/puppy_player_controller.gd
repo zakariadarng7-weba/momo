@@ -23,6 +23,7 @@ var _water_surface: Node3D
 var _action_timer := 0.0
 var control_active := false
 var _interaction_controller: Node
+var _camera_controller: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -33,11 +34,27 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	_visual_root = actor.get_node_or_null("DogVisual") as Node3D
+	_setup_camera_controller()
 	_setup_interaction_controller()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func _setup_camera_controller() -> void:
+	_camera_controller = Node.new()
+	_camera_controller.name = "CameraController"
+	_camera_controller.set_script(load("res://scripts/camera_controller.gd"))
+	_camera_controller.set("actor", actor)
+	_camera_controller.set("camera_pivot", camera_pivot)
+	_camera_controller.set("mouse_sensitivity", mouse_sensitivity)
+	_camera_controller.set("minimum_pitch", -0.95)
+	_camera_controller.set("maximum_pitch", 0.55)
+	_camera_controller.set("look_pitch", look_pitch)
+	_camera_controller.set("active", false)
+	camera_pivot.add_child(_camera_controller)
+
 func _setup_interaction_controller() -> void:
-	var view_camera := camera_pivot.get_node_or_null("PuppyCamera") as Camera3D if is_instance_valid(camera_pivot) else null
+	var view_camera: Camera3D
+	if is_instance_valid(camera_pivot):
+		view_camera = camera_pivot.get_node_or_null("PuppyCamera") as Camera3D
 	if not is_instance_valid(view_camera):
 		push_warning("Puppy interaction controller has no active view camera.")
 		return
@@ -50,6 +67,8 @@ func _setup_interaction_controller() -> void:
 
 func set_control_active(active: bool) -> void:
 	control_active = active
+	if is_instance_valid(_camera_controller):
+		_camera_controller.set_active(active)
 
 func _process(delta: float) -> void:
 	if not control_active:
@@ -69,11 +88,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pause_game()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion and not get_tree().paused and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		actor.rotate_y(-event.relative.x * mouse_sensitivity)
-		if is_instance_valid(camera_pivot):
-			look_pitch = clampf(look_pitch - event.relative.y * mouse_sensitivity, -0.95, 0.55)
-			camera_pivot.rotation.x = look_pitch
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
