@@ -70,6 +70,7 @@ func _ready() -> void:
 	_setup_physical_debris()
 	_set_storm_particles_active(active)
 	if active:
+		_activate_physical_debris()
 		_start_wind_audio()
 
 func _setup_storm_particles() -> void:
