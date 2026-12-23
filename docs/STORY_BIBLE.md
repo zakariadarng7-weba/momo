@@ -367,10 +367,10 @@ The dangerous journey includes hostile encounters, difficult terrain, flood, cav
 - **Characters:** Puppy and mother; any other character presence **UNRECOVERED**.
 - **Location:** Final location; exact place and route **UNRECOVERED**.
 - **Before:** Final petal has fallen; puppy arrives too late.
-- **During:** Mother's tragic fate is revealed through cinematic storytelling. Use camera framing, shadows, puppy body language, music, sound and final rose animation. Puppy eyes gradually change to a distinctive red appearance; this is symbolic.
+- **During:** The puppy arrives too late and witnesses the gang beheading his mother. This is the explicit cause of his eyes gradually changing to red: the traumatic shock and grief of seeing her killed trigger the transformation. Reveal the killing non-graphically through a distant silhouette or off-screen action, a restrained sound cue, camera framing and the puppy's reaction; do not depict gore. The final petal falls as the reveal lands. The puppy cannot save her.
 - **After:** End with emotional impact and possibility of a future journey; do not explain every mystery.
 - **Player control:** Exact control during final cinematic **UNRECOVERED**.
-- **Reveals:** Mother's tragic fate; exact physical explanation/visual staging **UNRECOVERED**.
+- **Reveals:** The mother has been beheaded by the gang; the puppy witnesses it too late. This is the cause of the red-eye transformation. The exact camera blocking and sound/dialogue remain to be authored, but must preserve this cause and remain non-graphic.
 - **Must remain hidden:** Do not explain every mystery. Do not change intended outcome into a successful rescue.
 - **Animation/assets:** Puppy reaction and gradual eye change; mother portrayal according to original source; final rose/petal animation.
 - **Audio:** Final music/sound design; no exact score/dialogue is available.
