@@ -8,12 +8,17 @@ extends Area3D
 
 var _has_triggered := false
 var _storm_controller: Node3D
+var _cinematic_director: Node
 
 func _ready() -> void:
 	monitoring = true
 	monitorable = false
 	body_entered.connect(_on_body_entered)
 	_storm_controller = get_node_or_null(storm_controller_path) as Node3D
+	_cinematic_director = Node.new()
+	_cinematic_director.name = "CinematicDirector"
+	_cinematic_director.set_script(load("res://scripts/cinematic_director.gd"))
+	add_child(_cinematic_director)
 	if not is_instance_valid(_storm_controller):
 		push_error("Storm Ridge encounter: StormController node is missing.")
 		return
@@ -21,15 +26,15 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	for body in get_overlapping_bodies():
 		if body.is_in_group("player"):
-			_start_encounter()
+			_start_encounter(body)
 			break
 
 func _on_body_entered(body: Node3D) -> void:
 	if not is_instance_valid(body) or not body.is_in_group("player"):
 		return
-	_start_encounter()
+	_start_encounter(body)
 
-func _start_encounter() -> void:
+func _start_encounter(actor: Node3D) -> void:
 	if _has_triggered and trigger_once:
 		return
 	if not is_instance_valid(_storm_controller):
@@ -43,3 +48,5 @@ func _start_encounter() -> void:
 	if checkpoint == "storm_front":
 		GameManager.last_checkpoint = checkpoint
 		GameManager.save_game()
+	if is_instance_valid(_cinematic_director) and is_instance_valid(actor):
+		await _cinematic_director.play_environmental_beat(actor, _storm_controller.global_position, 1.6)
