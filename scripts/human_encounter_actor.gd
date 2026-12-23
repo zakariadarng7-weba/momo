@@ -7,11 +7,14 @@ enum Profile { FRIENDLY, NEUTRAL, HOSTILE }
 @export var profile: Profile = Profile.NEUTRAL
 @export var walk_speed := 1.45
 @export var chase_speed := 5.0
+@export var investigate_speed := 2.1
 @export var notice_radius := 7.0
 @export var stop_distance := 1.65
 @export var stone_range := 8.0
 @export var stone_cooldown := 2.4
 @export var patrol_radius := 3.5
+@export var search_duration := 5.0
+@export var search_radius := 2.2
 @export var clothing_color := Color(0.28, 0.34, 0.39)
 
 var target: Node3D
@@ -22,6 +25,10 @@ var _model: Node3D
 var _state := "patrol"
 var _capture_completed := false
 var _human_ai: Node
+var _last_known_target_position := Vector3.ZERO
+var _search_timer := 0.0
+var _search_waypoint := Vector3.ZERO
+var _search_turn_direction := 1.0
 
 func _ready() -> void:
 	add_to_group("human_encounter")
@@ -82,25 +89,43 @@ func _physics_process(delta: float) -> void:
 	_stone_timer = maxf(0.0, _stone_timer - delta)
 	var desired := Vector3.ZERO
 	var speed := walk_speed
-	if _state == "chase":
-		if not is_instance_valid(target):
-			_state = "patrol"
-		else:
-			var offset := target.global_position - global_position
+	match _state:
+		"chase":
+			if not is_instance_valid(target):
+				_begin_search(_last_known_target_position)
+			else:
+				_last_known_target_position = target.global_position
+				var offset := target.global_position - global_position
+				offset.y = 0.0
+				var distance := offset.length()
+				if distance > stop_distance:
+					desired = offset.normalized()
+					speed = chase_speed
+				if distance <= stone_range and _stone_timer <= 0.0:
+					_throw_warning_stone(target)
+		"search":
+			_search_timer -= delta
+			var search_offset := _search_waypoint - global_position
+			search_offset.y = 0.0
+			if search_offset.length() > 0.55:
+				desired = search_offset.normalized()
+				speed = investigate_speed
+			elif _search_timer > 0.0:
+				_model.rotation.y += _search_turn_direction * 0.85 * delta
+				if randf() < delta * 0.35:
+					_search_turn_direction *= -1.0
+					_choose_search_waypoint()
+			else:
+				_state = "patrol"
+				_choose_patrol_target()
+		"patrol":
+			var offset := patrol_target - global_position
 			offset.y = 0.0
-			var distance := offset.length()
-			if distance > stop_distance:
+			if offset.length() < 0.65:
+				_choose_patrol_target()
+			else:
 				desired = offset.normalized()
-				speed = chase_speed
-			if distance <= stone_range and _stone_timer <= 0.0:
-				_throw_warning_stone(target)
-	elif _state == "patrol":
-		var offset := patrol_target - global_position
-		offset.y = 0.0
-		if offset.length() < 0.65:
-			_choose_patrol_target()
-		else:
-			desired = offset.normalized()
+
 	velocity.x = move_toward(velocity.x, desired.x * speed, 8.0 * delta)
 	velocity.z = move_toward(velocity.z, desired.z * speed, 8.0 * delta)
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 19.0 * delta
@@ -129,19 +154,31 @@ func _setup_human_ai() -> void:
 	puppy_observer.connect("puppy_lost", _on_puppy_lost)
 	add_child(puppy_observer)
 
-
 func _on_target_detected(who: Node3D) -> void:
-	if profile == Profile.HOSTILE and _state != "chase":
+	if profile == Profile.HOSTILE and is_instance_valid(who):
 		activate_hostility(who)
-
 
 func _on_puppy_lost(who: Node3D) -> void:
 	if not is_instance_valid(who) or target != who or not who.is_in_group("playable_puppy"):
 		return
+	_last_known_target_position = who.global_position
 	target = null
-	_state = "patrol"
-	_choose_patrol_target()
+	_begin_search(_last_known_target_position)
+	GameManager.set_message("The person is searching nearby. Stay hidden and move away quietly.")
 
+func _begin_search(last_position: Vector3) -> void:
+	_last_known_target_position = last_position
+	_search_timer = search_duration
+	_search_turn_direction = -1.0 if randf() < 0.5 else 1.0
+	_state = "search"
+	_choose_search_waypoint()
+
+func _choose_search_waypoint() -> void:
+	_search_waypoint = _last_known_target_position + Vector3(
+		randf_range(-search_radius, search_radius),
+		0.0,
+		randf_range(-search_radius, search_radius)
+	)
 
 func interact(_actor: Node3D) -> void:
 	match profile:
@@ -156,6 +193,7 @@ func activate_hostility(who: Node3D) -> void:
 	if profile != Profile.HOSTILE or not is_instance_valid(who):
 		return
 	target = who
+	_last_known_target_position = who.global_position
 	_state = "chase"
 	GameManager.set_message("Someone is chasing you. Keep moving!")
 
@@ -189,7 +227,6 @@ func _throw_warning_stone(victim: Node3D) -> void:
 	# Spawn beyond the actor capsule so the projectile does not immediately collide with its owner.
 	stone.global_position = global_position + Vector3(0, 1.25, 0) + horizontal_heading * 0.75
 	stone.launch(heading)
-
 
 ## Called by the authored gang capture animation/event once the mother has
 ## actually been restrained. Ordinary hostile encounters do not trigger this.
