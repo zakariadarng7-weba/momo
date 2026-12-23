@@ -25,7 +25,7 @@
 | More than one visible action key | Prototype integrated | `scripts/player_controller.gd` displays movement, camera, sprint, jump/swim, interaction and pause keycaps. |
 | Context-sensitive interaction prompt | Prototype integrated | A centered `E` keycap and action label appear when the camera targets an interactable. Chicken shows `STEAL CHICKEN`; no longer relies on a proximity message saying only “press E”. |
 | Controls help visibility | Prototype integrated | F1 toggles the on-screen controls card; F2 releases/captures the mouse so the on-screen action buttons can be clicked. |
-| Bark / drink / play / sniff / sit | Prototype integrated | B/R/P/Q/C keyboard bindings plus five styled clickable HUD buttons. Bark startles nearby farm chickens; drink is gated to the river; play triggers nearby puppy hop reactions; sniff queries scent-marker groups if authored; sit plays a short rest pose. |
+| Bark / drink / play / sniff / sit | Prototype integrated | B/R/P/Q/C keyboard bindings plus five styled clickable HUD buttons. Bark startles nearby farm chickens; drink is gated to the river; play triggers nearby puppy hop reactions; sniff reveals a nearby authored scent marker when one is placed; sit plays a short rest pose. |
 | Polished HUD and pause buttons | Prototype integrated | Dark translucent rounded panels, muted gold borders, clear keycaps, redesigned stamina bar and hover/pressed pause-button states. |
 | Runtime/UI scaling and accessibility | Not verified | Needs Godot runtime checks at multiple resolutions, UI scale options, remapping, controller support and accessibility review. |
 
@@ -49,7 +49,7 @@
 |---|---|---|
 | Family opening | Partial | Basic mother actions now exist as prototypes (bark, drink, play, sniff, sit); add authored mother/father/four puppy characters, independent puppy personalities, intro cinematic, contextual family reactions and verified scent/family gameplay. |
 | Father departure | Missing in current GitHub branch | Integrate the user-approved departure beat and persistent story state. Do not invent exact farewell choreography. |
-| Search for father | Missing in current GitHub branch | Scent tracking, branch choices, clues, readable discovery pacing. |
+| Search for father | Missing in current GitHub branch | Reusable `ScentMarker` scene/script supports timed in-world reveal and authored clue hints, but no father-search markers, branch choices or story clue sequence have been placed. Add them only from confirmed chronology. |
 | Park visitor | Missing | Distinct park environment, visitor character, authored rig/animation and interaction sequence. |
 | Truck and gang route | Missing | Authored truck asset, route, gang NPCs, clues, staging and capture sequence consistent with the master prompt. |
 | Human encounter AI | Missing | Friendly/neutral/hostile profiles, shouting, chasing, stone throws, blocking, escape and reaction states. |
