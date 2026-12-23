@@ -472,3 +472,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The tornado still starts immediately and retains its 18-second wind ramp; the camera then holds a composed wide approach shot of the storm while letterbox bars animate in and out.
 - The player controller is paused only for the short shot and restored afterwards. Existing checkpoint save and storm audio calls remain intact.
 - **Verification:** source-level only. Confirm trigger overlap after region streaming, camera focus at the 145 m approach distance, no duplicate storm start, and input restoration in Godot 4.3.
+
+
+## Family reunion cinematic beat — 2026-12-23
+
+- The existing mother-return distance gate now triggers a brief cinematic reveal after all four puppies become visible at the family home.
+- The camera eases from the mother's gameplay view toward the four-puppy group, with letterbox framing, then restores the normal camera and movement. It does not move the puppies, change their family-home positions, or add dialogue/actions.
+- The cinematic runs only on the first valid return reveal; the later puppy-chapter handoff continues to use its existing fade/camera transfer and does not replay the reunion shot.
+- **Verification:** source-level only. The return threshold, shot framing, controller restoration and scene lifecycle need runtime testing in Godot 4.3.
