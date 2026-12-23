@@ -83,13 +83,15 @@ func _setup_proximity() -> void:
 	_proximity.body_exited.connect(_on_range_exited)
 	add_child(_proximity)
 
-func _on_range_entered(body: Node3D) -> void:
-	if body.is_in_group("player") and not _carried:
-		GameManager.set_message("A chicken is close. Aim at it and press E to try to steal it.")
+func _on_range_entered(_body: Node3D) -> void:
+	# The player controller now displays a contextual keycap only when this chicken is targeted.
+	pass
 
-func _on_range_exited(body: Node3D) -> void:
-	if body.is_in_group("player") and not _carried:
-		GameManager.set_message("")
+func _on_range_exited(_body: Node3D) -> void:
+	pass
+
+func get_interaction_label() -> String:
+	return "STEAL CHICKEN"
 
 func interact(actor: Node3D) -> void:
 	if _carried:
