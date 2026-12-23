@@ -15,8 +15,10 @@ var look_pitch := -0.10
 var stamina := 100.0
 var _external_wind_velocity := Vector3.ZERO
 var _visual_root: Node3D
+var pause_layer: CanvasLayer
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	actor = get_parent() as CharacterBody3D
 	if not is_instance_valid(actor):
 		push_error("PuppyPlayerController must be a child of CharacterBody3D.")
@@ -27,6 +29,13 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		if get_tree().paused:
+			_resume_game()
+		else:
+			_pause_game()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion and not get_tree().paused and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		actor.rotate_y(-event.relative.x * mouse_sensitivity)
 		if is_instance_valid(camera_pivot):
@@ -68,3 +77,58 @@ func _update_visual_facing(delta: float) -> void:
 
 func apply_wind_force(force: Vector3, delta: float) -> void:
 	_external_wind_velocity += force * delta
+
+func _pause_game() -> void:
+	if pause_layer != null:
+		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pause_layer = CanvasLayer.new()
+	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_layer.layer = 20
+	get_tree().root.add_child(pause_layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.015, 0.02, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_layer.add_child(shade)
+	var panel := VBoxContainer.new()
+	panel.anchor_left = 0.35
+	panel.anchor_right = 0.65
+	panel.anchor_top = 0.34
+	panel.anchor_bottom = 0.68
+	panel.add_theme_constant_override("separation", 14)
+	shade.add_child(panel)
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 32)
+	panel.add_child(title)
+	var resume_button := Button.new()
+	resume_button.text = "RESUME"
+	resume_button.custom_minimum_size = Vector2(260, 48)
+	resume_button.pressed.connect(_resume_game)
+	panel.add_child(resume_button)
+	var save_button := Button.new()
+	save_button.text = "SAVE PROGRESS"
+	save_button.custom_minimum_size = Vector2(260, 48)
+	save_button.pressed.connect(func():
+		GameManager.save_game()
+		GameManager.set_message("Progress saved.")
+	)
+	panel.add_child(save_button)
+	var menu_button := Button.new()
+	menu_button.text = "MAIN MENU"
+	menu_button.custom_minimum_size = Vector2(260, 48)
+	menu_button.pressed.connect(func():
+		get_tree().paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	)
+	panel.add_child(menu_button)
+
+func _resume_game() -> void:
+	if pause_layer != null:
+		pause_layer.queue_free()
+		pause_layer = null
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
