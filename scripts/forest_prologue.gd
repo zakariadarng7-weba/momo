@@ -14,6 +14,7 @@ var _family_puppies_revealed := false
 var _mother_has_left_family_home := false
 var _flower_node: Node3D
 var _flower_asset: Node3D
+var _final_reveal_controller: Node
 
 func _ready() -> void:
 	rng.randomize()
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_companion()
 	_spawn_flower()
+	_setup_final_reveal_controller()
 	_setup_hud()
 	if not GameManager.puppy_journey_started.is_connected(_begin_puppy_journey):
 		GameManager.puppy_journey_started.connect(_begin_puppy_journey)
@@ -49,6 +51,19 @@ func _process(_delta: float) -> void:
 		_mother_has_left_family_home = true
 	if _mother_has_left_family_home and distance_from_home <= FAMILY_RETURN_VISIBILITY_DISTANCE:
 		_reveal_family_puppies()
+
+func _setup_final_reveal_controller() -> void:
+	_final_reveal_controller = Node.new()
+	_final_reveal_controller.name = "FinalRevealSequence"
+	_final_reveal_controller.set_script(load("res://scripts/final_reveal_sequence.gd"))
+	_final_reveal_controller.set("flower_progress_node", _flower_node)
+	add_child(_final_reveal_controller)
+
+## Connect the authored final-location arrival trigger to this method.
+## It must only fire when the witness puppy reaches the scene too late.
+func notify_puppy_arrived_too_late() -> void:
+	if is_instance_valid(_final_reveal_controller) and _final_reveal_controller.has_method("notify_puppy_arrived_too_late"):
+		_final_reveal_controller.notify_puppy_arrived_too_late()
 
 func _on_story_phase_changed(_previous_phase: int, current_phase: int) -> void:
 	if current_phase >= GameManager.StoryPhase.MOTHER_SEARCH:
@@ -352,6 +367,8 @@ func _begin_puppy_journey() -> void:
 	if not is_instance_valid(puppy) or puppy.has_node("PuppyPlayerController"):
 		return
 	_puppy_handoff_in_progress = true
+	if is_instance_valid(_final_reveal_controller):
+		_final_reveal_controller.set("puppy", puppy)
 	if is_instance_valid(_flower_node):
 		_flower_node.visible = true
 	if is_instance_valid(_flower_asset):
