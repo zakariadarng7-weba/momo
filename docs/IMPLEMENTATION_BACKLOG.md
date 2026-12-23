@@ -384,3 +384,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Existing rain, particle debris, lightning, wind ramp-up, audio and smaller debris remain in place.
 - These are clearly named physics blockouts, not finished scanned/photorealistic vehicle or tree assets. The repository contains car/tree ZIP archives, but their contents, import settings, licences and runtime suitability have not yet been inspected; this pass does not claim to have integrated them.
 - **Verification:** source-level review only. Godot is unavailable in the work environment; GDScript parsing, collision stability, vehicle tipping/flight, debris-player impacts, performance and the full storm encounter have not been runtime-tested.
+
+
+## Wind-reactive tree response correction — 2026-12-23
+
+- Corrected `scripts/wind_reactive_prop.gd`: incoming wind now updates a dedicated target vector, while the visible canopy/trunk bend smoothly follows that target.
+- Recovery now decays the target gust rather than directly cancelling the current bend every frame. This avoids the previous double-smoothing behaviour that could make sustained wind response weak or inconsistent.
+- Added inspector ranges for tilt, response, recovery and reference wind force so the receiver can be tuned per authored tree pivot without code edits.
+- The streamed region builder already attaches this receiver to imported tree visuals and fallback crowns, so the correction applies to those existing tree placements without adding new story events or changing region layout.
+- **Verification:** source reviewed and commit pushed. Godot is unavailable here; parser/import, visual bending direction, stability under gusts, and performance with all streamed trees remain runtime-unverified.
