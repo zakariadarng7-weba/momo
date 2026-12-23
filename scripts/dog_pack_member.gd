@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var stop_distance := 0.95
 @export var separation_radius := 0.85
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _external_wind_velocity := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
@@ -28,15 +29,20 @@ func _physics_process(delta: float) -> void:
 	if distance > stop_distance:
 		var direction := offset.normalized()
 		var speed := catchup_speed if distance > 6.0 else move_speed
-		velocity.x = move_toward(velocity.x, direction.x * speed, 9.0 * delta)
-		velocity.z = move_toward(velocity.z, direction.z * speed, 9.0 * delta)
+		velocity.x = move_toward(velocity.x, direction.x * speed + _external_wind_velocity.x, 9.0 * delta)
+		velocity.z = move_toward(velocity.z, direction.z * speed + _external_wind_velocity.z, 9.0 * delta)
+		_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 2.4 * delta)
 		if direction.length_squared() > 0.01:
 			look_at(global_position + direction, Vector3.UP)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, 9.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, 9.0 * delta)
+		velocity.x = move_toward(velocity.x, _external_wind_velocity.x, 9.0 * delta)
+		velocity.z = move_toward(velocity.z, _external_wind_velocity.z, 9.0 * delta)
+		_external_wind_velocity = _external_wind_velocity.move_toward(Vector3.ZERO, 2.4 * delta)
 	_apply_pack_separation(delta)
 	move_and_slide()
+
+func apply_wind_force(force: Vector3, delta: float) -> void:
+	_external_wind_velocity += force * delta
 
 func _apply_pack_separation(delta: float) -> void:
 	var push := Vector3.ZERO
