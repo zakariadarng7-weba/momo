@@ -193,6 +193,142 @@ func _setup_physical_debris() -> void:
 		add_child(body)
 		_storm_debris.append(body)
 
+	# Larger collision-enabled objects give the tornado readable scale and weight.
+	# These are explicitly named blockout physics actors until authored vehicle/tree
+	# debris assets are inspected and assigned.
+	_add_vehicle_shell(rng, Vector3(17.0, 0.75, -11.0))
+	for i in range(2):
+		_add_tree_trunk_debris(rng, i)
+	for i in range(3):
+		_add_branch_debris(rng, i)
+	for i in range(2):
+		_add_sheet_debris(rng, i)
+
+func _register_large_debris(body: RigidBody3D, local_position: Vector3, rng: RandomNumberGenerator, impulse_scale: float) -> void:
+	body.contact_monitor = true
+	body.max_contacts_reported = 4
+	body.body_entered.connect(_on_debris_body_entered.bind(body))
+	body.linear_damp = 0.08
+	body.angular_damp = 0.12
+	body.freeze = true
+	body.add_to_group("wind_reactive")
+	body.position = local_position
+	body.rotation = Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(-PI, PI), rng.randf_range(-0.35, 0.35))
+	body.set_meta("storm_impulse_scale", impulse_scale)
+	add_child(body)
+	_storm_debris.append(body)
+
+func _add_vehicle_shell(rng: RandomNumberGenerator, local_position: Vector3) -> void:
+	var vehicle := RigidBody3D.new()
+	vehicle.name = "VehicleShell_BlockoutFallback"
+	vehicle.mass = 680.0
+	vehicle.gravity_scale = 1.0
+	var paint := _storm_material(Color(0.19, 0.25, 0.27))
+	var glass := _storm_material(Color(0.055, 0.09, 0.11))
+	var rubber := _storm_material(Color(0.025, 0.028, 0.03))
+	_add_vehicle_box(vehicle, "Chassis", Vector3(0.0, 0.78, 0.0), Vector3(2.0, 0.62, 4.2), paint)
+	_add_vehicle_box(vehicle, "Cabin", Vector3(0.0, 1.35, -0.48), Vector3(1.82, 0.92, 1.92), paint)
+	_add_vehicle_box(vehicle, "Windshield_Blockout", Vector3(0.0, 1.42, -1.47), Vector3(1.62, 0.58, 0.06), glass, false)
+	_add_vehicle_box(vehicle, "Roof", Vector3(0.0, 1.86, -0.48), Vector3(1.86, 0.12, 1.96), paint)
+	for side in [-1.0, 1.0]:
+		for z in [-1.35, 1.35]:
+			var wheel := MeshInstance3D.new()
+			wheel.name = "WheelVisual"
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.39
+			wheel_mesh.bottom_radius = 0.39
+			wheel_mesh.height = 0.24
+			wheel.mesh = wheel_mesh
+			wheel.rotation.z = PI * 0.5
+			wheel.position = Vector3(side * 1.02, 0.43, z)
+			wheel.material_override = rubber
+			vehicle.add_child(wheel)
+	_register_large_debris(vehicle, local_position, rng, 0.16)
+
+func _add_vehicle_box(parent: RigidBody3D, node_name: String, local_position: Vector3, dimensions: Vector3, material: Material, solid: bool = true) -> void:
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	visual.mesh = mesh
+	visual.material_override = material
+	visual.position = local_position
+	parent.add_child(visual)
+	if solid:
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		collision.shape = shape
+		collision.position = local_position
+		parent.add_child(collision)
+
+func _add_tree_trunk_debris(rng: RandomNumberGenerator, index: int) -> void:
+	var trunk := RigidBody3D.new()
+	trunk.name = "FallenTreeTrunk_Blockout_%02d" % index
+	trunk.mass = 42.0
+	var visual := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.34
+	mesh.bottom_radius = 0.48
+	mesh.height = 7.2
+	visual.mesh = mesh
+	visual.rotation.x = PI * 0.5
+	visual.material_override = _storm_material(Color(0.20, 0.13, 0.075))
+	trunk.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.43
+	shape.height = 7.0
+	collision.shape = shape
+	collision.rotation.x = PI * 0.5
+	trunk.add_child(collision)
+	var position := Vector3(rng.randf_range(-24.0, 24.0), rng.randf_range(1.5, 4.5), rng.randf_range(-24.0, 24.0))
+	_register_large_debris(trunk, position, rng, 0.42)
+
+func _add_branch_debris(rng: RandomNumberGenerator, index: int) -> void:
+	var branch := RigidBody3D.new()
+	branch.name = "FlyingBranch_Blockout_%02d" % index
+	branch.mass = rng.randf_range(5.0, 12.0)
+	var dimensions := Vector3(rng.randf_range(0.16, 0.28), rng.randf_range(0.18, 0.32), rng.randf_range(2.2, 3.8))
+	var visual := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	visual.mesh = mesh
+	visual.material_override = _storm_material(Color(0.25, 0.16, 0.09))
+	branch.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	branch.add_child(collision)
+	var position := Vector3(rng.randf_range(-26.0, 26.0), rng.randf_range(2.0, 8.0), rng.randf_range(-26.0, 26.0))
+	_register_large_debris(branch, position, rng, 0.72)
+
+func _add_sheet_debris(rng: RandomNumberGenerator, index: int) -> void:
+	var sheet := RigidBody3D.new()
+	sheet.name = "RoofSheet_Blockout_%02d" % index
+	sheet.mass = 18.0
+	var dimensions := Vector3(2.8, 0.10, 1.9)
+	var visual := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	visual.mesh = mesh
+	visual.material_override = _storm_material(Color(0.28, 0.30, 0.31))
+	sheet.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	sheet.add_child(collision)
+	var position := Vector3(rng.randf_range(-25.0, 25.0), rng.randf_range(2.5, 7.5), rng.randf_range(-25.0, 25.0))
+	_register_large_debris(sheet, position, rng, 0.58)
+
+func _storm_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.92
+	return material
+
 func _storm_ramp_factor() -> float:
 	if not active:
 		return 0.0
@@ -212,7 +348,8 @@ func _activate_physical_debris() -> void:
 		if radial.length_squared() < 0.01:
 			radial = Vector3.RIGHT
 		var tangent := Vector3(-radial.z, 0.0, radial.x)
-		var impulse := ( -radial * 1.8 + tangent * 2.6 + Vector3.UP * rng_debris_lift(i)) * body.mass * debris_spawn_strength
+		var impulse_scale := float(body.get_meta("storm_impulse_scale", 1.0))
+		var impulse := ( -radial * 1.8 + tangent * 2.6 + Vector3.UP * rng_debris_lift(i)) * body.mass * debris_spawn_strength * impulse_scale
 		body.apply_central_impulse(impulse)
 		body.apply_torque_impulse(Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, float(i)) * body.mass * 0.45)
 
