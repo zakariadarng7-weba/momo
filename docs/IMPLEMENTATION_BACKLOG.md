@@ -40,6 +40,13 @@
 | Dedicated CharacterSwitching module | Source-integrated | `scripts/character_switching.gd` now owns the mother-to-witness-puppy control-group transfer, puppy camera/controller creation, short fade, and post-handoff flower-countdown start. `scripts/forest_prologue.gd` retains story validation and delegates the handoff to this reusable module. The mother chapter still cannot start the countdown. Godot runtime verification remains outstanding. |
 
 
+## Reusable animal perception module
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Shared AnimalAI perception component | Source-integrated | `scripts/animal_ai.gd` owns configurable Area3D sensing, actor-group filtering, enter/exit signals and a tracked-actor list. `scripts/farm_chicken.gd` now uses it to detect the player and trigger its existing flee behaviour instead of scanning the SceneTree for the player every physics frame. Chicken reactions, navigation around obstacles, species-specific behaviour and Godot runtime validation remain outstanding. |
+
+
 ## Shared third-person camera module
 
 | Requirement | Status | Evidence / remaining work |
