@@ -297,3 +297,15 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The handoff has an in-progress guard to prevent duplicate transition overlays.
 - **Status:** source-integrated into the existing forest_prologue.tscn runtime path through scripts/forest_prologue.gd. Godot parser, tween property path, viewport fade, camera activation, input ownership, save persistence and reload behaviour remain runtime-unverified.
 - Follow-up handoff safety: the puppy controller now remains input-inactive during the fade and is explicitly enabled only after its camera becomes current. This prevents the puppy from moving off-screen during the transition.
+
+
+## Flower countdown and danger score — twelve-petal pass
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Twelve-petal flower | Source updated | `scripts/flower_progress.gd` now builds twelve radial petals; `GameManager.FLOWER_PETAL_COUNT` caps saved progress at twelve and migrates older saves safely. Inspect the imported Blender flower in Godot to confirm it does not visually duplicate the procedural petals. |
+| Cinematic petal fall | Source integrated, runtime unverified | Each newly confirmed milestone drops its petal with a delayed cubic fall, spin, drift, scale-away, brief red light flash and escalating camera rotation shake. Previously saved petals restore silently rather than replaying all effects on load. |
+| Danger music progression | Source integrated, runtime unverified | After the puppy camera/input handoff, AudioDirector crossfades through the repository's existing `nastelbom-thriller`, `nastelbom-dramatic`, `nastelbom-intense` and `nastelbom-action` tracks as the twelve-petal count advances. Music volume rises toward the final petal. |
+| Story milestone mapping | Not complete — source input required | The system remains event-driven. No petal is tied to an invented story event; the twelve confirmed event-to-petal assignments must be wired once the full puppy chapter chronology is confirmed. |
+| Audio audition and final mix | Not verified | The selected MP3 files are present in the repository, but they have not been audibly auditioned or mixed in the Godot runtime here. Check transitions, loudness, loop points, music rights/attribution and mix against puppy movement/ambience. |
+| Godot verification | Not run | Godot executable is unavailable in this work environment; parse/import, camera shake, save/load and twelve-step playthrough remain to be tested in Godot. |
