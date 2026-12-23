@@ -27,6 +27,7 @@ var _play_time := 0.0
 var _explore_target := Vector3.ZERO
 var _visual_motion: Node
 var _play_focus: Node3D
+var _left_behind_by_flood := false
 
 func _ready() -> void:
 	add_to_group("wind_reactive")
@@ -34,6 +35,17 @@ func _ready() -> void:
 	_rng.randomize()
 	_visual_motion = get_node_or_null("DogVisual")
 	_state_timer = _rng.randf_range(2.0, 5.0)
+
+## Called by the authored flood-crossing trigger. Puppies remain on the
+## near bank instead of following the mother into the flood.
+func stay_behind_after_flood_separation() -> void:
+	_left_behind_by_flood = true
+	follow_target = null
+	_play_time = 0.0
+	_play_focus = null
+	_state = PuppyState.REST
+	_state_timer = 0.0
+	_clear_pose()
 
 func respond_to_play(actor: Node3D) -> void:
 	if not is_instance_valid(actor) or global_position.distance_to(actor.global_position) > 9.0:
@@ -47,6 +59,15 @@ func respond_to_play(actor: Node3D) -> void:
 	_play_pose("play", _play_time)
 
 func _physics_process(delta: float) -> void:
+	if _left_behind_by_flood:
+		_brake(delta, 9.0)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		else:
+			velocity.y = minf(velocity.y, 0.0)
+		move_and_slide()
+		return
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
