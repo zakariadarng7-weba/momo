@@ -4,7 +4,8 @@ extends Area3D
 @export var checkpoint := ""
 @export var one_shot := true
 @export_range(-1, 4, 1) var advance_to_story_phase := -1
-@export_range(0, 12, 1) var flower_progress_steps := 0
+## Assign only after the corresponding puppy-story event has been verified.
+@export var flower_milestone_id := ""
 var activated := false
 
 func _ready() -> void:
@@ -18,8 +19,8 @@ func _on_body_entered(body: Node3D) -> void:
 	activated = true
 	if advance_to_story_phase >= 0:
 		GameManager.advance_story_phase(advance_to_story_phase)
-	if flower_progress_steps > 0:
-		GameManager.advance_flower_progress(flower_progress_steps)
+	if not flower_milestone_id.strip_edges().is_empty():
+		GameManager.advance_flower_progress(1, flower_milestone_id)
 	GameManager.set_message(message)
 	if checkpoint == "flooded_crossing":
 		# The mother is the only character who enters the flood. The puppies
