@@ -121,7 +121,7 @@ func _physics_process(delta: float) -> void:
 		actor.velocity.y = minf(actor.velocity.y, 0.0)
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (actor.global_transform.basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
-	var sneak_requested := Input.is_action_pressed("sneak") and input_vector.length() > 0.05
+	var sneak_requested := Input.is_action_pressed("sneak")
 	_set_sneaking(sneak_requested)
 	var sprinting := not is_sneaking and Input.is_action_pressed("sprint") and stamina > 0.1 and input_vector.length() > 0.1
 	stamina = maxf(0.0, stamina - 18.0 * delta) if sprinting else minf(100.0, stamina + 13.0 * delta)
