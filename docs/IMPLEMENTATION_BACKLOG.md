@@ -273,3 +273,14 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - `scripts/forest_prologue.gd` now exposes `begin_puppy_journey_after_capture()`; it only advances from `MOTHER_SEARCH`, so the puppy chapter and rose countdown cannot begin during the mother's journey.
 - **Still not scene-complete:** no gang-capture scene or authored return/reunion trigger was found in the current branch search. The new hooks must be attached to the correct source-confirmed world locations and capture animation; no locations or gang choreography were invented.
 - **Runtime status:** source-reviewed only. Godot is unavailable in the current environment; no parser, import or playthrough test has been run.
+
+## Capture handoff reliability pass — 2026-12-23
+
+- The capture callback now validates the mother, current story phase, scene handoff entry point and configured witness puppy before changing the story state.
+- The story phase/camera/player handoff is attempted before applying the final companion states. If the phase gate rejects the transition, the puppies and mother are not partially reconfigured.
+- The scene entry point now verifies that the puppy array and selected puppy/controller are ready before advancing from `MOTHER_SEARCH` to `PUPPY_JOURNEY`.
+- The capture callback is idempotent after a successful handoff, preventing a repeated animation event from replaying the transfer.
+- After the camera/player switch, the selected puppy follows the captured mother while the other three are returned to their reunion-point hold state.
+- The default witness number remains a configurable implementation placeholder, not a user-confirmed story fact.
+- **Still not scene-complete:** the reunion trigger and the gang's authored restraint animation/event are not placed/wired to a confirmed story location. Do not invent either. The callback must be invoked only once the mother is visibly restrained.
+- **Verification:** source review and text-level structural checks only. Godot parsing, animation event delivery, camera transition, AI movement and end-to-end playthrough remain untested because Godot runtime is unavailable.
