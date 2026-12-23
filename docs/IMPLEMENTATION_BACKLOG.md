@@ -480,3 +480,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - The camera eases from the mother's gameplay view toward the four-puppy group, with letterbox framing, then restores the normal camera and movement. It does not move the puppies, change their family-home positions, or add dialogue/actions.
 - The cinematic runs only on the first valid return reveal; the later puppy-chapter handoff continues to use its existing fade/camera transfer and does not replay the reunion shot.
 - **Verification:** source-level only. The return threshold, shot framing, controller restoration and scene lifecycle need runtime testing in Godot 4.3.
+
+
+## Mother capture / witness reaction cinematic beat — 2026-12-23
+
+- After the authored capture sequence calls `complete_capture()` (meaning the mother is already visibly restrained), the cinematic director briefly frames the selected witness puppy before the existing mother-to-puppy handoff.
+- The camera beat adds no new gang action, restraint animation, puppy movement, dialogue or story event; the capture choreography itself must still be authored and call this completion hook at the correct frame.
+- Added an in-progress guard so duplicate animation callbacks cannot launch overlapping reaction shots or multiple chapter handoffs.
+- **Verification:** source-level only. The restraint event timing, camera cut, controller restoration, and subsequent puppy handoff must be validated in Godot 4.3.
