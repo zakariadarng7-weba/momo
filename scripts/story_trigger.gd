@@ -22,6 +22,11 @@ func _on_body_entered(body: Node3D) -> void:
 		GameManager.advance_flower_progress(flower_progress_steps)
 	GameManager.set_message(message)
 	if checkpoint == "flooded_crossing":
+		# The puppies stay behind on the safe bank; only the mother continues
+		# through the flood and is separated from them by the current.
+		for puppy in get_tree().get_nodes_in_group("companion"):
+			if is_instance_valid(puppy) and puppy.has_method("stay_behind_after_flood_separation"):
+				puppy.stay_behind_after_flood_separation()
 		for water in get_tree().get_nodes_in_group("water_current"):
 			if water.has_method("start_flood"):
 				water.start_flood()
