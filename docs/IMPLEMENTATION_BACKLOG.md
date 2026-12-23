@@ -40,6 +40,13 @@
 | Dedicated CharacterSwitching module | Source-integrated | `scripts/character_switching.gd` now owns the mother-to-witness-puppy control-group transfer, puppy camera/controller creation, short fade, and post-handoff flower-countdown start. `scripts/forest_prologue.gd` retains story validation and delegates the handoff to this reusable module. The mother chapter still cannot start the countdown. Godot runtime verification remains outstanding. |
 
 
+## Shared third-person camera module
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Reusable CameraController | Source-integrated | `scripts/camera_controller.gd` owns mouse-look yaw/pitch and can be enabled/disabled during character handoff. Both playable dog controllers delegate mouse-look to it; the puppy camera controller remains inactive until the handoff completes. Camera follow smoothing, collision avoidance, cinematic framing and runtime tuning remain outstanding. |
+
+
 ## Shared interaction module
 
 | Requirement | Status | Evidence / remaining work |
