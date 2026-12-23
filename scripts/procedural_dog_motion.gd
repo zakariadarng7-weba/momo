@@ -17,6 +17,9 @@ var _head: Node3D
 var _base_head_rotation := Vector3.ZERO
 var _base_body_y := 0.02
 var _base_tail_rotation := Vector3(1.95, 0.0, 0.0)
+var _base_body_rotation := Vector3.ZERO
+var _base_head_position := Vector3.ZERO
+var _fatigue_blend := 0.0
 var _action_pose := ""
 var _action_timer := 0.0
 var _idle_phase := 0.0
@@ -43,6 +46,9 @@ func _ready() -> void:
 		_base_head_rotation = _head.rotation
 	if is_instance_valid(_body):
 		_base_body_y = _body.position.y
+		_base_body_rotation = _body.rotation
+	if is_instance_valid(_head):
+		_base_head_position = _head.position
 	if is_instance_valid(_tail):
 		_base_tail_rotation = _tail.rotation
 
@@ -65,6 +71,14 @@ func _process(delta: float) -> void:
 	var swimming := body_actor.is_in_group("swimming")
 	var moving := speed > 0.12 or swimming
 	var intensity := clampf(speed / 4.5, 0.0, 1.0)
+	var stamina_ratio := 1.0
+	if actor.has_method("get_stamina_ratio"):
+		stamina_ratio = clampf(float(actor.get_stamina_ratio()), 0.0, 1.0)
+	else:
+		var puppy_controller := actor.get_node_or_null("PuppyPlayerController")
+		if is_instance_valid(puppy_controller) and puppy_controller.has_method("get_stamina_ratio"):
+			stamina_ratio = clampf(float(puppy_controller.get_stamina_ratio()), 0.0, 1.0)
+	_fatigue_blend = move_toward(_fatigue_blend, 1.0 - stamina_ratio, delta * 0.28)
 	var frequency := lerpf(walk_frequency, run_frequency, intensity)
 	if swimming:
 		frequency = 7.0
@@ -79,7 +93,10 @@ func _process(delta: float) -> void:
 	_set_leg_rotation("BackLeftLeg", -swing)
 	if is_instance_valid(_body):
 		var bob := absf(sin(_phase * 2.0)) * body_bob * intensity if moving else sin(_idle_phase * 1.8) * 0.012
-		_body.position.y = move_toward(_body.position.y, _base_body_y + bob, delta * (0.22 if moving else 0.8))
+		_body.position.y = move_toward(_body.position.y, _base_body_y + bob - _fatigue_blend * 0.025, delta * (0.22 if moving else 0.8))
+		var gait_roll := sin(_phase) * 0.025 * intensity
+		var tired_roll := _fatigue_blend * 0.035
+		_body.rotation.z = lerpf(_body.rotation.z, _base_body_rotation.z + gait_roll + tired_roll, minf(5.0 * delta, 1.0))
 	if is_instance_valid(_tail):
 		var target_tail := _base_tail_rotation.x + sin(_phase * 0.7) * 0.12 * intensity
 		if not moving and _action_timer <= 0.0:
@@ -117,13 +134,13 @@ func _process(delta: float) -> void:
 			_idle_look_timer = _idle_rng.randf_range(1.8, 4.5)
 		_idle_look_offset = _idle_look_offset.lerp(_idle_look_target, minf(1.8 * delta, 1.0))
 		if is_instance_valid(_head):
-			var idle_head := _base_head_rotation + Vector3(_idle_look_offset.x, _idle_look_offset.y, 0.0)
+			var idle_head := _base_head_rotation + Vector3(_idle_look_offset.x + _fatigue_blend * 0.11, _idle_look_offset.y, 0.0)
 			_head.rotation = _head.rotation.lerp(idle_head, minf(3.5 * delta, 1.0))
 		if is_instance_valid(_body):
 			_body.position.y = move_toward(_body.position.y, _base_body_y + sin(_idle_phase * 1.8) * 0.012, delta * 0.8)
 		if is_instance_valid(_tail):
 			var idle_tail := _base_tail_rotation
-			idle_tail.x += sin(_idle_phase * 1.3) * 0.035
+			idle_tail.x += sin(_idle_phase * 1.3) * 0.035 + _fatigue_blend * 0.10
 			idle_tail.z = sin(_idle_phase * 0.9) * 0.055
 			_tail.rotation = _tail.rotation.lerp(idle_tail, minf(2.5 * delta, 1.0))
 		for ear_name in _ears:
