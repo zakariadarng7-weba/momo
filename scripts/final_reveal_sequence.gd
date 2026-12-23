@@ -25,7 +25,6 @@ var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 var _gang_arm_pivot: Node3D
 var _mother_silhouette_root: Node3D
-var _camera_original: Camera3D
 
 func _ready() -> void:
 	if is_instance_valid(mother_fate_silhouette):
@@ -59,18 +58,17 @@ func _try_start_final_reveal() -> void:
 	_play_final_reveal()
 
 func _play_final_reveal() -> void:
-	_camera_original = get_viewport().get_camera_3d()
 	_lock_puppy_controls()
 	_build_cinematic_stage()
 	_build_fade_layer()
+	if is_instance_valid(reveal_camera):
+		reveal_camera.current = true
 
 	if is_instance_valid(reveal_audio):
 		reveal_audio.play()
 	_fade_danger_score_for_reveal()
 
 	await _fade_to(0.0, 0.85)
-	if is_instance_valid(reveal_camera):
-		reveal_camera.current = true
 	_animate_silhouette_reveal()
 	await get_tree().create_timer(silhouette_hold_seconds).timeout
 
