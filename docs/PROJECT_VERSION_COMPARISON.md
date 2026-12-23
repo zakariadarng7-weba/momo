@@ -54,8 +54,8 @@ Status meanings:
 | Family cinematic then player control | Present: `IntroCinematic` before gameplay | Missing |
 | River drinking | Present: nine drink interaction spots and drink action | Missing: river/swimming exists, but no drinking interaction |
 | Sniffing/exploration | Present | Partial: generic exploration, no authored family sniff activities |
-| Chicken farm and steal/chase | Present: six ChickenAI instances, ChickenSteal and FarmerAI | Missing |
-| Farmer rig and reactions | Partial: rigged human asset and procedural pose/AI; not polished acting/voice | Missing |
+| Chicken farm and steal/chase | Present: six ChickenAI instances, ChickenSteal and FarmerAI | Partial: six procedural blockout chickens, E-to-steal interaction, farmer chase/return logic added in current branch; not runtime-tested |
+| Farmer rig and reactions | Partial: rigged human asset and procedural pose/AI; not polished acting/voice | Partial: farmer chase/shout cue prototype added, but visual is primitive blockout with no verified human rig/animation/voice |
 | Optional opening activities | Present, but departure is triggered after 240 seconds or three distinct activities | Missing |
 | Father departure | Present: scripted approach, nuzzle, farewell framing, walk-away and worry progression | Missing |
 | Exact father farewell staging | **Unverified canon:** code specifies nuzzle, one look-back, a southward route and disappearance | Missing |
@@ -310,3 +310,15 @@ The ZIP's five petal events and specific ending imagery remain implementation in
 The ZIP's chapter-based implementation is now confirmed to align with the *broad chapter order* of the user's master prompt. However, implementation presence is not proof of correctness or quality. The earlier findings about missing/partial systems, 2D rather than 3D flower, procedural truck, lack of imported animation clips, separate chapter scenes, missing cave in the ZIP, blockout status in GitHub and absence of runtime verification remain valid unless independently re-tested and changed.
 
 **Development gate:** before changing story-specific content, use this master prompt as the high-level acceptance specification and keep every still-unspecified narrative detail data-driven or clearly provisional. Do not hard-code unapproved petal events, witness identity or final-discovery imagery as canon.
+
+
+## 10. GitHub farm milestone update (2026-12-23)
+
+The current GitHub branch now includes an opening farm activity:
+- `scripts/farm_activity.gd` builds a small chicken pen and shed in the opening scene and spawns six chickens plus a farmer.
+- `scripts/farm_chicken.gd` implements basic peck/wander/flee states and an E-to-steal interaction that carries the chicken with the player.
+- `scripts/farm_farmer.gd` implements patrol, chase, catch/release and return states.
+- `scenes/world/forest_prologue.tscn` includes the farm activity node.
+- `README_THE_LAST_PETAL.md` and `docs/IMPLEMENTATION_BACKLOG.md` describe the prototype status and remaining work.
+
+This changes the GitHub status for chicken theft and farmer chase from **Missing** to **Partial / prototype integrated**. It does not close the original gap: the farmer and chickens still use procedural blockout visuals, not the final rigged assets; authored animation/audio, full farm art and the complete Farm → Park → Truck → Gang route remain outstanding. No Godot runtime test was possible, so the farm is not marked runtime-verified.
