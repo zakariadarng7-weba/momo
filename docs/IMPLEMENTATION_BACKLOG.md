@@ -33,6 +33,13 @@
 
 **Visual quality boundary:** this is a styled functional HUD prototype using Godot theme controls, not final UI art or a complete controller/mobile interface.
 
+## Modular character handoff
+
+| Requirement | Status | Evidence / remaining work |
+|---|---|---|
+| Dedicated CharacterSwitching module | Source-integrated | `scripts/character_switching.gd` now owns the mother-to-witness-puppy control-group transfer, puppy camera/controller creation, short fade, and post-handoff flower-countdown start. `scripts/forest_prologue.gd` retains story validation and delegates the handoff to this reusable module. The mother chapter still cannot start the countdown. Godot runtime verification remains outstanding. |
+
+
 ## Reusable encounter prototypes
 
 | Requirement | Status | Evidence / remaining work |
