@@ -100,10 +100,10 @@ This is an expanding prototype, not a finished AAA game. The new story route and
 
 The puppy controller now reuses authored scent markers with **Q** and implements the existing flood controller's water-state interface, including current-aware swimming movement. This is still a direct-control prototype without a final rig or swimming animation.
 
-The flower has a configurable falling-petal visual controller. Petal progress is saved and can only advance after the puppy chapter handoff and the one-time flower countdown-start state. Confirmed story triggers can be configured with `flower_progress_steps`; no existing trigger has been assigned an invented story beat. The default six-petal count is an editable placeholder, not confirmed canon.
+The flower now has **12 petals**. Each newly confirmed milestone triggers a cinematic fall with a brief red flash and escalating camera shake. Petal progress is saved and can only advance after the puppy chapter handoff and the one-time flower countdown-start state. The danger score crossfades through four existing repository tracks — thriller, dramatic, intense and action — and grows louder as the petals disappear. No story event has been assigned to a petal without confirmation; the exact twelve event-to-petal mapping still needs the final puppy-chapter chronology.
 
 Godot runtime/import, animation, save/load and full-playthrough verification remain outstanding.
 
-The AudioDirector now crossfades forest birds and storm rain on separate audio players. This is an ambience foundation only; the full audio library still needs listening, classification, licence review, positional placement and story-specific mixing.
+The AudioDirector crossfades forest birds and storm rain, and now adds a four-stage danger score for the puppy flower countdown using MP3 tracks already in `music/`. The selected tracks have not been audibly auditioned in this environment; final listening, loudness/loop checks, licence review, positional placement and story-specific mixing remain required.
 
 The procedural dog placeholder has been improved with shoulder/hip pivot nodes for leg motion and stamina-driven fatigue posing. It remains a procedural blockout; a verified German Shepherd mesh, skeleton, skin weights, AnimationTree and production animation clips are still required.
