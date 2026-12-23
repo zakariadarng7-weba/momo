@@ -11,12 +11,33 @@ var _phase := 0.0
 var _legs: Dictionary = {}
 var _body: Node3D
 var _tail: Node3D
+var _head: Node3D
+var _base_head_rotation := Vector3.ZERO
+var _base_body_y := 0.02
+var _base_tail_rotation := Vector3(1.95, 0.0, 0.0)
+var _action_pose := ""
+var _action_timer := 0.0
 
 func _ready() -> void:
 	for leg_name in ["FrontLeftLeg", "FrontRightLeg", "BackLeftLeg", "BackRightLeg"]:
 		_legs[leg_name] = get_node_or_null(leg_name)
 	_body = get_node_or_null("Body") as Node3D
 	_tail = get_node_or_null("Tail") as Node3D
+	_head = get_node_or_null("Head") as Node3D
+	if is_instance_valid(_head):
+		_base_head_rotation = _head.rotation
+	if is_instance_valid(_body):
+		_base_body_y = _body.position.y
+	if is_instance_valid(_tail):
+		_base_tail_rotation = _tail.rotation
+
+func play_action_pose(action_name: String, duration: float = 1.5) -> void:
+	_action_pose = action_name
+	_action_timer = duration
+
+func clear_action_pose() -> void:
+	_action_pose = ""
+	_action_timer = 0.0
 
 func _process(delta: float) -> void:
 	var actor := get_parent() as Node3D
@@ -44,8 +65,33 @@ func _process(delta: float) -> void:
 		var bob := absf(sin(_phase * 2.0)) * body_bob * intensity if moving else 0.0
 		_body.position.y = move_toward(_body.position.y, 0.02 + bob, delta * 0.22)
 	if is_instance_valid(_tail):
-		var target_tail := 1.95 + sin(_phase * 0.7) * 0.12 * intensity
+		var target_tail := _base_tail_rotation.x + sin(_phase * 0.7) * 0.12 * intensity
 		_tail.rotation.x = lerpf(_tail.rotation.x, target_tail, delta * 3.0)
+	if _action_timer > 0.0:
+		_action_timer = maxf(0.0, _action_timer - delta)
+		var target_head := _base_head_rotation
+		if _action_pose == "sniff" or _action_pose == "drink":
+			target_head.x += 0.48
+		elif _action_pose == "bark":
+			target_head.x -= 0.18
+		elif _action_pose == "play":
+			target_head.x -= 0.10
+		if is_instance_valid(_head):
+			_head.rotation = _head.rotation.lerp(target_head, minf(8.0 * delta, 1.0))
+		if is_instance_valid(_body):
+			var target_body_y := _base_body_y - 0.10 if _action_pose == "sit" else _base_body_y
+			if _action_pose == "play":
+				target_body_y += absf(sin(_phase * 3.0 + _action_timer * 5.0)) * 0.07
+			_body.position.y = move_toward(_body.position.y, target_body_y, delta * 0.75)
+		if is_instance_valid(_tail) and (_action_pose == "play" or _action_pose == "bark"):
+			_tail.rotation.z = sin(Time.get_ticks_msec() * 0.018) * 0.22
+	else:
+		if is_instance_valid(_head):
+			_head.rotation = _head.rotation.lerp(_base_head_rotation, minf(5.0 * delta, 1.0))
+		if is_instance_valid(_body):
+			_body.position.y = move_toward(_body.position.y, _base_body_y, delta * 0.5)
+		if is_instance_valid(_tail):
+			_tail.rotation = _tail.rotation.lerp(_base_tail_rotation, minf(4.0 * delta, 1.0))
 
 func _set_leg_rotation(leg_name: String, value: float) -> void:
 	var leg := _legs.get(leg_name) as Node3D
