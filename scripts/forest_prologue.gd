@@ -5,7 +5,7 @@ extends Node3D
 var rng := RandomNumberGenerator.new()
 var message_label: Label
 var _puppies: Array[CharacterBody3D] = []
-var playable_puppy_number := 1
+@export_range(1, 4, 1) var playable_puppy_number := 1
 
 func _ready() -> void:
 	rng.randomize()
@@ -282,7 +282,7 @@ func _begin_puppy_journey() -> void:
 		return
 	var index := clampi(playable_puppy_number - 1, 0, _puppies.size() - 1)
 	var puppy := _puppies[index]
-	if not is_instance_valid(puppy):
+	if not is_instance_valid(puppy) or puppy.has_node("PuppyPlayerController"):
 		return
 	var mother := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if is_instance_valid(mother) and mother != puppy:
