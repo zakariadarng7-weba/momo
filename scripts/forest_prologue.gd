@@ -254,6 +254,15 @@ func _spawn_puppy(mother: CharacterBody3D, puppy_number: int, formation_offset: 
 		puppy.call("stay_behind_after_flood_separation")
 	_puppies.append(puppy)
 
+## Called by the authored capture sequence after the gang has taken the mother.
+## The phase gate prevents the puppy chapter/countdown from starting early.
+func begin_puppy_journey_after_capture(puppy_number: int) -> bool:
+	if GameManager.story_phase != GameManager.StoryPhase.MOTHER_SEARCH:
+		push_warning("THE LAST PETAL: capture handoff requires the mother-search chapter.")
+		return false
+	playable_puppy_number = clampi(puppy_number, 1, 4)
+	return GameManager.advance_story_phase(GameManager.StoryPhase.PUPPY_JOURNEY)
+
 func _begin_puppy_journey() -> void:
 	if _puppies.is_empty():
 		push_warning("THE LAST PETAL: puppy handoff requested before puppies were spawned.")
