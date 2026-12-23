@@ -37,7 +37,7 @@ func _on_body_entered(body: Node3D) -> void:
 				if water is Node3D:
 					flood_focus = (water as Node3D).global_position
 		if is_instance_valid(_cinematic_director):
-			await _cinematic_director.play_environmental_beat(body, flood_focus, 1.35)
+			await _cinematic_director.play_environmental_beat(body, flood_focus, 1.35, 0.014, 2)
 	if checkpoint == "storm_front":
 		AudioDirector.enter_storm()
 		var storm_focus := global_position
