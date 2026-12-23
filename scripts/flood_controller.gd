@@ -10,6 +10,7 @@ var _flood_active := false
 var _flood_rise := 0.0
 var _water_area: Area3D
 var _water_collision: CollisionShape3D
+var _flood_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
 	add_to_group("water_current")
@@ -20,7 +21,7 @@ func _setup_water_shader() -> void:
 	var water_shader := Shader.new()
 	water_shader.code = """
 shader_type spatial;
-render_mode blend_mix, depth_draw_alpha_prepass, cull_back;
+render_mode blend_mix, depth_prepass_alpha, cull_back;
 uniform vec4 deep_color : source_color = vec4(0.025, 0.105, 0.13, 0.92);
 uniform vec4 light_color : source_color = vec4(0.12, 0.30, 0.31, 0.88);
 void vertex() {
@@ -73,10 +74,30 @@ func get_surface_height() -> float:
 	return global_position.y
 
 func start_flood() -> void:
+	if _flood_active:
+		return
 	_flood_active = true
+	_play_flood_audio()
 
 func stop_flood() -> void:
 	_flood_active = false
+	if is_instance_valid(_flood_audio):
+		_flood_audio.stop()
+
+func _play_flood_audio() -> void:
+	var stream := load("res://music/freesound_community-water_flood_enhanced-31196.mp3") as AudioStreamMP3
+	if stream == null:
+		push_warning("THE LAST PETAL: flood ambience could not be loaded.")
+		return
+	stream.loop = true
+	_flood_audio = AudioStreamPlayer3D.new()
+	_flood_audio.name = "FloodSound3D"
+	_flood_audio.stream = stream
+	_flood_audio.volume_db = -9.0
+	_flood_audio.unit_size = 12.0
+	_flood_audio.max_distance = 85.0
+	add_child(_flood_audio)
+	_flood_audio.play()
 
 func _process(delta: float) -> void:
 	elapsed += delta
