@@ -6,6 +6,7 @@ signal story_phase_changed(previous_phase: int, current_phase: int)
 signal puppy_journey_started
 signal flower_countdown_started
 signal flower_progress_changed(progress: int)
+signal flower_progress_completed
 
 enum StoryPhase {
 	FAMILY_OPENING,
@@ -26,6 +27,7 @@ var story_flags: Dictionary = {
 	"mother_search_started": false,
 	"puppy_journey_started": false,
 	"flower_countdown_started": false,
+	"flower_progress_completed": false,
 	"flower_found": false
 }
 var last_checkpoint := "forest_prologue"
@@ -116,6 +118,10 @@ func advance_flower_progress(steps: int = 1) -> bool:
 		return false
 	save_game()
 	flower_progress_changed.emit(flower_progress)
+	if flower_progress >= FLOWER_PETAL_COUNT and not story_flags.get("flower_progress_completed", false):
+		story_flags["flower_progress_completed"] = true
+		save_game()
+		flower_progress_completed.emit()
 	return true
 
 func _sync_story_flags_for_phase() -> void:
@@ -186,6 +192,8 @@ func load_game() -> void:
 	var loaded_flower_progress: Variant = config.get_value("story", "flower_progress", 0)
 	if loaded_flower_progress is int:
 		flower_progress = clampi(loaded_flower_progress, 0, FLOWER_PETAL_COUNT)
+	if flower_progress >= FLOWER_PETAL_COUNT:
+		story_flags["flower_progress_completed"] = true
 	var loaded_checkpoint: Variant = config.get_value("story", "checkpoint", last_checkpoint)
 	if loaded_checkpoint is String:
 		last_checkpoint = loaded_checkpoint
