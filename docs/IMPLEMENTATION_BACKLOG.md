@@ -436,3 +436,12 @@ Additional open requirements remain: large connected world scale; mother fatigue
 - Debris drift, wraparound, bobbing, rotation, water rise, current reporting, swim-volume callbacks and river/flood audio behaviour are unchanged.
 - Invalid or reparented cached nodes are skipped safely during the update loop; newly added/removed group members are picked up at the next cache refresh.
 - **Verification:** source-level replacement and structural checks only. Godot is unavailable in this environment; parser, flood scene import, physics overlap, debris behaviour and frame-time impact remain runtime-unverified.
+
+
+## EnvironmentalObstacles module integration — 2026-12-23
+
+- Added `scripts/environmental_obstacles.gd` as a reusable physics component for sequentially releasing collision-enabled rigid-body obstacles with configurable lateral impulse, downward bias, torque and release spacing.
+- Integrated it into the existing Cave Passage bridge-collapse system. The bridge encounter still owns its original far-side player trigger, delay, sound, collapse order and story message; the shared module now owns the repeated rigid-body release/impulse sequence.
+- The component rejects duplicate concurrent sequences, skips invalid/deleted/non-rigid nodes, and emits an `obstacle_released` signal for future impact/audio/VFX observers.
+- No new bridge event, story beat, location or alternate route was added. Existing authored bridge pieces and their `collapse_order` metadata remain required.
+- **Verification:** source-level integration only. Godot is unavailable in this environment; parser/type checking, scene startup, physics stability, collision response, and the collapse sequence must still be tested in Godot 4.3.
