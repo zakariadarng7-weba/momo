@@ -7,6 +7,7 @@ var player: Node3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
+	add_to_group("wind_reactive")
 	player = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta: float) -> void:
