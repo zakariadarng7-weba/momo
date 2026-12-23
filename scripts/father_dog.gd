@@ -75,9 +75,7 @@ func _physics_process(delta: float) -> void:
 			velocity.z = 0.0
 			if is_instance_valid(_animation_player):
 				_animation_player.stop()
-			visible = false
-			collision_layer = 0
-			collision_mask = 0
+			# Keep the father visible for the abduction cinematic.
 			departure_completed.emit()
 			return
 		var direction := offset.normalized()
