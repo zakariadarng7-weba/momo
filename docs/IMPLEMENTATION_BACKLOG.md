@@ -604,3 +604,11 @@ Additional open requirements remain: large connected world scale; mother fatigue
 | Runtime/art validation | Not verified | Godot is unavailable in this environment. Check shader compilation, UV orientation, texture scale, branch intersections, shadow quality and performance in-engine. |
 
 **Quality bar:** do not treat procedural cylinders or placeholder dog/human meshes as final AAA art. Final acceptance requires inspected source assets, correct scale/orientation, authored materials and LODs, collision proxy, lighting review and an in-game screenshot/playtest.
+
+## Puppy stealth connected to hostile encounter AI — 2026-12-23
+
+- Integrated the reusable `StealthObserver` into the existing hostile `HumanEncounterActor` setup. Hostile actors now receive puppy spotted/lost signals from the observer and can begin pursuit only after its vision, range, concealment and line-of-sight checks succeed.
+- Updated the radius-only `HumanAI` area to ignore bodies in the `playable_puppy` group. This prevents its immediate proximity callback from bypassing the puppy's sneak and cover mechanics; the legacy radius detector remains available for the mother's chapter.
+- When the observer loses the puppy after the configured forget interval, the hostile actor drops that puppy target and returns to its patrol state. This is an AI response hook, not a new authored encounter or patrol route.
+- No gang member, visitor, cover bush or obstacle has been placed at an unconfirmed story location. The reusable hostile scene now carries the perception integration when it is authored into an approved encounter.
+- **Verification:** source-level checks only. Confirm Godot signal connection compatibility, raycast occlusion against the final character collision, detection while crouching/standing, cover enter/exit, pursuit start/stop, and multi-observer behaviour in Godot 4.3. Runtime and playtest verification remain outstanding.
