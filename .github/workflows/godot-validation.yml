@@ -43,8 +43,8 @@ jobs:
           fi
 
       - name: Import project and parse scripts
-        timeout-minutes: 75
-        run: godot --headless --editor --path . --quit --verbose
+        timeout-minutes: 20
+        run: godot --headless --path . --import
 
       - name: Run headless startup smoke test
         run: godot --headless --path . --quit-after 5
