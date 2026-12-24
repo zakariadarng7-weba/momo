@@ -20,5 +20,7 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Import project
         run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Inspect dog rig and animation clips
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://scripts/audit_dog_asset.gd
       - name: Start main scene
         run: Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 120
