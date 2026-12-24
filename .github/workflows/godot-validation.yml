@@ -1,0 +1,53 @@
+name: Godot 4.3 project validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Import and startup smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Exclude offline VDB cache from CI import
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d explosion ]]; then
+            find explosion -type d -name caches -print -exec touch '{}/.gdignore' \;
+          fi
+
+      - name: Import project and parse scripts
+        timeout-minutes: 20
+        run: godot --headless --path . --import
+
+      - name: Run headless startup smoke test
+        run: godot --headless --path . --quit-after 5
+
+      - name: Run puppy stealth cover regression test
+        run: godot --headless --path . --script res://tests/test_puppy_stealth_zone.gd

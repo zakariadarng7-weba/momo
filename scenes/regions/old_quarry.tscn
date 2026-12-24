@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="OldQuarry" type="Node3D"]
+script = ExtResource("1")
+region_id = "old_quarry"
+display_title = "Old Quarry"
+description = "The old quarry cuts deep into the hillside. Look for a route through the broken machinery."
+biome = "quarry"
+dimensions = Vector2(150, 135)
+terrain_amplitude = 8.0
+prop_count = 24
+ground_color = Color(0.25, 0.24, 0.21)

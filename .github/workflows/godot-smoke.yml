@@ -1,0 +1,29 @@
+name: Godot smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ai/the-last-petal-foundation
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender for .blend imports
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Install Godot 4.3
+        run: |
+          curl -fL --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import project
+        run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Inspect dog rig and animation clips
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://scripts/audit_dog_asset.gd
+      - name: Start main scene
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 120

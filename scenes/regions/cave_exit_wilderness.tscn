@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="CaveExitWilderness" type="Node3D"]
+script = ExtResource("1")
+region_id = "cave_exit_wilderness"
+display_title = "Open Woodland"
+description = "The cave opens onto a broad stretch of uneven woodland and distant trails."
+biome = "forest"
+dimensions = Vector2(310, 230)
+terrain_amplitude = 6.2
+prop_count = 46
+ground_color = Color(0.16, 0.21, 0.15)

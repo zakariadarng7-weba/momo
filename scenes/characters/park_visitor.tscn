@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/human_encounter_actor.gd" id="1"]
+
+[node name="ParkVisitor" type="CharacterBody3D"]
+script = ExtResource("1")
+profile = 1
+clothing_color = Color(0.32, 0.39, 0.45)

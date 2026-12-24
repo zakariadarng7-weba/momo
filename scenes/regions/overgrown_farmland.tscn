@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="OvergrownFarmland" type="Node3D"]
+script = ExtResource("1")
+region_id = "overgrown_farmland"
+display_title = "Overgrown Farmland"
+description = "Old crop rows lead toward an isolated farmhouse and a path back to the valley."
+biome = "farmland"
+dimensions = Vector2(170, 150)
+terrain_amplitude = 3.0
+prop_count = 26
+ground_color = Color(0.25, 0.29, 0.16)

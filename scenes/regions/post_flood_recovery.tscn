@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_region.gd" id="1"]
+
+[node name="PostFloodRecovery" type="Node3D"]
+script = ExtResource("1")
+region_id = "post_flood_recovery"
+display_title = "Upper Woodland"
+description = "The low river valley opens into higher wooded ground and winding natural trails."
+biome = "forest"
+dimensions = Vector2(290, 210)
+terrain_amplitude = 5.4
+prop_count = 42
+ground_color = Color(0.17, 0.22, 0.16)
