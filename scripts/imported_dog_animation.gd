@@ -2,6 +2,7 @@ extends Node3D
 ## Drives available imported clips on the playable dog. Missing clips are not
 ## synthesized: the asset still needs authored locomotion and action animation.
 @export var run_threshold := 4.8
+@export var jog_threshold := 2.8
 @export var blend_seconds := 0.18
 var _player: AnimationPlayer
 var _actor: CharacterBody3D
@@ -54,6 +55,8 @@ func _process(delta: float) -> void:
 		key = "swim"
 	elif speed > run_threshold:
 		key = "sprint" if not str(_clips.get("sprint", "")).is_empty() else "run"
+	elif speed > jog_threshold:
+		key = "run"
 	elif speed > 0.15:
 		key = "walk"
 	elif not _action.is_empty():
