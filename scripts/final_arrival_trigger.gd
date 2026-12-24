@@ -13,7 +13,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	# The mother is removed from the player group during the capture handoff;
 	# only the witness puppy should activate this after control has transferred.
-	if not body.is_in_group("player"):
+	if not body.is_in_group("player") or not body.is_in_group("playable_puppy"):
 		return
 	if GameManager.story_phase != GameManager.StoryPhase.PUPPY_JOURNEY:
 		return
