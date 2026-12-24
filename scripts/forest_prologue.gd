@@ -584,7 +584,10 @@ func _add_dog_model_or_fallback(actor: Node3D, coat_color: Color, size_scale: fl
 		# procedural gait only when this asset exposes its expected pivot names.
 		var has_authored_animation := dog_visual.find_child("AnimationPlayer", true, false) != null or dog_visual.find_child("AnimationTree", true, false) != null
 		var has_blockout_pivots := dog_visual.get_node_or_null("FrontLeftLeg") != null and dog_visual.get_node_or_null("Head") != null
-		if not has_authored_animation and has_blockout_pivots and dog_visual.get_script() == null:
+		if has_authored_animation and actor.name != "FatherDog" and dog_visual.get_script() == null:
+			if dog_visual.find_child("AnimationPlayer", true, false) != null:
+				dog_visual.set_script(load("res://scripts/imported_dog_animation.gd"))
+		elif not has_authored_animation and has_blockout_pivots and dog_visual.get_script() == null:
 			dog_visual.set_script(load("res://scripts/procedural_dog_motion.gd"))
 		return
 	push_warning("THE LAST PETAL: dogs/Untitled.blend could not be imported; using the procedural dog fallback.")
