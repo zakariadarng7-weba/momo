@@ -54,9 +54,9 @@ func _process(delta: float) -> void:
 	if _actor.is_in_group("swimming"):
 		key = "swim"
 	elif speed > run_threshold:
-		key = "sprint" if not str(_clips.get("sprint", "")).is_empty() else "run"
+		key = "sprint" if not str(_clips.get("sprint", "")).is_empty() else ("run" if not str(_clips.get("run", "")).is_empty() else "walk")
 	elif speed > jog_threshold:
-		key = "run"
+		key = "run" if not str(_clips.get("run", "")).is_empty() else "walk"
 	elif speed > 0.15:
 		key = "walk"
 	elif not _action.is_empty():
