@@ -1,6 +1,9 @@
 name: Godot smoke test
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - ai/the-last-petal-foundation
 jobs:
   smoke:
     runs-on: ubuntu-24.04
