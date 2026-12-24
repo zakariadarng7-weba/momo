@@ -232,13 +232,24 @@ func _sniff_for_clues() -> void:
 					nearest_clue = clue
 	if is_instance_valid(nearest_clue) and clue_distance <= 24.0:
 		var local_direction := actor.global_transform.basis.inverse() * (nearest_clue.global_position - actor.global_position).normalized()
-		var direction_text := "ahead" if local_direction.z < -0.35 else ("behind" if local_direction.z > 0.35 else ("to your left" if local_direction.x < 0.0 else "to your right"))
+		var direction_text := _scent_direction_text(local_direction)
 		if nearest_clue.has_method("reveal_scent"):
 			nearest_clue.reveal_scent(actor)
 		var clue_hint := str(nearest_clue.get_scent_hint()) if nearest_clue.has_method("get_scent_hint") else "You catch a scent"
 		GameManager.set_message("%s %s, about %.0f metres away." % [clue_hint, direction_text, clue_distance])
 	else:
 		GameManager.set_message("You search the air, but there is no authored scent trail nearby yet.")
+
+## Use both axes so a clue behind and to the side is not described as straight ahead.
+func _scent_direction_text(local_direction: Vector3) -> String:
+	var forward := -local_direction.z
+	var lateral := local_direction.x
+	if absf(forward) < 0.38:
+		return "to your left" if lateral < 0.0 else "to your right"
+	var heading := "ahead" if forward > 0.0 else "behind"
+	if absf(lateral) >= 0.38:
+		heading += " and to your left" if lateral < 0.0 else " and to your right"
+	return heading
 
 func _update_visual_facing(delta: float) -> void:
 	if not is_instance_valid(_visual_root):
