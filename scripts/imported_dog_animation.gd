@@ -12,8 +12,6 @@ var _remaining := 0.0
 
 func _ready() -> void:
 	_player = find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if self is AnimationPlayer:
-		return
 	_actor = get_parent() as CharacterBody3D
 	if not is_instance_valid(_player):
 		return
